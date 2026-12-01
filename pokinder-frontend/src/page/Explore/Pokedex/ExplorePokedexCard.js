@@ -11,6 +11,8 @@ export default function ExplorePokedexCard({
   fusionPath,
   fusionIsRemoved,
   fusionName,
+  fusionHeadName,
+  fusionBodyName,
   fusionReferences,
   fusionType1,
   fusionType2,
@@ -40,6 +42,8 @@ export default function ExplorePokedexCard({
       fusionPath={fusionPath}
       fusionIsRemoved={fusionIsRemoved}
       fusionName={fusionName}
+      fusionHeadName={fusionHeadName}
+      fusionBodyName={fusionBodyName}
       fusionReferences={fusionReferences}
       rowIndex={rowIndex}
     >

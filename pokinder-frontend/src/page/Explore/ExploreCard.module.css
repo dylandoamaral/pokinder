@@ -68,6 +68,28 @@
   transform: rotateY(180deg);
 }
 
+.cardLink {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.cardLink:focus-visible {
+  outline: 3px solid var(--primary-high);
+  outline-offset: -3px;
+}
+
+.front > :not(.cardLink) {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.front button,
+.front a:not(.cardLink) {
+  pointer-events: auto;
+}
+
 .illustration {
   min-width: 160px;
   min-height: 160px;

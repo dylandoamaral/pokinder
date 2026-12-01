@@ -2,10 +2,12 @@ import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FaPlus } from "react-icons/fa";
+import { Link } from "react-router-dom";
 
 import { useAuthentication } from "../../hook/useAuthentication";
 import useIsMobile from "../../hook/useIsMobile";
 
+import { fusionUrl } from "../../utils/fusion";
 import { getName, getTypes } from "../../utils/pokemon";
 import { getDaenaLink } from "../../utils/website";
 
@@ -133,6 +135,27 @@ function VoteCard({ fusion, transition, onReferenceButtonClick, hasFocus = false
     );
   }
 
+  function renderFusionSprite() {
+    const sprite = (
+      <Sprite
+        type="fusion"
+        filename={fusion.id}
+        href={null}
+        alt={`Fusion sprite from ${fusion.body_name} and ${fusion.head_name}`}
+        eager
+        fetchPriority={fetchPriority}
+      />
+    );
+
+    if (!hasFocus) return sprite;
+
+    return (
+      <Link to={fusionUrl(fusion.path, fusion.id, fusion.head_name, fusion.body_name)}>
+        {sprite}
+      </Link>
+    );
+  }
+
   function renderReferences(references) {
     if (!hasFocus) return <></>;
 
@@ -194,12 +217,6 @@ function VoteCard({ fusion, transition, onReferenceButtonClick, hasFocus = false
     );
   }
 
-  function getDaenaSpriteLink(fusion) {
-    if (!hasFocus) return null;
-    if (fusion.is_removed) return getDaenaLink(fusion.path.slice(0, -1));
-    return getDaenaLink(fusion.path);
-  }
-
   return (
     <>
       <motion.div
@@ -214,14 +231,7 @@ function VoteCard({ fusion, transition, onReferenceButtonClick, hasFocus = false
             animate={{ width: fusionSize, height: fusionSize }}
             transition={transition}
           >
-            <Sprite
-              type="fusion"
-              filename={fusion.id}
-              href={getDaenaSpriteLink(fusion)}
-              alt={`Fusion sprite from ${fusion.body_name} and ${fusion.head_name}`}
-              eager={true}
-              fetchPriority={fetchPriority}
-            />
+            {renderFusionSprite()}
           </motion.div>
           <div className={styles.header}>
             {renderTitle(fusion)}

@@ -8,6 +8,8 @@ export default function ExploreRankingCard({
   fusionPath,
   fusionIsRemoved,
   fusionName,
+  fusionHeadName,
+  fusionBodyName,
   fusionReferences,
   fusionRank,
   fusionScore,
@@ -53,6 +55,8 @@ export default function ExploreRankingCard({
       fusionPath={fusionPath}
       fusionIsRemoved={fusionIsRemoved}
       fusionName={fusionName}
+      fusionHeadName={fusionHeadName}
+      fusionBodyName={fusionBodyName}
       fusionReferences={fusionReferences}
       rowIndex={rowIndex}
     >

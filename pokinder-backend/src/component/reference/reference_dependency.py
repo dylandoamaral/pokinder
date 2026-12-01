@@ -8,6 +8,9 @@ from .reference_table import Reference
 
 @runtime_checkable
 class ReferenceDependency(Protocol):
+    async def preview_sources(self, reference_ids: list[UUID]) -> list[tuple[UUID, str | None]]:
+        pass
+
     async def list(
         self,
         reference_family_id: UUID | None = None,

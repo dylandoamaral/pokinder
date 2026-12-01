@@ -18,6 +18,7 @@ import { ThemeProvider } from "./context/theme";
 const Admin = lazy(() => import("./page/Admin/Admin"));
 const Analytics = lazy(() => import("./page/Analytics/Analytics"));
 const Explore = lazy(() => import("./page/Explore/Explore"));
+const Fusion = lazy(() => import("./page/Fusion/Fusion"));
 const ForgotPassword = lazy(() => import("./page/ForgotPassword/ForgotPassword"));
 const LogIn = lazy(() => import("./page/LogIn/LogIn"));
 const NewPassword = lazy(() => import("./page/NewPassword/NewPassword"));
@@ -39,6 +40,7 @@ const router = createBrowserRouter([
     children: [
       { path: "/", element: <Vote /> },
       { path: "/explore", element: <Explore /> },
+      { path: "/fusion", element: <Fusion /> },
       { path: "/analytics", element: <Analytics /> },
       { path: "/admin", element: <Admin /> },
       { path: "/login", element: <LogIn /> },

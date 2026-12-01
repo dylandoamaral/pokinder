@@ -15,6 +15,12 @@ class ReferenceDependencyPostgres(ReferenceDependency):
     def __init__(self, session: AsyncSession):
         self.session = session
 
+    async def preview_sources(self, reference_ids: list[UUID]) -> list[tuple[UUID, str | None]]:
+        result = await self.session.execute(
+            select(Reference.id, Reference.source).where(Reference.id.in_(reference_ids))
+        )
+        return [(reference_id, source) for reference_id, source in result.all()]
+
     async def list(
         self,
         reference_family_id: UUID | None = None,

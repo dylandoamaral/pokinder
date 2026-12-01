@@ -28,6 +28,8 @@ export default function ExploreHistoryCards({ filters }) {
         fusionPath={fusionPath}
         fusionIsRemoved={fusionIsRemoved}
         fusionName={fusionName}
+        fusionHeadName={data.fusion_head_name}
+        fusionBodyName={data.fusion_body_name}
         fusionReferences={fusionReferences}
         fusionVoteType={fusionVoteType}
         fusionVoteAt={fusionVoteAt}

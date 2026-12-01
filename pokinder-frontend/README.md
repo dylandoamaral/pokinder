@@ -2,6 +2,21 @@
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
+## Fusion pages
+
+Unlocked Explore cards link to `/fusion?head=Bulbasaur&body=Pikachu&variant=a`.
+The head and body are Pokémon names; omit `variant` for the base sprite.
+Numbered variants use suffixes such as `variant=_1` or `variant=_1a`.
+Card links also include a fusion UUID in `id` to distinguish old or duplicate
+sprites. The page shows references, related variants and whether each fusion
+has been encountered through voting. Unvoted Pokédex cards remain locked.
+Reference previews normally use server-fetched images. For Fandom or Bulbapedia
+pages whose images cannot be fetched by the server, the browser loads the
+thumbnail directly from the site's image host, which can see the visitor's IP address.
+For large HTML pages, only the first 512 KiB is checked for preview metadata.
+In development, Vite marks cached previews stale so they are refetched, and the
+backend disables its preview cache when started with Litestar's `--debug` flag.
+
 ## Available Scripts
 
 In the project directory, you can run:

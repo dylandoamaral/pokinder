@@ -1,14 +1,12 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useLocation } from "react-router-dom";
 
 import useIsMobile from "../../hook/useIsMobile";
-import useToggle from "../../hook/useToggle";
 
-import { getDaenaLink } from "../../utils/website";
+import { fusionUrl } from "../../utils/fusion";
 
-import Button, { VARIANT_FILLED_FOREGROUND } from "../../component/atom/Button/Button";
 import Sprite from "../../component/atom/Sprite/Sprite";
-import ReferenceProposalModal from "../../component/organism/ReferenceProposalModal/ReferenceProposalModal";
 
 import styles from "./ExploreCard.module.css";
 
@@ -37,92 +35,59 @@ export const ExploreCard = memo(function ExploreCard({
   fusionPath,
   fusionIsRemoved,
   fusionName,
-  fusionReferences,
+  fusionHeadName,
+  fusionBodyName,
   rowIndex,
   children,
 }) {
   const { t } = useTranslation();
-  const [flipped, toggleFlipped] = useToggle(false);
-  const [showReferenceProposalModal, toggleReferenceProposalModal] = useToggle(false);
   const [isMobile] = useIsMobile();
+  const location = useLocation();
 
   const formattedFusionPath = fusionIsRemoved
     ? `${fusionPath.slice(0, -1)} (${t("Old")})`
     : fusionPath;
   const useMini = fusionName.length >= 18;
 
-  function getDaenaSpriteLink(fusionPath, fusionIsRemoved) {
-    if (fusionIsRemoved) return getDaenaLink(fusionPath.slice(0, -1));
-    return getDaenaLink(fusionPath);
-  }
-
   return (
-    <>
-      <div className={styles["card-wrapper"]}>
-        <div
-          className={`${styles.container} ${flipped ? styles.flipped : ""}`}
-          style={{
-            "--card-padding-width": CARD_PADDING_WIDTH + "px",
-            "--card-padding-height": CARD_PADDING_HEIGHT + "px",
-            "--card-border-width": CARD_BORDER_WIDTH + "px",
-            "--card-width": CARD_WIDTH + "px",
-            "--card-height": CARD_HEIGHT + "px",
-            "--card-clickable": 1,
-            boxShadow: isMobile ? "none" : "0px 4px 5px 2px #00000033",
-          }}
-          onClick={toggleFlipped}
-        >
-          <div className={styles.front}>
-            <div className={styles.illustration}>
-              <Sprite
-                filename={fusionId}
-                size={144}
-                type="fusion"
-                alt={`Fusion sprite ${fusionPath}`}
-                fetchPriority={rowIndex === 0 ? "high" : "auto"}
-              />
-            </div>
-            <div className={styles.title}>
-              <div className={useMini ? styles.nameMini : styles.name}>{fusionName}</div>
-              <div className={useMini ? styles.pathMini : styles.path}>{formattedFusionPath}</div>
-            </div>
-            {children}
+    <div className={styles["card-wrapper"]}>
+      <div
+        className={styles.container}
+        style={{
+          "--card-padding-width": CARD_PADDING_WIDTH + "px",
+          "--card-padding-height": CARD_PADDING_HEIGHT + "px",
+          "--card-border-width": CARD_BORDER_WIDTH + "px",
+          "--card-width": CARD_WIDTH + "px",
+          "--card-height": CARD_HEIGHT + "px",
+          "--card-clickable": 1,
+          boxShadow: isMobile ? "none" : "0px 4px 5px 2px #00000033",
+        }}
+      >
+        <div className={styles.front}>
+          <Link
+            className={styles.cardLink}
+            to={fusionUrl(fusionPath, fusionId, fusionHeadName, fusionBodyName)}
+            state={{ from: location.pathname + location.search }}
+            aria-label={t("View fusion", { name: fusionName })}
+          />
+          <div className={styles.illustration}>
+            <Sprite
+              filename={fusionId}
+              href={null}
+              size={144}
+              type="fusion"
+              alt={`Fusion sprite ${fusionPath}`}
+              fetchPriority={rowIndex === 0 ? "high" : "auto"}
+            />
           </div>
-
-          <div className={styles.back}>
-            <div className={styles.buttons}>
-              <Button
-                title={t("More information")}
-                variant={VARIANT_FILLED_FOREGROUND}
-                onClick={() =>
-                  window.open(
-                    getDaenaSpriteLink(fusionPath, fusionIsRemoved),
-                    "_blank",
-                    "noopener,noreferrer",
-                  )
-                }
-                noPadding
-                fullWidth
-              />
-              <Button
-                title={t("Propose reference")}
-                variant={VARIANT_FILLED_FOREGROUND}
-                onClick={toggleReferenceProposalModal}
-                noPadding
-                fullWidth
-              />
-            </div>
+          <div className={styles.title}>
+            <div className={useMini ? styles.nameMini : styles.name}>{fusionName}</div>
+            <div className={useMini ? styles.pathMini : styles.path}>{formattedFusionPath}</div>
           </div>
+          {children}
         </div>
       </div>
-      <ReferenceProposalModal
-        isVisible={showReferenceProposalModal}
-        onClose={toggleReferenceProposalModal}
-        fusionId={fusionId}
-        fusionPath={fusionPath}
-        fusionReferences={fusionReferences}
-      />
-    </>
+    </div>
   );
 });
 

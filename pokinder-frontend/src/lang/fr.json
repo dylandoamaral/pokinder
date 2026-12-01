@@ -29,6 +29,32 @@
 
   "More information": "Plus d'informations",
   "Propose reference": "Proposer une référence",
+  "References": "Références",
+  "Loading preview": "Chargement de l'aperçu…",
+  "Preview unavailable": "Aperçu indisponible",
+  "View fusion": "Voir la fusion {{name}}",
+  "Caught": "Capturée",
+  "Not caught": "Non capturée",
+  "Vote details unavailable": "Les détails du vote sont indisponibles.",
+  "No fusion references": "Aucune référence n'a encore été ajoutée.",
+  "Variants": "Variantes",
+  "Current variants": "Variantes actuelles",
+  "Legacy variants": "Variantes anciennes",
+  "Legacy": "Ancienne version",
+  "No other fusion variants": "Il n'y a pas d'autre variante.",
+  "Vote statistics": "Statistiques des votes",
+  "Vote statistics unavailable": "Les statistiques des votes sont indisponibles. Réessayez plus tard.",
+  "Total votes": "Total des votes : {{count}}",
+  "Likes": "J'aime",
+  "Dislikes": "Je n'aime pas",
+  "Like": "J'aime",
+  "Dislike": "Je n'aime pas",
+  "Favorites": "Favoris",
+  "Creators unavailable": "Les informations sur les créateurs sont indisponibles.",
+  "No creators listed": "Aucun créateur indiqué.",
+  "Invalid fusion URL": "Ce lien de fusion est invalide.",
+  "Fusion not found": "Cette fusion est introuvable.",
+  "Fusion loading error": "Impossible de charger cette fusion. Réessayez.",
 
   "Settings in progress": "Travaux en cours, de nouveaux réglages comme la mise à jour de votre avatar, le changement d’adresse e-mail ou la suppression du compte seront disponibles dans la prochaine mise à jour.",
 
@@ -132,6 +158,7 @@
 
   "Body": "Corp",
   "Head": "Tête",
+  "Parents": "Parents",
 
   "Old": "Ancien",
 

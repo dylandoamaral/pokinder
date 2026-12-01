@@ -61,6 +61,17 @@ export async function listCreators() {
   return response.data;
 }
 
+export async function getReferencePreviews(referenceIds) {
+  const previews = {};
+  for (let index = 0; index < referenceIds.length; index += 20) {
+    const params = new URLSearchParams();
+    referenceIds.slice(index, index + 20).forEach((id) => params.append("reference_ids", id));
+    const response = await http.get("/reference/previews?" + params.toString());
+    Object.assign(previews, response.data);
+  }
+  return previews;
+}
+
 export async function drawFusions(limit) {
   const params = new URLSearchParams();
 
@@ -68,6 +79,14 @@ export async function drawFusions(limit) {
 
   const response = await http.get("/fusion/draw?" + params.toString());
 
+  return response.data;
+}
+
+export async function getFusionDetail({ head, body, variant, id }) {
+  const params = new URLSearchParams({ head, body });
+  if (variant) params.set("variant", variant);
+  if (id) params.set("id", id);
+  const response = await http.get("/fusion/detail?" + params.toString());
   return response.data;
 }
 

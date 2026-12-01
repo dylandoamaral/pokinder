@@ -28,6 +28,32 @@
 
   "More information": "More information",
   "Propose reference": "Propose reference",
+  "References": "References",
+  "Loading preview": "Loading preview…",
+  "Preview unavailable": "Preview unavailable",
+  "View fusion": "View fusion {{name}}",
+  "Caught": "Caught",
+  "Not caught": "Not caught",
+  "Vote details unavailable": "Vote details are unavailable.",
+  "No fusion references": "No references have been added yet.",
+  "Variants": "Variants",
+  "Current variants": "Current variants",
+  "Legacy variants": "Legacy variants",
+  "Legacy": "Legacy",
+  "No other fusion variants": "There are no other variants.",
+  "Vote statistics": "Vote statistics",
+  "Vote statistics unavailable": "Vote statistics are unavailable. Please try again later.",
+  "Total votes": "Total votes: {{count}}",
+  "Likes": "Likes",
+  "Dislikes": "Dislikes",
+  "Like": "Like",
+  "Dislike": "Dislike",
+  "Favorites": "Favorites",
+  "Creators unavailable": "Creator information is unavailable.",
+  "No creators listed": "No creators listed.",
+  "Invalid fusion URL": "This fusion link is invalid.",
+  "Fusion not found": "This fusion could not be found.",
+  "Fusion loading error": "Could not load this fusion. Please try again.",
 
   "Settings in progress": "Work in progress, more settings like updating your avatar, changing your email, or deleting your account will be available in the next update.",
 
@@ -131,6 +157,7 @@
 
   "Body": "Body",
   "Head": "Head",
+  "Parents": "Parents",
 
   "Old": "Old",
 

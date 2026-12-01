@@ -9,17 +9,14 @@ export default function ExploreReferenceCard({
   fusionPath,
   fusionIsRemoved,
   fusionName,
+  fusionHeadName,
+  fusionBodyName,
   fusionReferences,
   fusionReferenceName,
   fusionReferenceLink,
   fusionReferenceProposer,
 }) {
   const { t } = useTranslation();
-
-  function onClick(e) {
-    e.stopPropagation();
-    window.open(fusionReferenceLink, "_blank", "noopener,noreferrer");
-  }
 
   function getReferenceFontSize(name) {
     const wordCount = name.trim().split(/\s+/).length;
@@ -39,16 +36,20 @@ export default function ExploreReferenceCard({
       fusionPath={fusionPath}
       fusionIsRemoved={fusionIsRemoved}
       fusionName={fusionName}
+      fusionHeadName={fusionHeadName}
+      fusionBodyName={fusionBodyName}
       fusionReferences={fusionReferences}
     >
       <div className={styles.details}>
-        <span
+        <a
           className={styles.reference}
           style={{ "--font-size-local": getReferenceFontSize(fusionReferenceName) }}
-          onClick={onClick}
+          href={fusionReferenceLink}
+          target="_blank"
+          rel="noopener noreferrer"
         >
           {fusionReferenceName} <MdOpenInNew className={styles.icon} />
-        </span>
+        </a>
       </div>
       <div className={styles.credit}>
         {t("Discovered by", { proposer: fusionReferenceProposer })}
