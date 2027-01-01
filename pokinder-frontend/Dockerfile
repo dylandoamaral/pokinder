@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1.4
 
-FROM node:20.9.0-alpine3.18 AS deps
+FROM node:24.24.0-alpine3.25 AS deps
 
 COPY package.json /tmp
 
 # NOTE: We remove version number from package.json to enable caching.
 RUN awk -v new_version="0.0.1" '/"version": "[^"]*"/ && !found {sub(/"version": "[^"]*"/, "\"version\": \"" new_version "\""); found=1} 1' /tmp/package.json > tmpfile && mv tmpfile /tmp/package.json
 
-FROM node:20.9.0-alpine3.18 as build
+FROM node:24.24.0-alpine3.25 as build
 
 WORKDIR /app
 
@@ -34,7 +34,7 @@ ENV VITE_MINIO_PORT $VITE_MINIO_PORT
 RUN yarn build
 
 # NOTE: Alpine's nginx package is used because it ships a matching brotli module.
-FROM alpine:3.20
+FROM alpine:3.25
 
 RUN apk add --no-cache nginx nginx-mod-http-brotli \
   && ln -sf /dev/stdout /var/log/nginx/access.log \

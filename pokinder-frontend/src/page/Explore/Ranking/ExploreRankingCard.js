@@ -8,6 +8,8 @@ export default function ExploreRankingCard({
   fusionPath,
   fusionIsRemoved,
   fusionName,
+  fusionHeadName,
+  fusionBodyName,
   fusionReferences,
   fusionRank,
   fusionScore,
@@ -16,16 +18,10 @@ export default function ExploreRankingCard({
 }) {
   const { t } = useTranslation();
 
-  function addSuffix(rank) {
-    const j = rank % 10;
-    const k = rank % 100;
-
+  function getOrdinalRank(rank) {
+    // NOTE: a suffix would not fit in the badge from four digits.
     if (rank >= 1000) return `${rank}`;
-    if (k >= 11 && k <= 13) return `${rank}th`;
-    if (j === 1) return `${rank}st`;
-    if (j === 2) return `${rank}nd`;
-    if (j === 3) return `${rank}rd`;
-    return `${rank}th`;
+    return t("N Rank", { count: rank, ordinal: true });
   }
 
   function getRankFontSize(rank) {
@@ -53,13 +49,15 @@ export default function ExploreRankingCard({
       fusionPath={fusionPath}
       fusionIsRemoved={fusionIsRemoved}
       fusionName={fusionName}
+      fusionHeadName={fusionHeadName}
+      fusionBodyName={fusionBodyName}
       fusionReferences={fusionReferences}
       rowIndex={rowIndex}
     >
       <div className={styles.container}>
         <div className={styles.details}>
           <div className={styles.rank} style={getRankFontSize(fusionRank)}>
-            {addSuffix(fusionRank)}
+            {getOrdinalRank(fusionRank)}
           </div>
           <div className={styles.information}>
             <div className={styles.score}>{`${fusionScore}/100`}</div>

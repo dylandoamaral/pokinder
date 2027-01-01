@@ -35,6 +35,8 @@
   --avatar-radius-mobile: 24px;
   --avatar-background-color: var(--neutral-higher);
   --avatar-color: var(--neutral-lower);
+
+  --focus-color: var(--neutral-higher);
 }
 
 :root[theme="pokeball"] {
@@ -367,6 +369,12 @@
 
 * {
   transition: background-color 0.2s;
+}
+
+/* NOTE: :where() keeps the specificity at zero so that a component can define its own style. */
+:where(:focus-visible) {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
 }
 
 body {

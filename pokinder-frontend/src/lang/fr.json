@@ -1,5 +1,6 @@
 {
   "Vote": "Vote",
+  "Explore": "Explorer",
   "History": "Historique",
   "Ranking": "Classement",
   "Analytics": "Statistiques",
@@ -12,14 +13,15 @@
   "Language": "Langue",
 
   "Filter": "Filtre",
-  "Reset all filters": "Reinitialiser les filtres",
+  "Reset all filters": "Réinitialiser les filtres",
   "Cancel": "Annuler",
   "Apply filters": "Appliquer les filtres",
+  "Add filter": "Ajouter un filtre",
 
   "Page not found": "Page introuvable",
   "Vote history": "Historique des votes",
   "Community ranking": "Classement de la communauté",
-  "The API is down for the moment, sorry for the inconvenience.": "Le serveur ne répond pas pour le moment, escusez nous pour la gène occasionnée.",
+  "The API is down for the moment, sorry for the inconvenience.": "Le serveur ne répond pas pour le moment, excusez-nous pour la gêne occasionnée.",
 
   "Not found message one": "Ah, mon cher jeune Dresseur, il semble que tu t'es égaré de ton chemin prévu dans ce vaste monde des Pokémon ! Mais ne crains rien, car de tels moments conduisent souvent à des découvertes inattendues.",
   "Not found message two": "Pourquoi ne pas envisager d'<2>explorer la page des Votes</2> ? Là-bas, tu peux contribuer à compléter ton Pokédex en votant pour et en apprenant sur différentes espèces de Pokémon. De plus, tu peux <5>consulter ton historique du Pokédex</5>, et voir tes rencontres passées, t'aidant dans ta quête continue pour devenir un Maître Pokémon.",
@@ -50,6 +52,7 @@
 
   "Name": "Nom",
   "Reference": "Référence",
+  "Source": "Source",
   "Reference family": "Famille de références",
   "Family": "Famille",
   "Proposed reference family": "Famille de références proposée",
@@ -72,12 +75,16 @@
   "Remember your password ?": "Vous vous souvenez de votre mot de passe ?",
   "No worries, we'll send you reset instructions.": "Pas de soucis, nous vous enverrons les instructions de réinitialisation.",
   "An email has been sent": "Un email a été envoyé",
+  "An email has been sent if it is the correct email address": "Un email a été envoyé si l'adresse mail est correcte",
   "New password": "Nouveau mot de passe",
+  "New Password": "Nouveau mot de passe",
   "Change your password": "Changez votre mot de passe",
   "Change password": "Changer le mot de passe",
   "The password is changed": "Le mot de passe a été changé",
   "Don't need a new password ?": "Pas besoin d'un nouveau mot de passe ?",
-  "Sign Out": "Se deconnecter",
+  "Sign Out": "Se déconnecter",
+  "Log Out": "Se déconnecter",
+  "Guest": "Invité",
   "Connected as": "Connecté avec",
   "Username": "Nom d'utilisateur",
   "Email": "Adresse mail",
@@ -101,7 +108,7 @@
   "Ash": "Sacha",
   "ash@pokemon.com": "sacha@pokemon.com",
 
-  "Edit": "Modifié",
+  "Edit": "Modifier",
   "Reset your password.": "Réinitialisez votre mot de passe.",
   "Receive by email the instruction to reset your password.": "Recevez par e-mail les instructions pour réinitialiser votre mot de passe.",
 
@@ -119,7 +126,7 @@
 
   "The session is invalid, reconnect": "La session est invalide, veuillez vous reconnecter",
   "The session is expired, reconnect": "La session a expiré, veuillez vous reconnecter",
-  "An unexpected error happened": "Une erreur innattendue est arrivé",
+  "An unexpected error happened": "Une erreur inattendue est arrivée",
   "The resource is not found": "La ressource n'est pas trouvable",
   "The username already exists": "Le nom d'utilisateur existe déjà",
   "The email already exists": "L'adresse mail existe déjà",
@@ -130,25 +137,33 @@
   "Downvote": "Downvote",
   "Favorite": "Favoris",
   "Upvote": "Upvote",
+  "Or": "Ou",
 
-  "Body": "Corp",
+  "Body": "Corps",
   "Head": "Tête",
+  "Types": "Types",
+  "Weight": "Poids",
+  "Height": "Taille",
 
   "Old": "Ancien",
 
   "Art by": "Art par {{creator}}",
+  "Fusion description": "Fusion entre {{head}} et {{body}}",
+  "Fusion description with creators": "Fusion entre {{head}} et {{body}} par {{creators}}",
 
   "Discovered by": "Découvert par {{proposer}}",
 
   "Pokemon head": "Tête du Pokémon",
-  "Pokemon body": "Corp du Pokémon",
+  "Pokemon body": "Corps du Pokémon",
   "Creator": "Créateur",
   "Vote type": "Type de vote",
   "Vote types": "Types de vote",
   "Voted": "Voté",
-  "N Vote_zero": "{{count}} vote",
-  "N Vote_one": "{{count}} vote",
-  "N Vote_other": "{{count}} votes",
+  "N Vote_zero": "{{count, number}} vote",
+  "N Vote_one": "{{count, number}} vote",
+  "N Vote_other": "{{count, number}} votes",
+  "N Rank_ordinal_one": "{{count}}er",
+  "N Rank_ordinal_other": "{{count}}e",
 
   "Community statistics": "Statistiques de la communauté",
   "User statistics": "Statistiques de l'utilisateur",
@@ -198,7 +213,7 @@
   "Dark": "Ténèbres",
   "Fairy": "Fée",
 
-  "Specials": "Speciales",
+  "Specials": "Spéciales",
   "All": "Tous",
   "Legendary": "Légendaire",
   "Mythical": "Fabuleux",

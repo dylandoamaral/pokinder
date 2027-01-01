@@ -21,7 +21,7 @@ function InformationPanel({ title, value, isLoading }) {
   return (
     <div className={styles.container}>
       <span className={styles.title}>{t(title)}</span>
-      <span className={styles.value}>{t(value)}</span>
+      <span className={styles.value}>{value}</span>
     </div>
   );
 }
