@@ -4,7 +4,7 @@ import { initReactI18next } from "react-i18next";
 import enTranslation from "../lang/en.json";
 import frTranslation from "../lang/fr.json";
 
-// NOTE: flag from https://hatscripts.github.io/circle-flags/
+// NOTE: flag from https://github.com/HatScripts/circle-flags, copied in asset/flag with its license.
 export const languages = [
   { flag: "gb", iso: "en", lang: "English", translation: enTranslation },
   { flag: "fr", iso: "fr", lang: "Français", translation: frTranslation },
