@@ -126,11 +126,12 @@ async def test_login_does_not_reveal_if_the_account_exists(client: AsyncClient, 
     assert wrong_password_response.json() == unknown_account_response.json()
 
 
-async def test_refresh_returns_a_usable_access_token(client: AsyncClient, factory: Factory) -> None:
+@pytest.mark.parametrize("location", ["json", "params"])
+async def test_refresh_returns_a_usable_access_token(client: AsyncClient, factory: Factory, location: str) -> None:
     account = await factory.create_account()
     refresh_token = encode_jwt_token(build_subject(account), TokenType.REFRESH)
 
-    response = await client.post("/account/refresh", params={"refresh_token": refresh_token})
+    response = await client.post("/account/refresh", **{location: {"refresh_token": refresh_token}})
 
     assert response.status_code == 201
     token = decode_jwt_token(response.json()["token"])
@@ -142,9 +143,15 @@ async def test_refresh_rejects_access_token(client: AsyncClient, factory: Factor
     account = await factory.create_account()
     access_token = encode_jwt_token(build_subject(account), TokenType.ACCESS)
 
-    response = await client.post("/account/refresh", params={"refresh_token": access_token})
+    response = await client.post("/account/refresh", json={"refresh_token": access_token})
 
     assert response.status_code == 409
+
+
+async def test_refresh_rejects_missing_token(client: AsyncClient) -> None:
+    response = await client.post("/account/refresh")
+
+    assert response.status_code == 400
 
 
 async def test_reset_token_replaces_the_password(

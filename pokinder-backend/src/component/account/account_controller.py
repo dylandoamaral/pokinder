@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 from bcrypt import checkpw, gensalt, hashpw
 from litestar import Controller, get, post
-from litestar.exceptions import NotFoundException
+from litestar.exceptions import NotFoundException, ValidationException
 
 from src.component.account.account_dependency import AccountDependency
 from src.component.account.account_reset_password_table import (
@@ -34,6 +34,7 @@ from .account_dto import DTO, ReturnDTO
 from .account_model import (
     AccountChangePassword,
     AccountLogin,
+    AccountRefresh,
     AccountResetPassword,
     AccountSignup,
 )
@@ -100,8 +101,14 @@ class AccountController(Controller):
         return None
 
     @post(path="/refresh", dto=None)
-    async def refresh(self, refresh_token: str) -> EncodedTokens:
-        token = decode_jwt_token(refresh_token)
+    async def refresh(self, data: AccountRefresh | None = None, refresh_token: str | None = None) -> EncodedTokens:
+        # TODO: remove the query parameter after one release, it is only kept for the frontends already loaded.
+        encoded_token = data.refresh_token if data else refresh_token
+
+        if encoded_token is None:
+            raise ValidationException(detail="MISSING_REFRESH_TOKEN")
+
+        token = decode_jwt_token(encoded_token)
 
         if token.typ is not TokenType.REFRESH:
             raise ConflictException(detail="WRONG_TOKEN_TYPE")
