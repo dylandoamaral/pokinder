@@ -4,6 +4,7 @@ import { useLocation } from "react-router-dom";
 
 import useQueryParameters from "../../hook/useQueryParameters";
 
+import Heading from "../../component/atom/Heading/Heading";
 import Page from "../../component/organism/Page/Page";
 
 import styles from "./Explore.module.css";
@@ -93,6 +94,7 @@ export default function Explore() {
       noindex={false}
       overflow={"scroll"}
     >
+      <Heading hidden>{t("Explore")}</Heading>
       <div className={styles.container}>
         <ExploreMenu
           currentMode={currentMode}

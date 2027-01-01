@@ -16,6 +16,7 @@ import { listReferenceProposals } from "../../api/pokinder";
 import { getDaenaLink } from "../../utils/website";
 
 import Button, { VARIANT_FILLED_BACKGROUND } from "../../component/atom/Button/Button";
+import Heading from "../../component/atom/Heading/Heading";
 import Sprite from "../../component/atom/Sprite/Sprite";
 import Page from "../../component/organism/Page/Page";
 
@@ -128,6 +129,7 @@ function Admin() {
         noindex
         overflow={"scroll"}
       >
+        <Heading hidden>{t("Admin")}</Heading>
         <div className={styles.tableContainer}>
           <table className={styles.table}>
             <thead>

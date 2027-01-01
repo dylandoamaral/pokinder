@@ -30,6 +30,7 @@
 
 .title {
   font-size: var(--font-size-3XL);
+  font-weight: bold;
   line-height: 0;
 }
 

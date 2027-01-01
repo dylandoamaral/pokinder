@@ -1,6 +1,7 @@
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
+import Heading from "../../component/atom/Heading/Heading";
 import Oak from "../../component/atom/Oak/Oak";
 import Page from "../../component/organism/Page/Page";
 
@@ -15,6 +16,7 @@ function NotFound() {
       description="The requested Pokinder page could not be found."
       noindex
     >
+      <Heading hidden>{t("Page not found")}</Heading>
       <Oak>
         <p>
           <Trans t={t} i18nKey="Not found message one">

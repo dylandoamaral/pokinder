@@ -111,7 +111,9 @@ function List({ width, height, items, state, counts, filters }) {
 
     return (
       <div className={styles.row} style={{ ...style, "--card-gap": `${cardGap}px` }}>
-        <Heading align="left">{itemCount["reference_family_name"]}</Heading>
+        <Heading align="left" level={2}>
+          {itemCount["reference_family_name"]}
+        </Heading>
         <div className={styles.cards}>
           {cardIndexes.map((index) => renderAllCard(index, items[index]))}
           {phantomIndexes.map((index) => (

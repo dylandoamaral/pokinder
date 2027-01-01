@@ -138,7 +138,9 @@ function AdminAcceptReferenceProposalModal({
 
   return (
     <Modal className={styles.container} isVisible={isVisible} onClose={close}>
-      <Heading align="left">{t("Reference validation title")}</Heading>
+      <Heading align="left" level={2}>
+        {t("Reference validation title")}
+      </Heading>
       <Panel title={t("Fusion")}>
         <Sprite
           className={styles.sprite}

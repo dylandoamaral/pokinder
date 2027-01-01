@@ -16,6 +16,7 @@ import { listReferenceProposals } from "../../api/pokinder";
 import { getDaenaLink } from "../../utils/website";
 
 import Button, { VARIANT_FILLED_FOREGROUND } from "../../component/atom/Button/Button";
+import Heading from "../../component/atom/Heading/Heading";
 import Loader from "../../component/atom/Loader/Loader";
 import Sprite from "../../component/atom/Sprite/Sprite";
 import Page from "../../component/organism/Page/Page";
@@ -152,6 +153,7 @@ function Proposals() {
       onScrollFinish={onScrollFinish}
     >
       {!isUser && <Navigate to=".." relative="path"></Navigate>}
+      <Heading hidden>{t("Proposals")}</Heading>
       <div className={styles.container}>
         <div className={styles.tableContainer}>
           <table className={styles.table}>
