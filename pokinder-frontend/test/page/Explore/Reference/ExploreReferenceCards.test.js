@@ -6,6 +6,7 @@ import { mockLayout } from "../../../utils/layout";
 
 import ExploreReferenceCards from "../../../../src/page/Explore/Reference/ExploreReferenceCards";
 
+import { AuthenticationProvider } from "../../../../src/context/authentication";
 import { initInternationalization } from "../../../../src/context/internationalization";
 import { ThemeProvider } from "../../../../src/context/theme";
 
@@ -56,9 +57,11 @@ describe("Test cases for ExploreReferenceCards", () => {
 
     const { container } = render(
       <ThemeProvider>
-        <QueryClientProvider client={new QueryClient()}>
-          <ExploreReferenceCards filters={FILTERS} />
-        </QueryClientProvider>
+        <AuthenticationProvider>
+          <QueryClientProvider client={new QueryClient()}>
+            <ExploreReferenceCards filters={FILTERS} />
+          </QueryClientProvider>
+        </AuthenticationProvider>
       </ThemeProvider>,
     );
     await waitFor(() => expect(getReferenceRequests()).toHaveLength(1));
