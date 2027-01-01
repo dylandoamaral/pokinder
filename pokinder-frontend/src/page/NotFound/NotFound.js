@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import Oak from "../../component/atom/Oak/Oak";
 import Page from "../../component/organism/Page/Page";
 
+import { MODE_HISTORY } from "../Explore/modes";
 import styles from "./NotFound.module.css";
 
 function NotFound() {
@@ -31,7 +32,7 @@ function NotFound() {
             </Link>
             ? There, you can contribute to completing your Pokédex by voting for and learning about
             various Pokémon species. Additionally,{" "}
-            <Link className={styles.link} to="/history">
+            <Link className={styles.link} to={`/explore?mode=${MODE_HISTORY}`}>
               reviewing your Pokédex history
             </Link>{" "}
             might unveil past encounters and discoveries, aiding you on your ongoing quest to become
