@@ -143,6 +143,28 @@ async def test_pokedex_hides_fusions_not_voted_by_the_account(session: AsyncSess
     assert not_voted.fusion_information is None
 
 
+async def test_pokedex_is_sorted_by_pokemon_and_lists_each_fusion_once(session: AsyncSession, factory: Factory) -> None:
+    account_id = uuid4()
+    first_pokemon = await factory.create_pokemon("Bulbasaur")
+    second_pokemon = await factory.create_pokemon("Ivysaur")
+    for head, body in (
+        (second_pokemon, first_pokemon),
+        (first_pokemon, second_pokemon),
+        (first_pokemon, first_pokemon),
+    ):
+        fusion = await factory.create_fusion(head, body)
+        for voter_id in (account_id, uuid4()):
+            await factory.create_vote(voter_id, fusion)
+    await factory.refresh_fusions()
+    dependency = ExploreDependencyPostgres(session)
+
+    first_page = await dependency.list_pokedex(account_id, limit=2)
+    second_page = await dependency.list_pokedex(account_id, limit=2, offset=2)
+
+    assert [fusion.fusion_information.fusion_path for fusion in first_page] == ["1.1", "1.2"]
+    assert [fusion.fusion_information.fusion_path for fusion in second_page] == ["2.1"]
+
+
 async def test_history_lists_the_votes_of_the_account_from_the_newest(session: AsyncSession, factory: Factory) -> None:
     account_id = uuid4()
     now = datetime.now(UTC)

@@ -15,6 +15,8 @@ class FusionDenormalized(BaseTable, UUIDPrimaryKey):
         Index("index_fusion_denormalized_vote_rank", "vote_rank"),
         # NOTE: Used for draw fusions.
         Index("index_fusion_denormalized_vote_count", "vote_count"),
+        # NOTE: Used for explore_dependency_postgres.list_pokedex.
+        Index("index_fusion_denormalized_pokedex_order", "head_pokedex_id", "body_pokedex_id", "path", "id"),
         Index("index_fusion_denormalized_creators_gin", "creators", postgresql_using="gin"),
         Index("index_fusion_denormalized_references_gin", "references", postgresql_using="gin"),
         Index("index_fusion_denormalized_head_families_gin", "head_families", postgresql_using="gin"),

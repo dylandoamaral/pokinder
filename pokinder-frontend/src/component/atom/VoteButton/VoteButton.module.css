@@ -23,6 +23,10 @@
   cursor: pointer;
 }
 
+.button:disabled {
+  cursor: default;
+}
+
 .button > svg {
   width: 30px;
   height: 30px;

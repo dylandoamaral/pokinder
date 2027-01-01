@@ -332,48 +332,45 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
         result = await self.session.execute(query)
         return result.scalar()
 
-    async def _fake_user_count() -> int:
-        return 1
-
     async def get(self, account_id: UUID) -> list[Analytics]:
         ten_minutes = ONE_MINUTE * 10
 
         user_count_query = self.cache.get_or_set_int(
             key="user_count",
-            awaitable=self.__count(AccountRanking),
+            compute=lambda: self.__count(AccountRanking),
             expires_in=ten_minutes,
         )
         fusion_count_query = self.cache.get_or_set_int(
             key="fusion_count",
-            awaitable=self.__count(FusionDenormalized),
+            compute=lambda: self.__count(FusionDenormalized),
             expires_in=ten_minutes,
         )
         creator_count_query = self.cache.get_or_set_int(
             key="creator_count",
-            awaitable=self.__count(Creator),
+            compute=lambda: self.__count(Creator),
             expires_in=ten_minutes,
         )
         vote_type_count_query = self.cache.get_or_set_dict(
             key="vote_type_count",
-            awaitable=self.__vote_type_count(),
+            compute=self.__vote_type_count,
             expires_in=ten_minutes,
         )
         favorite_pokemon_head_query = self.cache.get_or_set_model(
             key="favorite_pokemon_head",
             model=PokemonAnalytics,
-            awaitable=self.__favorite_community_pokemon(is_head=True),
+            compute=lambda: self.__favorite_community_pokemon(is_head=True),
             expires_in=ten_minutes,
         )
         favorite_pokemon_body_query = self.cache.get_or_set_model(
             key="favorite_pokemon_body",
             model=PokemonAnalytics,
-            awaitable=self.__favorite_community_pokemon(is_head=False),
+            compute=lambda: self.__favorite_community_pokemon(is_head=False),
             expires_in=ten_minutes,
         )
         favorite_creator_query = self.cache.get_or_set_model(
             key="favorite_creator",
             model=CreatorAnalytics,
-            awaitable=self.__favorite_community_creator(),
+            compute=self.__favorite_community_creator,
             expires_in=ten_minutes,
         )
 
