@@ -22,13 +22,13 @@ dependencies = [
 dev = [
     "isort>=5.12.0,<6",
     "black>=23.7.0,<24",
-    "pytest>=7.4.2,<8",
+    "pytest>=9.2.0,<10",
     "ruff==0.17.8",
     "scikit-image>=0.25.2,<0.27",
     "numpy>=2.3.3,<3",
     "playwright>=1.61.0,<2",
     "testcontainers[postgres]>=4.16.0,<5",
-    "pytest-asyncio>=0.23.8,<0.24",
+    "pytest-asyncio>=1.5.0,<2",
 ]
 # NOTE: only used by the scripts, the API doesn't need them.
 script = [
@@ -57,6 +57,7 @@ multi_line_output = 3
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["test"]
 filterwarnings = [
     # NOTE: raised for every parameter of every route, to remove when migrating to Litestar 3.
