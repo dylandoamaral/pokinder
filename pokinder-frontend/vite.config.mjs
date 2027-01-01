@@ -9,12 +9,23 @@ export default defineConfig({
     compression({ algorithms: ["brotliCompress", "gzip"], threshold: 1024 }),
   ],
   // The sources contain JSX in .js files.
-  esbuild: { loader: "jsx", include: /src\/.*\.jsx?$/, exclude: [] },
+  esbuild: { loader: "jsx", include: /(src|test)\/.*\.jsx?$/, exclude: [] },
   optimizeDeps: { esbuildOptions: { loader: { ".js": "jsx" } } },
   server: { port: 3000 },
   build: {
     outDir: "build",
     // nginx serves and caches hashed files under /static/.
     assetsDir: "static",
+  },
+  test: {
+    environment: "jsdom",
+    globals: true,
+    include: ["test/**/*.test.js"],
+    env: {
+      VITE_BACKEND_HOST: "localhost",
+      VITE_BACKEND_PORT: "8000",
+      VITE_MINIO_HOST: "localhost",
+      VITE_MINIO_PORT: "9000",
+    },
   },
 });

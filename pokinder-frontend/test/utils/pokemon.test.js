@@ -1,4 +1,4 @@
-import { getName } from "../../src/utils/pokemon";
+import { getName, getTypes } from "../../src/utils/pokemon";
 
 describe("Test cases for getName function", () => {
   const cases = [
@@ -41,4 +41,31 @@ describe("Test cases for getName function", () => {
       });
     },
   );
+});
+
+describe("Test cases for getTypes function", () => {
+  it.each([
+    {
+      title: "second type of the body",
+      types: ["Electric", null, "Grass", "Poison"],
+      expected: ["Electric", "Poison"],
+    },
+    {
+      title: "only type of the body",
+      types: ["Electric", null, "Water", null],
+      expected: ["Electric", "Water"],
+    },
+    {
+      title: "first type of the body to avoid a duplicate",
+      types: ["Poison", null, "Grass", "Poison"],
+      expected: ["Poison", "Grass"],
+    },
+    {
+      title: "nothing when the types are identical",
+      types: ["Fire", "Flying", "Fire", null],
+      expected: ["Fire"],
+    },
+  ])("Head type should be completed by the $title", ({ types, expected }) => {
+    expect(getTypes(...types)).toEqual(expected);
+  });
 });
