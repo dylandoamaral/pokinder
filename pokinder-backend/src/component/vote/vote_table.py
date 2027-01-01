@@ -29,7 +29,7 @@ class VoteType(Enum):
 
 
 class Vote(BaseTable):
-    __tablename__ = "vote"  #  type: ignore[assignment]
+    __tablename__ = "vote"  # type: ignore[assignment]
 
     __table_args__ = (
         PrimaryKeyConstraint("account_id", "fusion_id", name="pk_account_fusion"),

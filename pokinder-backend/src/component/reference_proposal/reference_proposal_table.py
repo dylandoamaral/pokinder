@@ -23,7 +23,7 @@ class ReferenceProposalStatus(Enum):
 
 
 class ReferenceProposal(BaseTable, UUIDPrimaryKey):
-    __tablename__ = "reference_proposal"  #  type: ignore[assignment]
+    __tablename__ = "reference_proposal"  # type: ignore[assignment]
 
     reference_name: Mapped[str] = mapped_column(String(255), nullable=False)
     reference_family_name: Mapped[str] = mapped_column(String(255), nullable=False)
