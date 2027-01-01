@@ -1,3 +1,5 @@
+# NOTE: Docker published ports bypass the host firewall. Only publish what is needed outside of pokinder-network, and only
+# on the loopback interface, where the reverse proxy and the backend scripts reach them.
 services:
   postgres:
     build:
@@ -9,7 +11,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pokinder-postgres:/var/lib/postgresql/data
       - ./configuration/postgres/postgresql.conf:/etc/postgresql/postgresql.conf
@@ -32,8 +34,6 @@ services:
     environment:
       DATA_SOURCE_NAME: "postgresql://postgres:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:5432/${POSTGRES_DB}?sslmode=disable"
       PG_EXPORTER_EXTEND_QUERY_PATH: "/etc/postgres_exporter/queries.yaml"
-    ports:
-      - "9187:9187"
     volumes:
       - ./configuration/postgres/prometheus.yaml:/etc/postgres_exporter/queries.yaml
     networks:
@@ -48,8 +48,8 @@ services:
     container_name: pokinder-minio
     restart: unless-stopped
     ports:
-      - '9000:9000'
-      - '8900:8900'
+      - '127.0.0.1:9000:9000'
+      - '127.0.0.1:8900:8900'
     networks:
       - pokinder-network
     environment:
@@ -65,8 +65,6 @@ services:
     container_name: pokinder-redis
     image: redis:7.4.1
     restart: unless-stopped
-    ports:
-      - '6379:6379'
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
     command:
@@ -93,7 +91,7 @@ services:
     image: grafana/grafana:12.3
     restart: unless-stopped
     ports:
-      - "3001:3000"
+      - "127.0.0.1:3001:3000"
     environment:
       GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD}"
     volumes:
@@ -106,8 +104,6 @@ services:
     container_name: pokinder-prometheus
     image: prom/prometheus:v3.7.1
     restart: unless-stopped
-    ports:
-      - "9090:9090"
     command:
       - --config.file=/etc/prometheus/prometheus.yaml
       - '--storage.tsdb.retention.time=31d'
@@ -142,7 +138,7 @@ services:
       MILESTONE_ACCOUNT: ${MILESTONE_ACCOUNT}
       MILESTONE_REFERENCE: ${MILESTONE_REFERENCE}
     ports:
-      - '8000:8000'
+      - '127.0.0.1:8000:8000'
     build:
       context: ./pokinder-backend
       args:
@@ -159,7 +155,7 @@ services:
     container_name: pokinder-frontend
     restart: unless-stopped
     ports:
-      - '3000:3000'
+      - '127.0.0.1:3000:3000'
     build:
       context: ./pokinder-frontend
       args:
