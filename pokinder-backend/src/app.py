@@ -16,6 +16,7 @@ from litestar.contrib.sqlalchemy.plugins import (
 from litestar.contrib.sqlalchemy.plugins.init.config import EngineConfig
 from litestar.di import Provide
 from litestar.logging import LoggingConfig
+from litestar.middleware._internal.exceptions import ExceptionHandlerMiddleware
 from litestar.middleware.base import DefineMiddleware
 from litestar.middleware.logging import LoggingMiddlewareConfig
 from litestar.middleware.rate_limit import RateLimitConfig
@@ -31,6 +32,7 @@ from src.component.analytics import (
 from src.component.creator import CreatorController, use_creator_dependency_postgres
 from src.component.explore import ExploreController, use_explore_dependency_postgres
 from src.component.fusion import FusionController, use_fusion_dependency_postgres
+from src.component.health import HealthController, use_health_dependency_postgres_redis
 from src.component.reference import (
     ReferenceController,
     use_reference_dependency_postgres,
@@ -77,8 +79,13 @@ def key_builder(request: Request) -> str:
     return default_cache_key_builder(request) + request.headers.get(API_KEY_HEADER, "")
 
 
+# NOTE: the health checks run often and without any authentication.
+HEALTH_PATTERN = "^/health$"
+
 response_cache_config = ResponseCacheConfig(key_builder=key_builder, store="cache")
-rate_limit_middleware = RateLimitConfig(rate_limit=("second", 5), exclude=["/schema"], store="cache").middleware
+rate_limit_middleware = RateLimitConfig(
+    rate_limit=("second", 5), exclude=["/schema", HEALTH_PATTERN], store="cache"
+).middleware
 
 logging_config = LoggingConfig(
     root={"level": "INFO", "handlers": ["queue_listener"]},
@@ -101,14 +108,20 @@ jwt_middleware = DefineMiddleware(
         "account/refresh",
         "creator",
         "metrics",
+        HEALTH_PATTERN,
     ],
 )
 
 # NOTE: Litestar logs request/response bodies, query and cookies by default, which leaks passwords, reset tokens and JWTs.
 logging_middleware = LoggingMiddlewareConfig(
+    exclude=[HEALTH_PATTERN],
     request_log_fields=("path", "method", "content_type"),
     response_log_fields=("status_code",),
 ).middleware
+
+# NOTE: converts the exceptions of the next middlewares to responses. Litestar only does it before the first middleware and
+# after the last one, and no longer exposes this class publicly.
+exception_middleware = DefineMiddleware(ExceptionHandlerMiddleware, debug=None)
 
 app = Litestar(
     route_handlers=[
@@ -121,6 +134,7 @@ app = Litestar(
         ReferenceProposalController,
         ReferenceFamilyController,
         ExploreController,
+        HealthController,
         PrometheusController,
     ],
     dependencies={
@@ -133,6 +147,7 @@ app = Litestar(
         "reference_proposal_dependency": Provide(use_reference_proposal_dependency_postgres, sync_to_thread=False),
         "reference_family_dependency": Provide(use_reference_family_dependency_postgres, sync_to_thread=False),
         "explore_dependency": Provide(use_explore_dependency_postgres, sync_to_thread=False),
+        "health_dependency": Provide(use_health_dependency_postgres_redis, sync_to_thread=False),
         "email_dependency": Provide(use_email_dependency_gmail, sync_to_thread=False),
         "notification_dependency": Provide(use_notification_dependency_discord, sync_to_thread=False),
         "statistics_dependency": Provide(use_statistics_dependency_postgres_redis, sync_to_thread=False),
@@ -158,10 +173,13 @@ app = Litestar(
             "backend:8000",
         ]
     ),
+    # NOTE: the metrics and the logs come first, otherwise they ignore the requests rejected by the other middlewares. They
+    # read the status from the response, hence the exception middleware in between.
     middleware=[
+        prometheus_config.middleware,
+        logging_middleware,
+        exception_middleware,
         rate_limit_middleware,
         jwt_middleware,
-        logging_middleware,
-        prometheus_config.middleware,
     ],
 )

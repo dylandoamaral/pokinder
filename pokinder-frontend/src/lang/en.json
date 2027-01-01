@@ -1,5 +1,6 @@
 {
   "Vote": "Vote",
+  "Explore": "Explore",
   "History": "History",
   "Ranking": "Ranking",
   "Analytics": "Analytics",
@@ -9,11 +10,13 @@
 
   "Game": "Game",
   "Theme": "Theme",
+  "Language": "Language",
 
   "Filter": "Filter",
   "Reset all filters": "Reset all filters",
   "Cancel": "Cancel",
   "Apply filters": "Apply filters",
+  "Add filter": "Add filter",
 
   "Page not found": "Page not found",
   "Vote history": "Vote history",
@@ -53,6 +56,7 @@
 
   "Name": "Name",
   "Reference": "Reference",
+  "Source": "Source",
   "Reference family": "Reference family",
   "Family": "Family",
   "Proposed reference family": "Proposed reference family",
@@ -75,12 +79,16 @@
   "Remember your password ?": "Remember your password ?",
   "No worries, we'll send you reset instructions.": "No worries, we'll send you reset instructions.",
   "An email has been sent": "An email has been sent",
+  "An email has been sent if it is the correct email address": "An email has been sent if it is the correct email address",
   "New password": "New password",
+  "New Password": "New Password",
   "Change your password": "Change your password",
   "Change password": "Change password",
   "The password is changed": "The password is changed",
   "Don't need a new password ?": "Don't need a new password ?",
   "Sign Out": "Sign Out",
+  "Log Out": "Log Out",
+  "Guest": "Guest",
   "Connected as": "Connected as",
   "Username": "Username",
   "Email": "Email",
@@ -132,13 +140,19 @@
   "Downvote": "Downvote",
   "Favorite": "Favorite",
   "Upvote": "Upvote",
+  "Or": "Or",
 
   "Body": "Body",
   "Head": "Head",
+  "Types": "Types",
+  "Weight": "Weight",
+  "Height": "Height",
 
   "Old": "Old",
 
   "Art by": "Art by {{creator}}",
+  "Fusion description": "{{head}} and {{body}} fusion",
+  "Fusion description with creators": "{{head}} and {{body}} fusion by {{creators}}",
 
   "Discovered by": "Discovered by {{proposer}}",
 
@@ -148,9 +162,13 @@
   "Vote type": "Vote type",
   "Vote types": "Vote types",
   "Voted": "Voted",
-  "N Vote_zero": "{{count}} vote",
-  "N Vote_one": "{{count}} vote",
-  "N Vote_other": "{{count}} votes",
+  "N Vote_zero": "{{count, number}} vote",
+  "N Vote_one": "{{count, number}} vote",
+  "N Vote_other": "{{count, number}} votes",
+  "N Rank_ordinal_one": "{{count}}st",
+  "N Rank_ordinal_two": "{{count}}nd",
+  "N Rank_ordinal_few": "{{count}}rd",
+  "N Rank_ordinal_other": "{{count}}th",
 
   "Community statistics": "Community statistics",
   "User statistics": "User statistics",
@@ -168,7 +186,7 @@
   "Percentage of likes": "Percentage of likes",
   "Favorite pokemon head": "Favorite pokemon head",
   "Favorite pokemon body": "Favorite pokemon body",
-  "Favorite creators": "Favorite creators",
+  "Favorite creator": "Favorite creator",
   "Average score": "Average score",
   "Rank": "Rank",
   "Percentage of contribution": "Percentage of contribution",

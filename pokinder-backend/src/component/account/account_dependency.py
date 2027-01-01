@@ -32,8 +32,5 @@ class AccountDependency(Protocol):
     async def retrieve_account_reset_password(self, token: bytes) -> AccountResetPassword | None:
         pass
 
-    async def validate_account_reset_password(self, account_reset_password_id: UUID) -> None:
-        pass
-
-    async def update_password(self, account_id: str, hashed_password: bytes) -> None:
+    async def consume_account_reset_password(self, account_reset_password_id: UUID, hashed_password: bytes) -> bool:
         pass
