@@ -9,7 +9,7 @@
     <script>
       const preferDark =
         window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const defaultTheme = preferDark ? "hyperball" : "pokeball";
+      const defaultTheme = preferDark ? "hyperball" : "superball";
       const theme = localStorage.getItem("pokinderTheme") || defaultTheme;
       document.documentElement.setAttribute("theme", theme);
     </script>
