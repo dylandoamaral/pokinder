@@ -55,6 +55,10 @@ class AccountLogin(BaseModel):
     password: str
 
 
+class AccountRefresh(BaseModel):
+    refresh_token: str
+
+
 class AccountResetPassword(BaseModel):
     email: str
 

@@ -14,6 +14,9 @@ return_dto_list_config = DTOConfig(
         "fusion.head",
         "fusion.body",
         "fusion.creators",
+        "proposer.id",
+        "proposer.role",
+        "proposer.created_at",
     },
 )
 ReturnDTOList = SQLAlchemyDTO[Annotated[ReferenceProposal, return_dto_list_config]]

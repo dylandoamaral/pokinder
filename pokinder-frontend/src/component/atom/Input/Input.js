@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { IconContext } from "react-icons";
 import { FaCheck, FaTimes } from "react-icons/fa";
 
@@ -11,13 +11,19 @@ function Input({
   defaultValue = undefined,
   foreground = true,
   type = InputType.Text,
+  autoComplete = undefined,
   required = true,
   validators = [],
   setIsValid = (_) => {},
   onChange = () => {},
   forceSpacer = false,
 }) {
+  const inputId = useId();
+  const errorId = useId();
+
   const [inputValue, setInputValue] = useState(defaultValue);
+
+  const isInvalid = retrieveUnresolvedValidator(inputValue) !== undefined;
 
   const handleInputChange = (e) => {
     const value = e.target.value === "" ? undefined : e.target.value;
@@ -25,8 +31,6 @@ function Input({
     setIsValid(value === undefined ? false : retrieveUnresolvedValidator(value) === undefined);
     onChange(value);
   };
-
-  const inputType = type === InputType.Text ? "text" : "password";
 
   function retrieveUnresolvedValidator(input) {
     if (input === undefined) return undefined;
@@ -71,19 +75,27 @@ function Input({
       return <div className={styles.errorSpacer} />;
     }
 
-    return <div className={styles.error}>{validator.message}</div>;
+    return (
+      <div id={errorId} className={styles.error}>
+        {validator.message}
+      </div>
+    );
   }
 
   return (
-    <Panel title={title} foreground={foreground}>
+    <Panel title={title} titleFor={inputId} foreground={foreground}>
       <div className={styles.box}>
         <input
+          id={inputId}
           className={styles.input}
           value={defaultValue}
           onChange={handleInputChange}
           required={required}
           placeholder={placeholder}
-          type={inputType}
+          type={HTML_TYPES[type]}
+          autoComplete={autoComplete}
+          aria-invalid={isInvalid}
+          aria-describedby={isInvalid ? errorId : undefined}
         />
         {renderValidator()}
       </div>
@@ -96,6 +108,14 @@ export const InputType = {
   Text: 0,
   Secret: 1,
   Password: 2,
+  Email: 3,
+};
+
+const HTML_TYPES = {
+  [InputType.Text]: "text",
+  [InputType.Secret]: "password",
+  [InputType.Password]: "password",
+  [InputType.Email]: "email",
 };
 
 export class InputValidator {

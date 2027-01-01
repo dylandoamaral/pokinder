@@ -17,7 +17,6 @@ class ExploreDependency(Protocol):
     async def count_history(
         self,
         account_id: UUID,
-        fusion_ids: list[int] | None = None,
         vote_type: list[VoteType] | None = None,
         head_name_or_category: str | None = None,
         body_name_or_category: str | None = None,
@@ -32,7 +31,6 @@ class ExploreDependency(Protocol):
         account_id: UUID,
         limit: int,
         offset: int = 0,
-        fusion_ids: list[int] | None = None,
         vote_type: list[VoteType] | None = None,
         head_name_or_category: str | None = None,
         body_name_or_category: str | None = None,

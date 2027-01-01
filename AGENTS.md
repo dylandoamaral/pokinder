@@ -42,7 +42,7 @@ Frontend, from `pokinder-frontend/`:
 
 ```bash
 yarn install
-yarn start                          # run on http://localhost:3000 (`yarn start_mac` on macOS)
+yarn start                          # run on http://localhost:3000
 yarn test                           # run all the tests
 yarn test test/utils/pokemon.test.js -t "Hoothoot"   # run a single test (Vitest)
 yarn format                         # prettier, also sorts imports
@@ -72,6 +72,7 @@ Never commit `configuration/.env` or print its secrets.
 - `pokinder-backend/src/component/<name>/` holds one domain each: `_controller` (routes), `_dependency` (protocol), `_dependency_postgres` (implementation), `_table` (SQLAlchemy), `_dto` and `_model`
 - `pokinder-backend/src/app.py` registers every controller and dependency, a new one must be added there
 - `pokinder-backend/src/shared/dependency/` holds the email, notification and statistics dependencies, `src/security/` the JWT authentication and guards
+- `pokinder-backend/script/` holds the data scripts, run from `pokinder-backend/` with `uv run python script/<name>.py`. Their dependencies go in the `script` group of `pyproject.toml`: `uv sync` installs it, the production image doesn't
 - `pokinder-backend/alembic/versions/` holds the schema revisions, `pokinder-backend/migration/<from>_<to>/` the sprite pack data (large generated JSON, avoid reading it whole)
 - `pokinder-frontend/src/page/` holds the pages, `component/` the shared components (`atom`, `molecule`, `organism`), `api/` the backend calls
 - `pokinder-frontend/src/lang/` holds the translations, a new text must be added to both `en.json` and `fr.json`

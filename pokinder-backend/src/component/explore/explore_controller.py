@@ -24,7 +24,6 @@ class ExploreController(Controller):
         self,
         request: Request,
         explore_dependency: ExploreDependency,
-        fusion_ids: list[int] | None = None,
         vote_types: list[VoteType] | None = None,
         head_name_or_category: str | None = None,
         body_name_or_category: str | None = None,
@@ -34,7 +33,6 @@ class ExploreController(Controller):
     ) -> int:
         return await explore_dependency.count_history(
             request.user.id,
-            fusion_ids,
             vote_types,
             head_name_or_category,
             body_name_or_category,
@@ -51,7 +49,6 @@ class ExploreController(Controller):
         explore_dependency: ExploreDependency,
         limit: int,
         offset: int = 0,
-        fusion_ids: list[int] | None = None,
         vote_types: list[VoteType] | None = None,
         head_name_or_category: str | None = None,
         body_name_or_category: str | None = None,
@@ -63,7 +60,6 @@ class ExploreController(Controller):
             request.user.id,
             limit,
             offset,
-            fusion_ids,
             vote_types,
             head_name_or_category,
             body_name_or_category,

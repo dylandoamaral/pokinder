@@ -12,6 +12,7 @@ import { changePassword } from "../../api/pokinder";
 import { buildPasswordValidators } from "../../utils/validators";
 
 import Button, { VARIANT_FILLED_BACKGROUND } from "../../component/atom/Button/Button";
+import Form from "../../component/atom/Form/Form";
 import Heading from "../../component/atom/Heading/Heading";
 import Input from "../../component/atom/Input/Input";
 import { InputValidator } from "../../component/atom/Input/Input";
@@ -35,7 +36,7 @@ function NewPassword() {
 
   const isFormValid = isPasswordValid && isConfirmPasswordValid;
 
-  const { mutate: submit } = useMutation(
+  const { mutate: submit, isLoading } = useMutation(
     async () => {
       await changePassword(token, password);
     },
@@ -59,11 +60,12 @@ function NewPassword() {
     >
       {token === null && <Navigate to=".." relative="path"></Navigate>}
       <div className={styles.container}>
-        <div className={styles.form}>
+        <Form className={styles.form} onSubmit={submit}>
           <Heading>{t("Change your password")}</Heading>
           <Input
             title={t("Password")}
             type={InputType.Password}
+            autoComplete="new-password"
             validators={buildPasswordValidators(t)}
             setIsValid={setIsPasswordValid}
             onChange={setPassword}
@@ -72,6 +74,7 @@ function NewPassword() {
           <Input
             title={t("Confirm Password")}
             type={InputType.Secret}
+            autoComplete="new-password"
             validators={[
               new InputValidator((input) => password === input, t("Both passwords are different")),
             ]}
@@ -81,8 +84,8 @@ function NewPassword() {
           <Button
             title={t("Change password")}
             variant={VARIANT_FILLED_BACKGROUND}
-            disabled={!isFormValid}
-            onClick={submit}
+            disabled={!isFormValid || isLoading}
+            type="submit"
           />
           <span className={styles.footer}>
             {t("Don't need a new password ?")}{" "}
@@ -91,7 +94,7 @@ function NewPassword() {
               {t("Log In")}
             </Link>
           </span>
-        </div>
+        </Form>
       </div>
     </Page>
   );

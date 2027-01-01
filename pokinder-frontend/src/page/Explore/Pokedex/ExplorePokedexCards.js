@@ -47,6 +47,8 @@ export default function ExplorePokedexCards({ filters }) {
         fusionPath={fusionPath}
         fusionIsRemoved={fusionIsRemoved}
         fusionName={fusionName}
+        fusionHeadName={data.fusion_information.fusion_head_name}
+        fusionBodyName={data.fusion_information.fusion_body_name}
         fusionReferences={fusionReferences}
         fusionType1={fusionType1}
         fusionType2={fusionType2}

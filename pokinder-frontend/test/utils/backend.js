@@ -6,7 +6,7 @@ import http from "../../src/api/http";
  * Replace the network by the given routes, everything else of the HTTP client is real.
  *
  * @param {Object<string, function>} routes - For each "METHOD /path", a function receiving the
- * request and returning `{ status, data }`.
+ * request and returning `{ status, data }`, or a promise of it.
  * @returns {array} The requests received, filled during the test.
  */
 export function mockBackend(routes) {
@@ -22,7 +22,7 @@ export function mockBackend(routes) {
     };
     requests.push(request);
 
-    const { status = 200, data = null } = routes[request.route](request);
+    const { status = 200, data = null } = await routes[request.route](request);
     const response = { status, data, headers: {}, config };
 
     if (status >= 400) {
