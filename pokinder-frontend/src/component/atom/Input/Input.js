@@ -11,6 +11,7 @@ function Input({
   defaultValue = undefined,
   foreground = true,
   type = InputType.Text,
+  autoComplete = undefined,
   required = true,
   validators = [],
   setIsValid = (_) => {},
@@ -30,8 +31,6 @@ function Input({
     setIsValid(value === undefined ? false : retrieveUnresolvedValidator(value) === undefined);
     onChange(value);
   };
-
-  const inputType = type === InputType.Text ? "text" : "password";
 
   function retrieveUnresolvedValidator(input) {
     if (input === undefined) return undefined;
@@ -93,7 +92,8 @@ function Input({
           onChange={handleInputChange}
           required={required}
           placeholder={placeholder}
-          type={inputType}
+          type={HTML_TYPES[type]}
+          autoComplete={autoComplete}
           aria-invalid={isInvalid}
           aria-describedby={isInvalid ? errorId : undefined}
         />
@@ -108,6 +108,14 @@ export const InputType = {
   Text: 0,
   Secret: 1,
   Password: 2,
+  Email: 3,
+};
+
+const HTML_TYPES = {
+  [InputType.Text]: "text",
+  [InputType.Secret]: "password",
+  [InputType.Password]: "password",
+  [InputType.Email]: "email",
 };
 
 export class InputValidator {

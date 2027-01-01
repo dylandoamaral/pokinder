@@ -8,6 +8,7 @@ import { useAuthentication } from "../../hook/useAuthentication";
 import { signup } from "../../api/pokinder";
 
 import Button, { VARIANT_FILLED_BACKGROUND } from "../../component/atom/Button/Button";
+import Form from "../../component/atom/Form/Form";
 import Heading from "../../component/atom/Heading/Heading";
 import Input from "../../component/atom/Input/Input";
 import { InputType } from "../../component/atom/Input/Input";
@@ -39,7 +40,7 @@ function Signup() {
 
   const isFormValid = isUsernameValid && isEmailValid && isPasswordValid && isConfirmPasswordValid;
 
-  const { mutate: submit } = useMutation(async () => {
+  const { mutate: submit, isLoading } = useMutation(async () => {
     const tokens = await signup(accountId, form.username, form.email, form.password);
     setTokens({ token: tokens.token, refreshToken: tokens.refresh });
     generateGuestToken();
@@ -53,11 +54,12 @@ function Signup() {
     >
       {isUser && <Navigate to=".." relative="path"></Navigate>}
       <div className={styles.container}>
-        <div className={styles.form}>
+        <Form className={styles.form} onSubmit={submit}>
           <Heading>{t("Become a trainer !")}</Heading>
           <div className={styles.inputs}>
             <Input
               title={t("Username")}
+              autoComplete="username"
               placeholder={t("Ash")}
               validators={[
                 new InputValidator((input) => input.length > 3, t("Username is too short")),
@@ -81,6 +83,8 @@ function Signup() {
             />
             <Input
               title={t("Email")}
+              type={InputType.Email}
+              autoComplete="email"
               placeholder={t("ash@pokemon.com")}
               validators={[new InputValidator(validateEmail, t("Email is invalid"))]}
               setIsValid={setIsEmailValid}
@@ -90,6 +94,7 @@ function Signup() {
             <Input
               title={t("Password")}
               type={InputType.Password}
+              autoComplete="new-password"
               validators={[
                 new InputValidator((input) => input.length > 6, t("Password is too short")),
                 new InputValidator((input) => input.length < 20, t("Password is too long")),
@@ -117,6 +122,7 @@ function Signup() {
             <Input
               title={t("Confirm Password")}
               type={InputType.Secret}
+              autoComplete="new-password"
               validators={[
                 new InputValidator(
                   (input) => form.password === input,
@@ -129,8 +135,8 @@ function Signup() {
           </div>
           <Button
             title={t("Sign Up")}
-            disabled={!isFormValid}
-            onClick={submit}
+            disabled={!isFormValid || isLoading}
+            type="submit"
             variant={VARIANT_FILLED_BACKGROUND}
           />
           <span className={styles.footer}>
@@ -140,7 +146,7 @@ function Signup() {
               {t("Log In")}
             </Link>
           </span>
-        </div>
+        </Form>
       </div>
     </Page>
   );
