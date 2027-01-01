@@ -53,11 +53,7 @@ function Analytics() {
   }
 
   return (
-    <Page
-      name={t("Analytics")}
-      description="Gain insights into user and community dynamics."
-      overflow={"scroll"}
-    >
+    <Page name={t("Analytics")} description={t("Analytics description")} overflow={"scroll"}>
       <div className={styles.sections}>
         <div className={styles.section}>
           <Heading>{t("Community statistics")}</Heading>
