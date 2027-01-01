@@ -22,6 +22,8 @@ export const convertResponseToMessage = (response) => {
         default:
           return "An unexpected error happened";
       }
+    case 429:
+      return "Too many requests, wait a moment before trying again";
     default:
       return "An unexpected error happened";
   }
