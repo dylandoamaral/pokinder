@@ -33,3 +33,10 @@ export function mockBackend(routes) {
 
   return requests;
 }
+
+/**
+ * Route handler to simulate an unreachable server.
+ */
+export function failWithNetworkError() {
+  throw new AxiosError("Network Error", AxiosError.ERR_NETWORK);
+}
