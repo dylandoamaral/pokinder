@@ -1,12 +1,52 @@
+import re
+from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import AfterValidator, BaseModel, Field
+
+USERNAME_MIN_LENGTH = 4
+USERNAME_MAX_LENGTH = 9
+USERNAME_PATTERN = r"^[a-zA-Z0-9_]+$"
+
+# NOTE: size of the column.
+EMAIL_MAX_LENGTH = 100
+EMAIL_PATTERN = r"^[^\s@]+@[^\s@]+\.[^\s@]+$"
+
+PASSWORD_MIN_LENGTH = 7
+PASSWORD_MAX_LENGTH = 19
+PASSWORD_REQUIRED_PATTERNS = {
+    "lowercase letter": r"[a-z]",
+    "uppercase letter": r"[A-Z]",
+    "number": r"[0-9]",
+    "special character": r"[!@#$%^&*()_+\[\]{};':\"\\|,.<>/?-]",
+}
+
+
+def validate_password(password: str) -> str:
+    for name, pattern in PASSWORD_REQUIRED_PATTERNS.items():
+        if re.search(pattern, password) is None:
+            raise ValueError(f"Password must contain at least one {name}")
+
+    return password
+
+
+# NOTE: same rules as the forms of the frontend. They only apply to new values, never to a login, otherwise the accounts
+# created with other rules would be locked out.
+NewUsername = Annotated[
+    str, Field(min_length=USERNAME_MIN_LENGTH, max_length=USERNAME_MAX_LENGTH, pattern=USERNAME_PATTERN)
+]
+NewEmail = Annotated[str, Field(max_length=EMAIL_MAX_LENGTH, pattern=EMAIL_PATTERN)]
+NewPassword = Annotated[
+    str,
+    Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH),
+    AfterValidator(validate_password),
+]
 
 
 class AccountSignup(BaseModel):
-    username: str
-    email: str
-    password: str
+    username: NewUsername
+    email: NewEmail
+    password: NewPassword
     account_id: UUID
 
 
@@ -21,4 +61,4 @@ class AccountResetPassword(BaseModel):
 
 class AccountChangePassword(BaseModel):
     token: str
-    password: str
+    password: NewPassword

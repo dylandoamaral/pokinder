@@ -15,12 +15,22 @@ from litestar.stores.memory import MemoryStore
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app import app
 from src.component.account import AccountResetPassword
 from src.component.account.account_table import AccountRole
 from src.security.jwt import TokenType, decode_jwt_token, encode_jwt_token
 from src.shared.dependency.statistics_dependency_postgres_redis import TOTAL_ACCOUNT_KEY
 
-NEW_PASSWORD = "new-password"  # noqa: S105
+NEW_PASSWORD = "New-password-1"  # noqa: S105
+
+INVALID_PASSWORDS = [
+    "Abcd-1",
+    "Password-12345678901",
+    "password-1",
+    "PASSWORD-1",
+    "Password-",
+    "Password1",
+]
 
 
 def build_signup(**overrides: str) -> dict[str, str]:
@@ -44,10 +54,10 @@ async def request_reset_token(client: AsyncClient, emails: list[dict[str, str]],
     return re.search(r"newpassword\?token=(\w+)", emails[-1]["body"]).group(1)
 
 
-async def change_password(client: AsyncClient, token: str) -> Response:
+async def change_password(client: AsyncClient, token: str, password: str = NEW_PASSWORD) -> Response:
     return await client.post(
         "/account/change_password",
-        json={"token": token, "password": NEW_PASSWORD},
+        json={"token": token, "password": password},
         headers=build_guest_headers(uuid4()),
     )
 
@@ -67,8 +77,54 @@ async def test_signup_creates_an_account_able_to_login(client: AsyncClient) -> N
         assert subject.role is AccountRole.USER
 
 
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"username": "Ash_"},
+        {"username": "Ash_12345"},
+        {"password": "Short-1"},
+        {"password": "Password-1234567890"},
+    ],
+)
+async def test_signup_accepts_fields_at_the_limits(client: AsyncClient, overrides: dict[str, str]) -> None:
+    response = await client.post("/account/signup", json=build_signup(**overrides))
+
+    assert response.status_code == 201
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"username": "Ash"},
+        {"username": "Ash_123456"},
+        {"username": "Red Blue"},
+        {"username": "Ash\n"},
+        {"username": "a@b.test"},
+        {"email": "pokinder.test"},
+        {"email": "blue@pokinder"},
+        {"email": "blue @pokinder.test"},
+        {"email": f"{'a' * 100}@pokinder.test"},
+        *({"password": password} for password in INVALID_PASSWORDS),
+    ],
+)
+async def test_signup_rejects_invalid_fields(client: AsyncClient, overrides: dict[str, str]) -> None:
+    response = await client.post("/account/signup", json=build_signup(**overrides))
+
+    assert response.status_code == 400
+
+
+async def test_signup_does_not_log_the_rejected_password(client: AsyncClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    logs = []
+    monkeypatch.setattr(app.logging_config, "exception_logging_handler", lambda *arguments: logs.append(arguments))
+
+    response = await client.post("/account/signup", json=build_signup(password="invalid-password"))  # noqa: S106
+
+    assert response.status_code == 400
+    assert logs == []
+
+
 async def test_signup_rejects_existing_username(client: AsyncClient, factory: Factory) -> None:
-    account = await factory.create_account()
+    account = await factory.create_account("Blue")
 
     response = await client.post("/account/signup", json=build_signup(username=account.username))
 
@@ -126,6 +182,14 @@ async def test_login_does_not_reveal_if_the_account_exists(client: AsyncClient, 
     assert wrong_password_response.json() == unknown_account_response.json()
 
 
+async def test_login_does_not_apply_the_signup_rules(client: AsyncClient, factory: Factory) -> None:
+    account = await factory.create_account("Old trainer", "old")
+
+    response = await login(client, account.username, "old")
+
+    assert response.status_code == 201
+
+
 async def test_refresh_returns_a_usable_access_token(client: AsyncClient, factory: Factory) -> None:
     account = await factory.create_account()
     refresh_token = encode_jwt_token(build_subject(account), TokenType.REFRESH)
@@ -158,6 +222,17 @@ async def test_reset_token_replaces_the_password(
     assert response.status_code == 201
     assert (await login(client, account.username, DEFAULT_PASSWORD)).status_code == 404
     assert (await login(client, account.username, NEW_PASSWORD)).status_code == 201
+
+
+@pytest.mark.parametrize("password", INVALID_PASSWORDS)
+async def test_invalid_password_does_not_consume_the_reset_token(
+    client: AsyncClient, factory: Factory, emails: list[dict[str, str]], password: str
+) -> None:
+    account = await factory.create_account()
+    token = await request_reset_token(client, emails, account.email)
+
+    assert (await change_password(client, token, password)).status_code == 400
+    assert (await change_password(client, token)).status_code == 201
 
 
 async def test_reset_token_can_be_used_only_once(
