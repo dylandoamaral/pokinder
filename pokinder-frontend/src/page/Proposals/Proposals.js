@@ -91,7 +91,7 @@ function Proposals() {
 
                 const body =
                   `Important information about the contested proposals (please don't delete the following information from the email):\n` +
-                  ` - proposer id: ${proposal.proposer.id}\n` +
+                  ` - proposer id: ${accountId}\n` +
                   ` - proposal id: ${proposal.id}\n` +
                   ` - proposal status: ${STATUS_LABELS[proposal.status]}\n` +
                   refusedReasonLine +
@@ -108,7 +108,7 @@ function Proposals() {
         ),
       }),
     ];
-  }, [t]);
+  }, [t, accountId]);
 
   const { data, fetchNextPage, isLoading, isFetching, isFetchingNextPage, hasNextPage } =
     useInfiniteQuery({

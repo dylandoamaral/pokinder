@@ -20,6 +20,19 @@ async def list_fusion_references(session: AsyncSession) -> list[tuple[UUID, UUID
     return [tuple(row) for row in result.all()]
 
 
+async def test_list_only_returns_the_username_of_the_proposer(client: AsyncClient, factory: Factory) -> None:
+    proposal = await factory.create_reference_proposal(
+        await factory.create_account("Red"), await factory.create_fusion()
+    )
+
+    response = await client.get("/reference_proposal", params={"limit": 10}, headers=build_guest_headers(uuid4()))
+
+    assert response.status_code == 200
+    assert [(record["id"], record["proposer"]) for record in response.json()] == [
+        (str(proposal.id), {"username": "Red"})
+    ]
+
+
 @pytest.mark.parametrize("action", ["refuse", "accept", "accept_reference", "accept_reference_family"])
 async def test_only_admins_can_judge_proposals(client: AsyncClient, factory: Factory, action: str) -> None:
     user = await factory.create_account("Red", role=AccountRole.USER)
