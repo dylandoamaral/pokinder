@@ -4,7 +4,7 @@
   "private": true,
   "dependencies": {
     "@tanstack/react-table": "^8.21.3",
-    "axios": "^1.12.2",
+    "axios": "^1.22.0",
     "i18next": "^25.5.2",
     "jwt-decode": "^4.0.0",
     "motion": "^12.23.18",
@@ -52,7 +52,7 @@
     "dotenv-cli": "^10.0.0",
     "jsdom": "^26.1.0",
     "prettier": "3.6.2",
-    "vite": "^6.4.5",
+    "vite": "^6.4.6",
     "vite-plugin-compression2": "^2.5.4",
     "vitest": "^3.2.7"
   }
