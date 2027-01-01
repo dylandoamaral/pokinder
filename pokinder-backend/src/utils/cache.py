@@ -133,14 +133,17 @@ class Cache:
         self,
         key: str,
         model: type[BaseModel],
-        compute: Callable[[], Awaitable[BaseModel]],
+        compute: Callable[[], Awaitable[BaseModel | None]],
         expires_in=ONE_DAY,
-    ) -> BaseModel:
+    ) -> BaseModel | None:
         maybe_key = await self.get_model(key, model)
         if maybe_key is not None:
             return maybe_key
 
         value = await compute()
+        if value is None:
+            return None
+
         await self.set_model(key, value, expires_in)
         return value
 
