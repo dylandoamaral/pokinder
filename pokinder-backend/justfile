@@ -13,6 +13,9 @@ check:
 	@uv run isort alembic src test --check
 	@uv run ruff check src test
 
+test *ARGS:
+	@uv run pytest {{ARGS}}
+
 db-generate COMMENT:
 	uv run alembic revision --autogenerate -m "{{COMMENT}}" 
 

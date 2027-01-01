@@ -1,0 +1,122 @@
+from test.utils.authentication import build_guest_headers, build_user_headers
+from test.utils.factory import Factory
+from uuid import UUID, uuid4
+
+import pytest
+from httpx import AsyncClient
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.component.account.account_table import AccountRole
+from src.component.fusion_reference import FusionReference
+from src.component.reference import Reference
+from src.component.reference_proposal.reference_proposal_table import (
+    ReferenceProposalStatus,
+)
+
+
+async def list_fusion_references(session: AsyncSession) -> list[tuple[UUID, UUID, UUID]]:
+    result = await session.execute(select(FusionReference))
+    return [tuple(row) for row in result.all()]
+
+
+@pytest.mark.parametrize("action", ["refuse", "accept", "accept_reference", "accept_reference_family"])
+async def test_only_admins_can_judge_proposals(client: AsyncClient, factory: Factory, action: str) -> None:
+    user = await factory.create_account("Red", role=AccountRole.USER)
+    admin = await factory.create_account("Oak", role=AccountRole.ADMIN)
+    path = f"/reference_proposal/{action}"
+
+    assert (await client.post(path, json={}, headers=build_guest_headers(uuid4()))).status_code == 401
+    assert (await client.post(path, json={}, headers=build_user_headers(user))).status_code == 401
+    # NOTE: the admin passes the guard and is only blocked by the empty body.
+    assert (await client.post(path, json={}, headers=build_user_headers(admin))).status_code == 400
+
+
+async def test_accept_links_the_reference_to_the_fusion(
+    client: AsyncClient, session: AsyncSession, factory: Factory
+) -> None:
+    admin = await factory.create_account("Oak", role=AccountRole.ADMIN)
+    fusion = await factory.create_fusion()
+    proposal = await factory.create_reference_proposal(await factory.create_account("Red"), fusion)
+    reference = await factory.create_reference(await factory.create_reference_family("Nintendo"), "Mario")
+
+    response = await client.post(
+        "/reference_proposal/accept",
+        json={
+            "reference_proposal_id": str(proposal.id),
+            "reference_id": str(reference.id),
+            "fusion_id": str(fusion.id),
+        },
+        headers=build_user_headers(admin),
+    )
+
+    assert response.status_code == 201
+    await session.refresh(proposal)
+    assert (proposal.status, proposal.judge_id) == (ReferenceProposalStatus.VALIDATED, admin.id)
+    assert await list_fusion_references(session) == [(fusion.id, reference.id, proposal.id)]
+
+
+async def test_accept_reference_family_creates_the_missing_family_and_reference(
+    client: AsyncClient, session: AsyncSession, factory: Factory
+) -> None:
+    admin = await factory.create_account("Oak", role=AccountRole.ADMIN)
+    fusion = await factory.create_fusion()
+    proposal = await factory.create_reference_proposal(await factory.create_account("Red"), fusion)
+
+    response = await client.post(
+        "/reference_proposal/accept_reference_family",
+        json={
+            "reference_proposal_id": str(proposal.id),
+            "reference_family_name": " Nintendo ",
+            "reference_name": " Mario ",
+            "reference_source": "https://source.test",
+            "fusion_id": str(fusion.id),
+        },
+        headers=build_user_headers(admin),
+    )
+
+    assert response.status_code == 201
+    reference = (await session.scalars(select(Reference))).one()
+    await session.refresh(reference, ["family"])
+    assert (reference.family.name, reference.name) == ("Nintendo", "Mario")
+    assert await list_fusion_references(session) == [(fusion.id, reference.id, proposal.id)]
+
+
+async def test_refuse_keeps_the_reason_and_does_not_link_the_fusion(
+    client: AsyncClient, session: AsyncSession, factory: Factory
+) -> None:
+    admin = await factory.create_account("Oak", role=AccountRole.ADMIN)
+    proposal = await factory.create_reference_proposal(
+        await factory.create_account("Red"), await factory.create_fusion()
+    )
+
+    response = await client.post(
+        "/reference_proposal/refuse",
+        json={"reference_proposal_id": str(proposal.id), "reason": "Not a reference"},
+        headers=build_user_headers(admin),
+    )
+
+    assert response.status_code == 201
+    await session.refresh(proposal)
+    assert (proposal.status, proposal.judge_id) == (ReferenceProposalStatus.REFUSED, admin.id)
+    assert proposal.reason == "Not a reference"
+    assert await list_fusion_references(session) == []
+
+
+async def test_judging_an_unknown_proposal_is_not_found(client: AsyncClient, factory: Factory) -> None:
+    headers = build_user_headers(await factory.create_account("Oak", role=AccountRole.ADMIN))
+    unknown_id = str(uuid4())
+
+    refuse_response = await client.post(
+        "/reference_proposal/refuse",
+        json={"reference_proposal_id": unknown_id, "reason": "Not a reference"},
+        headers=headers,
+    )
+    accept_response = await client.post(
+        "/reference_proposal/accept",
+        json={"reference_proposal_id": unknown_id, "reference_id": unknown_id, "fusion_id": unknown_id},
+        headers=headers,
+    )
+
+    assert refuse_response.status_code == 404
+    assert accept_response.status_code == 404
