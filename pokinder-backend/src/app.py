@@ -15,6 +15,7 @@ from litestar.contrib.sqlalchemy.plugins import (
 )
 from litestar.contrib.sqlalchemy.plugins.init.config import EngineConfig
 from litestar.di import Provide
+from litestar.exceptions import ValidationException
 from litestar.logging import LoggingConfig
 from litestar.middleware._internal.exceptions import ExceptionHandlerMiddleware
 from litestar.middleware.base import DefineMiddleware
@@ -91,6 +92,8 @@ logging_config = LoggingConfig(
     root={"level": "INFO", "handlers": ["queue_listener"]},
     formatters={"standard": {"format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s"}},
     log_exceptions="always",
+    # NOTE: the stack trace of a validation error contains the rejected values, which can be passwords.
+    disable_stack_trace={ValidationException},
 )
 
 prometheus_config = PrometheusConfig(

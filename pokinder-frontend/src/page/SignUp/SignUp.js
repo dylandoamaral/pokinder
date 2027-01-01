@@ -7,6 +7,8 @@ import { useAuthentication } from "../../hook/useAuthentication";
 
 import { signup } from "../../api/pokinder";
 
+import { buildPasswordValidators, buildUsernameValidators } from "../../utils/validators";
+
 import Button, { VARIANT_FILLED_BACKGROUND } from "../../component/atom/Button/Button";
 import Form from "../../component/atom/Form/Form";
 import Heading from "../../component/atom/Heading/Heading";
@@ -61,22 +63,7 @@ function Signup() {
               title={t("Username")}
               autoComplete="username"
               placeholder={t("Ash")}
-              validators={[
-                new InputValidator((input) => input.length > 3, t("Username is too short")),
-                new InputValidator((input) => input.length < 10, t("Username is too long")),
-                new InputValidator(
-                  (input) => !input.startsWith(" "),
-                  t("Username cannot start with a space"),
-                ),
-                new InputValidator(
-                  (input) => !input.endsWith(" "),
-                  t("Username cannot end with a space"),
-                ),
-                new InputValidator(
-                  (input) => /^[a-zA-Z0-9_]+$/.test(input),
-                  t("Username can only contain letters, numbers, and underscores"),
-                ),
-              ]}
+              validators={buildUsernameValidators(t)}
               setIsValid={setIsUsernameValid}
               onChange={setUsername}
               foreground={false}
@@ -95,26 +82,7 @@ function Signup() {
               title={t("Password")}
               type={InputType.Password}
               autoComplete="new-password"
-              validators={[
-                new InputValidator((input) => input.length > 6, t("Password is too short")),
-                new InputValidator((input) => input.length < 20, t("Password is too long")),
-                new InputValidator(
-                  (input) => /(?=.*[a-z])/.test(input),
-                  t("Password must contain at least one lowercase letter"),
-                ),
-                new InputValidator(
-                  (input) => /(?=.*[A-Z])/.test(input),
-                  t("Password must contain at least one uppercase letter"),
-                ),
-                new InputValidator(
-                  (input) => /(?=.*\d)/.test(input),
-                  t("Password must contain at least one number"),
-                ),
-                new InputValidator(
-                  (input) => /(?=.*[!@#$%^&*()_+[\]{};':"\\|,.<>/?-])/.test(input),
-                  t("Password must contain at least one special character"),
-                ),
-              ]}
+              validators={buildPasswordValidators(t)}
               setIsValid={setIsPasswordValid}
               onChange={setPassword}
               foreground={false}
