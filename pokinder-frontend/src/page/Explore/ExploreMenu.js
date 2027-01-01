@@ -48,37 +48,15 @@ export default function ExploreMenu({
     return filterChoiceData;
   }
 
-  const translator = {
-    headNameOrCategory: {
-      key: "Pokemon head",
-    },
-    bodyNameOrCategory: {
-      key: "Pokemon body",
-    },
-    referenceFamilyName: {
-      key: "Reference family",
-    },
-    referenceName: {
-      key: "Reference",
-    },
-    creatorName: {
-      key: "Creator",
-    },
-    downvoteEnabled: {
-      key: "Vote type",
-      value: "Downvote",
-      operator: "!=",
-    },
-    favoriteEnabled: {
-      key: "Vote type",
-      value: "Favorite",
-      operator: "!=",
-    },
-    upvoteEnabled: {
-      key: "Vote type",
-      value: "Upvote",
-      operator: "!=",
-    },
+  const filterTexts = {
+    headNameOrCategory: (value) => t("Filter head", { value: t(value) }),
+    bodyNameOrCategory: (value) => t("Filter body", { value: t(value) }),
+    referenceFamilyName: (value) => t("Filter reference family", { value }),
+    referenceName: (value) => t("Filter reference", { value }),
+    creatorName: (value) => t("Filter creator", { value }),
+    downvoteEnabled: () => t("Without downvotes"),
+    favoriteEnabled: () => t("Without favorites"),
+    upvoteEnabled: () => t("Without upvotes"),
   };
 
   const filtersData = generateFiltersData();
@@ -100,13 +78,9 @@ export default function ExploreMenu({
   }
 
   function renderFilter(key) {
-    const category = translator[key].key || key;
-    const value = translator[key].value || filtersData[key];
-    const operator = translator[key].operator || "=";
-
     return (
       <motion.button
-        key={category + value}
+        key={key}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0, y: 4 }}
         transition={{ duration: 0.15 }}
@@ -123,7 +97,7 @@ export default function ExploreMenu({
           }
         }}
       >
-        {t(category)} {operator} {t(value)}
+        {filterTexts[key](filtersData[key])}
         <FaTimes />
       </motion.button>
     );
