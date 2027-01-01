@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 from uuid import UUID
 
 from pydantic import BaseModel
@@ -36,14 +35,14 @@ class CommunityAnalytics(BaseModel):
 
 class UserAnalytics(BaseModel):
     rank: int
-    created_at: Optional[datetime]
+    created_at: datetime | None
     vote_count: int
     dislike_count: int
     favorite_count: int
     like_count: int
-    favorite_pokemon_head: Optional[PokemonAnalytics]
-    favorite_pokemon_body: Optional[PokemonAnalytics]
-    favorite_creator: Optional[CreatorAnalytics]
+    favorite_pokemon_head: PokemonAnalytics | None
+    favorite_pokemon_body: PokemonAnalytics | None
+    favorite_creator: CreatorAnalytics | None
     validated_reference_proposal_count: int
     reference_proposal_count: int
 

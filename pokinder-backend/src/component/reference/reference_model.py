@@ -9,5 +9,6 @@ class ReferenceInsert(BaseModel):
     reference_family_id: UUID
 
     @field_validator("reference_name", "reference_source", mode="before")
+    @classmethod
     def trim_strings(cls, value):
         return value.strip()

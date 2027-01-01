@@ -30,6 +30,13 @@ jobs:
           cache-dependency-glob: pokinder-backend/uv.lock
       - name: Install dependencies
         run: uv sync --locked
+      # NOTE: same checks as `just check`.
+      - name: Check black
+        run: uv run --locked black alembic src test --check
+      - name: Check isort
+        run: uv run --locked isort alembic src test --check
+      - name: Check ruff
+        run: uv run --locked ruff check src test
       # NOTE: the tests start their own PostgreSQL with Docker.
       - name: Run tests
         run: uv run --locked pytest
@@ -50,6 +57,8 @@ jobs:
           cache-dependency-path: pokinder-frontend/yarn.lock
       - name: Install dependencies
         run: yarn install --frozen-lockfile
+      - name: Check prettier
+        run: yarn format:check
       - name: Run tests
         run: yarn test
       - name: Build

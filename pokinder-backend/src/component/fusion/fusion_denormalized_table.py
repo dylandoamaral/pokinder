@@ -1,8 +1,5 @@
-from datetime import datetime
-from uuid import UUID
-
-from sqlalchemy import Boolean, Index, Integer, Numeric, String
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy import Boolean, Index, Integer, String
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.utils.sqlalchemy import BaseTable, UUIDPrimaryKey

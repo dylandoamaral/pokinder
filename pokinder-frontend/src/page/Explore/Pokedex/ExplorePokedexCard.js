@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 
-import { types } from "../../../asset";
 import { capitalize } from "../../../utils/string";
 
+import { types } from "../../../asset";
 import ExploreCard from "../ExploreCard";
 import styles from "./ExplorePokedexCard.module.css";
 

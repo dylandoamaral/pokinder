@@ -1,4 +1,4 @@
-from litestar import Controller, get, post
+from litestar import Controller, post
 
 from src.component.vote.vote_model import VoteAdd
 from src.security import Request
@@ -9,7 +9,6 @@ from src.utils.env import retrieve_milestone_vote, retrieve_minio_endpoint
 
 from .vote_dependency import VoteDependency
 from .vote_dto import DTO, ReturnDTO
-from .vote_table import Vote, VoteType
 
 
 class VoteController(Controller):

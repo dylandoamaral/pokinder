@@ -1,4 +1,3 @@
-from typing import Optional
 from uuid import UUID
 
 from sqlalchemy import and_, exists, func, or_, select, update
@@ -27,7 +26,7 @@ class AccountDependencyPostgres(AccountDependency):
         self.session.add(account)
         return await self.session.commit()
 
-    async def retrieve_unsecured_account(self, account_login: AccountLogin) -> Optional[Account]:
+    async def retrieve_unsecured_account(self, account_login: AccountLogin) -> Account | None:
         query = select(Account).filter(
             or_(
                 Account.username == account_login.username_or_email,
@@ -36,17 +35,15 @@ class AccountDependencyPostgres(AccountDependency):
         )
 
         result = await self.session.scalars(query)
-        maybe_instance = result.one_or_none()
+        return result.one_or_none()
 
-        return maybe_instance
-
-    async def retrieve_account_by_email(self, email: str, account_id: Optional[UUID]) -> Optional[Account]:
+    async def retrieve_account_by_email(self, email: str, account_id: UUID | None) -> Account | None:
         if account_id is None:
-            filter = func.lower(Account.email) == func.lower(email)
+            condition = func.lower(Account.email) == func.lower(email)
         else:
-            filter = and_(func.lower(Account.email) == func.lower(email), Account.id == account_id)
+            condition = and_(func.lower(Account.email) == func.lower(email), Account.id == account_id)
 
-        query = select(Account).where(filter)
+        query = select(Account).where(condition)
         return await self.session.scalar(query)
 
     async def check_username_exists(self, username: str) -> bool:
@@ -72,14 +69,14 @@ class AccountDependencyPostgres(AccountDependency):
         self.session.add(account_reset_password)
         return await self.session.commit()
 
-    async def retrieve_account_reset_password(self, token: bytes) -> Optional[AccountResetPassword]:
+    async def retrieve_account_reset_password(self, token: bytes) -> AccountResetPassword | None:
         query = select(AccountResetPassword).where(AccountResetPassword.token == token)
         return await self.session.scalar(query)
 
-    async def validate_account_reset_password(self, id: UUID) -> None:
+    async def validate_account_reset_password(self, account_reset_password_id: UUID) -> None:
         await self.session.execute(
             update(AccountResetPassword)
-            .where(AccountResetPassword.id == id)
+            .where(AccountResetPassword.id == account_reset_password_id)
             .values(status=AccountResetPasswordStatus.VALIDATED)
         )
         await self.session.commit()

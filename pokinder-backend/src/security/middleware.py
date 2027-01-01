@@ -15,9 +15,7 @@ API_KEY_HEADER = "X-API-KEY"
 
 class JWTAuthenticationMiddleware(AbstractAuthenticationMiddleware):
     async def authenticate_request(self, connection: ASGIConnection) -> AuthenticationResult:
-        """
-        Given a request, parse the request api key stored in the header and retrieve the user correlating to the token from the DB
-        """
+        """Given a request, parse the request api key stored in the header and retrieve the user correlating to the token from the DB"""
 
         if connection.scope.get("method") == "OPTIONS":
             return AuthenticationResult(None, None)
@@ -31,8 +29,8 @@ class JWTAuthenticationMiddleware(AbstractAuthenticationMiddleware):
 
         if is_uuid(token):
             return await self.authenticate_as_guest(connection, UUID(token))
-        else:
-            return await self.authenticate_as_user(connection, token)
+
+        return await self.authenticate_as_user(connection, token)
 
     # Handle authentication for user logged.
     async def authenticate_as_user(self, connection: ASGIConnection, jwt_token: str) -> AuthenticationResult:

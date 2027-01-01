@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import List
 
 from sqlalchemy import String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -26,4 +25,4 @@ class Pokemon(BaseTable, UUIDPrimaryKey):
     pokedex_id: Mapped[int] = mapped_column(nullable=False)
     created_at: Mapped[datetime] = build_created_at_column()
 
-    families: Mapped[List[Family]] = relationship(secondary=PokemonFamily)
+    families: Mapped[list[Family]] = relationship(secondary=PokemonFamily)

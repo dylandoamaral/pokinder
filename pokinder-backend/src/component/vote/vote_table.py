@@ -21,12 +21,11 @@ class VoteType(Enum):
     def to_score(self):
         if self == VoteType.LIKED:
             return 100
-        elif self == VoteType.DISLIKED:
+        if self == VoteType.DISLIKED:
             return 0
-        elif self == VoteType.FAVORITE:
+        if self == VoteType.FAVORITE:
             return 200
-        else:
-            raise ValueError("Invalid vote type")
+        raise ValueError("Invalid vote type")
 
 
 class Vote(BaseTable):

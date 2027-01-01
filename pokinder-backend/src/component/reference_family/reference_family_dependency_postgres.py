@@ -15,9 +15,7 @@ class ReferenceFamilyDependencyPostgres(ReferenceFamilyDependency):
         query = select(ReferenceFamily)
 
         result = await self.session.scalars(query)
-        instances = result.all()
-
-        return instances
+        return result.all()
 
     async def insert(self, data: ReferenceFamilyInsert) -> ReferenceFamily:
         await self.session.execute(
@@ -34,9 +32,7 @@ class ReferenceFamilyDependencyPostgres(ReferenceFamilyDependency):
         )
 
         result = await self.session.scalars(query)
-        instance = result.one()
-
-        return instance
+        return result.one()
 
 
 def use_reference_family_dependency_postgres(db_session: AsyncSession) -> ReferenceFamilyDependency:

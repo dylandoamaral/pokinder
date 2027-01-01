@@ -15,29 +15,29 @@ class FusionDependencyPostgres(FusionDependency):
         self.session = session
 
     async def draw(self, account_id: UUID, limit: int) -> list[FusionDraw]:
-        FusionDenormalizedSampled = tablesample(FusionDenormalized, 5)
+        fusion_denormalized_sampled = tablesample(FusionDenormalized, 5)
 
         query = (
             select(
-                FusionDenormalizedSampled.c.id,
-                FusionDenormalizedSampled.c.path,
-                FusionDenormalizedSampled.c.is_removed,
-                FusionDenormalizedSampled.c.head_name,
-                FusionDenormalizedSampled.c.head_name_separator_index,
-                FusionDenormalizedSampled.c.head_type_1,
-                FusionDenormalizedSampled.c.head_type_2,
-                FusionDenormalizedSampled.c.head_pokedex_id,
-                FusionDenormalizedSampled.c.body_name,
-                FusionDenormalizedSampled.c.body_name_separator_index,
-                FusionDenormalizedSampled.c.body_type_1,
-                FusionDenormalizedSampled.c.body_type_2,
-                FusionDenormalizedSampled.c.body_pokedex_id,
-                FusionDenormalizedSampled.c.creators,
-                FusionDenormalizedSampled.c.references,
+                fusion_denormalized_sampled.c.id,
+                fusion_denormalized_sampled.c.path,
+                fusion_denormalized_sampled.c.is_removed,
+                fusion_denormalized_sampled.c.head_name,
+                fusion_denormalized_sampled.c.head_name_separator_index,
+                fusion_denormalized_sampled.c.head_type_1,
+                fusion_denormalized_sampled.c.head_type_2,
+                fusion_denormalized_sampled.c.head_pokedex_id,
+                fusion_denormalized_sampled.c.body_name,
+                fusion_denormalized_sampled.c.body_name_separator_index,
+                fusion_denormalized_sampled.c.body_type_1,
+                fusion_denormalized_sampled.c.body_type_2,
+                fusion_denormalized_sampled.c.body_pokedex_id,
+                fusion_denormalized_sampled.c.creators,
+                fusion_denormalized_sampled.c.references,
             )
-            .outerjoin(Vote, and_(FusionDenormalizedSampled.c.id == Vote.fusion_id, Vote.account_id == account_id))
+            .outerjoin(Vote, and_(fusion_denormalized_sampled.c.id == Vote.fusion_id, Vote.account_id == account_id))
             .filter(Vote.account_id.is_(None))
-            .order_by(FusionDenormalizedSampled.c.vote_count, func.random())
+            .order_by(fusion_denormalized_sampled.c.vote_count, func.random())
             .limit(limit)
         )
 

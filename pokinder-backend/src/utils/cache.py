@@ -1,7 +1,7 @@
 import json
 import struct
 from ast import Store
-from typing import Awaitable, Callable, Optional, Type
+from collections.abc import Awaitable
 
 from src.utils.pydantic import BaseModel
 
@@ -14,7 +14,7 @@ class Cache:
     def __init__(self, store: Store):
         self.store = store
 
-    async def get(self, key: str) -> Optional[bytes]:
+    async def get(self, key: str) -> bytes | None:
         return await self.store.get(key)
 
     def __int_to_bytes(self, number: int) -> bytes:
@@ -23,7 +23,7 @@ class Cache:
     def __bytes_to_int(self, number: bytes) -> int:
         return int.from_bytes(number, byteorder="big")
 
-    async def get_int(self, key: str) -> Optional[int]:
+    async def get_int(self, key: str) -> int | None:
         maybe_key = await self.store.get(key)
         return self.__bytes_to_int(maybe_key) if maybe_key else None
 
@@ -39,10 +39,10 @@ class Cache:
         maybe_key = await self.get_int(key)
         if maybe_key:
             return maybe_key
-        else:
-            value = await awaitable
-            await self.set_int(key, value, expires_in)
-            return value
+
+        value = await awaitable
+        await self.set_int(key, value, expires_in)
+        return value
 
     def __float_to_bytes(self, number: float) -> bytes:
         return struct.pack(">f", number)
@@ -50,7 +50,7 @@ class Cache:
     def __bytes_to_float(self, number: bytes) -> float:
         return struct.unpack(">f", number)[0]
 
-    async def get_float(self, key: str) -> Optional[float]:
+    async def get_float(self, key: str) -> float | None:
         maybe_key = await self.store.get(key)
         return self.__bytes_to_float(maybe_key) if maybe_key else None
 
@@ -66,10 +66,10 @@ class Cache:
         maybe_key = await self.get_float(key)
         if maybe_key:
             return maybe_key
-        else:
-            value = await awaitable
-            await self.set_float(key, value, expires_in)
-            return value
+
+        value = await awaitable
+        await self.set_float(key, value, expires_in)
+        return value
 
     def __string_to_bytes(self, text: str) -> bytes:
         return text.encode("utf-8")
@@ -77,7 +77,7 @@ class Cache:
     def __bytes_to_string(self, text: bytes) -> str:
         return text.decode("utf-8")
 
-    async def get_str(self, key: str) -> Optional[str]:
+    async def get_str(self, key: str) -> str | None:
         maybe_key = await self.store.get(key)
         return self.__bytes_to_string(maybe_key) if maybe_key else None
 
@@ -93,12 +93,12 @@ class Cache:
         maybe_key = await self.get_str(key)
         if maybe_key:
             return maybe_key
-        else:
-            value = await awaitable
-            await self.set_str(key, value, expires_in)
-            return value
 
-    async def get_dict(self, key: str) -> Optional[dict]:
+        value = await awaitable
+        await self.set_str(key, value, expires_in)
+        return value
+
+    async def get_dict(self, key: str) -> dict | None:
         maybe_key = await self.get_str(key)
         return json.loads(maybe_key) if maybe_key else None
 
@@ -114,12 +114,12 @@ class Cache:
         maybe_key = await self.get_dict(key)
         if maybe_key:
             return maybe_key
-        else:
-            value = await awaitable
-            await self.set_dict(key, value, expires_in)
-            return value
 
-    async def get_model(self, key: str, model: Type[BaseModel]) -> Optional[BaseModel]:
+        value = await awaitable
+        await self.set_dict(key, value, expires_in)
+        return value
+
+    async def get_model(self, key: str, model: type[BaseModel]) -> BaseModel | None:
         maybe_key = await self.get_str(key)
         return model.model_validate_json(maybe_key) if maybe_key else None
 
@@ -129,14 +129,14 @@ class Cache:
     async def get_or_set_model(
         self,
         key: str,
-        model: Type[BaseModel],
+        model: type[BaseModel],
         awaitable: Awaitable[BaseModel],
         expires_in=ONE_DAY,
     ) -> BaseModel:
         maybe_key = await self.get_model(key, model)
         if maybe_key:
             return maybe_key
-        else:
-            value = await awaitable
-            await self.set_model(key, value, expires_in)
-            return value
+
+        value = await awaitable
+        await self.set_model(key, value, expires_in)
+        return value

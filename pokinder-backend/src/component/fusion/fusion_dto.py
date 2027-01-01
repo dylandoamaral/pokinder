@@ -8,8 +8,8 @@ from .fusion_table import Fusion
 DTO = SQLAlchemyDTO[Fusion]
 ReturnDTO = SQLAlchemyDTO[Fusion]
 
-returnDTODrawConfig = DTOConfig(max_nested_depth=2, exclude={"head.families", "body.families"})
-ReturnDTODraw = SQLAlchemyDTO[Annotated[Fusion, returnDTODrawConfig]]
+return_dto_draw_config = DTOConfig(max_nested_depth=2, exclude={"head.families", "body.families"})
+ReturnDTODraw = SQLAlchemyDTO[Annotated[Fusion, return_dto_draw_config]]
 
-returnDTOReferenceConfig = DTOConfig(max_nested_depth=3, exclude={"head", "body", "creators"})
-ReturnDTOReference = SQLAlchemyDTO[Annotated[Fusion, returnDTOReferenceConfig]]
+return_dto_reference_config = DTOConfig(max_nested_depth=3, exclude={"head", "body", "creators"})
+ReturnDTOReference = SQLAlchemyDTO[Annotated[Fusion, return_dto_reference_config]]

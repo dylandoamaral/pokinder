@@ -46,14 +46,15 @@ yarn start                          # run on http://localhost:3000 (`yarn start_
 yarn test                           # run all the tests
 yarn test test/utils/pokemon.test.js -t "Hoothoot"   # run a single test (Vitest)
 yarn format                         # prettier, also sorts imports
+yarn format:check                   # prettier, without modifying files
 yarn build
 ```
 
 ## Verification
 
-- Backend: run `just check`. It stops at the first failing tool, and black and ruff already report existing errors, so also run `uv run ruff check src test` directly and make sure you don't add new ones. Then run `just test`
-- Frontend: run `yarn test` and `yarn build`
-- The CI (`.github/workflows/ci.yaml`) runs the tests of both projects and the frontend build on pull requests, but not the linters, so run `just check` locally
+- Backend: run `just check` then `just test`
+- Frontend: run `yarn format:check`, `yarn test` and `yarn build`
+- The CI (`.github/workflows/ci.yaml`) runs the linters and the tests of both projects and the frontend build on pull requests
 
 ## Ask first
 
