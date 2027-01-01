@@ -8,6 +8,8 @@ load_test_environment()
 
 from test.utils.factory import Factory  # noqa: E402
 from test.utils.postgres import run_postgres  # noqa: E402
+from test.utils.redis import run_redis  # noqa: E402
+from uuid import uuid4  # noqa: E402
 
 from httpx import ASGITransport, AsyncClient  # noqa: E402
 from litestar.stores.memory import MemoryStore  # noqa: E402
@@ -27,12 +29,19 @@ from src.shared.dependency.notification_dependency_discord import (  # noqa: E40
     NotificationDependencyDiscord,
 )
 from src.utils.env import retrieve_postgres_connection_string  # noqa: E402
+from src.utils.store import CounterStore  # noqa: E402
 
 
 @pytest.fixture(scope="session")
 def postgres_connection_string() -> Iterator[str]:
     with run_postgres():
         yield retrieve_postgres_connection_string()
+
+
+@pytest.fixture(scope="session")
+def redis_url() -> Iterator[str]:
+    with run_redis() as url:
+        yield url
 
 
 @pytest.fixture()
@@ -89,19 +98,22 @@ def notifications(monkeypatch: pytest.MonkeyPatch) -> list[dict]:
 
 
 @pytest.fixture()
-def statistics_store() -> MemoryStore:
-    return MemoryStore()
+async def statistics_store(redis_url: str) -> AsyncIterator[CounterStore]:
+    """Empty store, each test has its own namespace."""
+    store = CounterStore.with_client(url=redis_url, namespace=str(uuid4()))
+    async with store:
+        yield store
 
 
 @pytest.fixture()
 async def client(
     connection: AsyncConnection,
     session_maker: async_sessionmaker[AsyncSession],
-    statistics_store: MemoryStore,
+    statistics_store: CounterStore,
     emails: list[dict[str, str]],
     notifications: list[dict],
 ) -> AsyncIterator[AsyncClient]:
-    """Client of the real application, only Redis, Gmail and Discord are replaced."""
+    """Client of the real application, only the Redis cache, Gmail and Discord are replaced."""
     app.state.db_engine = connection
     app.state.session_maker_class = session_maker
     app.stores.register("cache", MemoryStore(), allow_override=True)

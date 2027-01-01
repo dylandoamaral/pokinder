@@ -80,6 +80,8 @@ class ReferenceProposalController(Controller):
         statistics_dependency: StatisticsDependency,
         notification_dependency: NotificationDependency,
     ) -> Response[None]:
+        await reference_proposal_dependency.accept(account_id, reference_proposal_accept)
+
         background = None
         total_reference = await statistics_dependency.add_total_reference()
         if total_reference % retrieve_milestone_reference() == 0:
@@ -92,8 +94,6 @@ class ReferenceProposalController(Controller):
                     fusion_url,
                 ),
             )
-
-        await reference_proposal_dependency.accept(account_id, reference_proposal_accept)
 
         return Response(None, background=background)
 
