@@ -9,7 +9,7 @@ from src.component.reference_family.reference_family_dependency import (
 )
 from src.component.reference_family.reference_family_model import ReferenceFamilyInsert
 from src.security import Request
-from src.security.guard import admin_only
+from src.security.guard import admin_only, registered_only
 from src.shared.dependency.notification_dependency import NotificationDependency
 from src.shared.dependency.statistics_dependency import StatisticsDependency
 from src.utils.discord import render_milestone_total_with_image
@@ -50,7 +50,7 @@ class ReferenceProposalController(Controller):
             is_desc,
         )
 
-    @post(path="/", dto=None, include_in_schema=False)
+    @post(path="/", dto=None, guards=[registered_only], include_in_schema=False)
     async def post_reference_pruposal(
         self,
         request: Request,
