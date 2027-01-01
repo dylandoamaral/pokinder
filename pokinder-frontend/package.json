@@ -24,8 +24,7 @@
     "uuid": "^13.0.0"
   },
   "scripts": {
-    "start": "dotenv -e ../configuration/.env -e ../configuration/.env.shared -- cross-env VITE_VERSION=$VERSION VITE_BACKEND_PORT=$BACKEND_PORT VITE_BACKEND_HOST=$BACKEND_HOST VITE_MINIO_HOST=$MINIO_HOST VITE_MINIO_PORT=$MINIO_PORT vite",
-    "start_mac": "source ../configuration/.env && source ../configuration/.env.shared && VITE_VERSION=$VERSION VITE_BACKEND_PORT=$BACKEND_PORT VITE_BACKEND_HOST=$BACKEND_HOST VITE_MINIO_HOST=$MINIO_HOST VITE_MINIO_PORT=$MINIO_PORT vite",
+    "start": "vite",
     "build": "vite build",
     "test": "vitest run",
     "format": "prettier . --write",
@@ -48,8 +47,6 @@
     "@testing-library/react": "^16.3.0",
     "@trivago/prettier-plugin-sort-imports": "^5.2.2",
     "@vitejs/plugin-react": "^4.7.0",
-    "cross-env": "^10.0.0",
-    "dotenv-cli": "^10.0.0",
     "jsdom": "^26.1.0",
     "prettier": "3.6.2",
     "vite": "^6.4.6",

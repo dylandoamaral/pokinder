@@ -42,7 +42,7 @@ Frontend, from `pokinder-frontend/`:
 
 ```bash
 yarn install
-yarn start                          # run on http://localhost:3000 (`yarn start_mac` on macOS)
+yarn start                          # run on http://localhost:3000
 yarn test                           # run all the tests
 yarn test test/utils/pokemon.test.js -t "Hoothoot"   # run a single test (Vitest)
 yarn format                         # prettier, also sorts imports
