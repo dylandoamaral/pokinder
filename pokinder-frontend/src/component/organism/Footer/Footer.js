@@ -55,7 +55,7 @@ function Footer() {
         </FooterButton>
         <div className={styles.spacer} />
         <FooterChoiceButton
-          name={t("theme")}
+          name={t("Theme")}
           choices={themes}
           current={theme}
           onClick={changeTheme}

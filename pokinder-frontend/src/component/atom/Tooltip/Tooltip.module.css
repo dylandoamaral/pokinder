@@ -3,6 +3,10 @@
   display: inline-block;
 }
 
+.fullWidth {
+  width: 100%;
+}
+
 .tooltip {
   max-width: 160px;
   min-width: 140px;
@@ -24,6 +28,11 @@
   visibility: hidden;
   opacity: 0;
   transition: opacity 0.2s;
+}
+
+.below {
+  top: calc(100% + 4px);
+  bottom: auto;
 }
 
 .container:hover .tooltip {
