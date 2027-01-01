@@ -4,14 +4,12 @@ import {
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useInfiniteQuery } from "react-query";
 import { Navigate } from "react-router-dom";
 
 import { useAuthentication } from "../../hook/useAuthentication";
-
-import { listReferenceProposals } from "../../api/pokinder";
+import useReferenceProposals from "../../hook/useReferenceProposals";
 
 import { getDaenaLink } from "../../utils/website";
 
@@ -110,38 +108,17 @@ function Proposals() {
     ];
   }, [t, accountId]);
 
-  const { data, fetchNextPage, isLoading, isFetching, isFetchingNextPage, hasNextPage } =
-    useInfiniteQuery({
-      queryKey: ["reference_proposals"],
-      queryFn: ({ pageParam }) => {
-        const offset = pageParam || 0;
-        return listReferenceProposals(REFERENCE_PROPOSAL_LIMIT, offset, accountId, undefined, true);
-      },
-      getNextPageParam: (lastPage) => {
-        if (lastPage.records.length < REFERENCE_PROPOSAL_LIMIT) return false;
-        return lastPage.previousOffset + REFERENCE_PROPOSAL_LIMIT;
-      },
-      staleTime: 10 * 60 * 1000,
-      cacheTime: 0,
-    });
-  const [proposals, setProposals] = useState(() => []);
-  useEffect(() => {
-    setProposals(data?.pages.map((page) => page.records).flat() || []);
-  }, [data]);
+  const { proposals, isFetching, onScrollFinish } = useReferenceProposals({
+    limit: REFERENCE_PROPOSAL_LIMIT,
+    proposerId: accountId,
+    isDesc: true,
+  });
 
   const table = useReactTable({
     columns: columns,
     data: proposals,
     getCoreRowModel: getCoreRowModel(),
   });
-
-  function onScrollFinish() {
-    if (isLoading || isFetching || isFetchingNextPage || !hasNextPage) {
-      return;
-    }
-
-    fetchNextPage();
-  }
 
   return (
     <Page
@@ -181,7 +158,7 @@ function Proposals() {
             </tbody>
           </table>
         </div>
-        <Loader loading={isFetching || isFetchingNextPage} />
+        <Loader loading={isFetching} />
       </div>
     </Page>
   );

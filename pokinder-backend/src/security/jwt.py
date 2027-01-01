@@ -1,9 +1,8 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 from uuid import UUID
 
 from joserfc import jwt
-from joserfc.errors import InvalidPayloadError
 from litestar.exceptions import NotAuthorizedException
 from pydantic import BaseModel, field_serializer, field_validator
 
@@ -62,23 +61,21 @@ def decode_jwt_token(encoded_token: str) -> Token:
             payload["sub"]["role"] = AccountRole.USER.name
         token = Token(**payload)
 
-        # NOTE: tokens hold naive datetimes, a timezone aware one would reject the tokens already issued.
-        if token.exp < datetime.now():  # noqa: DTZ005
+        # NOTE: older tokens hold naive datetimes in the timezone of the server, astimezone handles both.
+        if token.exp.astimezone(UTC) < datetime.now(UTC):
             raise NotAuthorizedException(detail="EXPIRED_TOKEN")
 
         return token
     except NotAuthorizedException:
         raise
-    except InvalidPayloadError as e:
+    except Exception as e:  # noqa: BLE001 - joserfc also raises builtin errors, any malformed token must be rejected.
         raise NotAuthorizedException(detail="INVALID_TOKEN") from e
-    except Exception as e:  # noqa: BLE001 - any malformed token must be rejected.
-        raise NotAuthorizedException() from e
 
 
 def encode_jwt_token(subject: Subject, typ: TokenType, expiration: timedelta = DEFAULT_TIME_DELTA) -> str:
     """Helper function that encodes a JWT token with expiration and a given user_id"""
     header = {"alg": ALGORITHM}
-    now = datetime.now()  # noqa: DTZ005 - see decode_jwt_token.
+    now = datetime.now(UTC)
     token = Token(exp=now + expiration, iat=now, sub=subject, typ=typ)
     payload = token.model_dump(mode="json")
     return jwt.encode(header, payload, JWT_SECRET)
