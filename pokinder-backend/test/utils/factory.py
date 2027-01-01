@@ -144,3 +144,15 @@ class Factory:
         """Do the work of pg_cron, required before reading fusion_denormalized."""
         await self.session.execute(text("REFRESH MATERIALIZED VIEW fusion_denormalized"))
         await self.session.commit()
+
+    async def create_cron_run(self, jobname: str, status: str, start_time: datetime) -> None:
+        await self.session.execute(
+            text(
+                """
+                INSERT INTO cron.job_run_details (jobid, status, start_time)
+                SELECT jobid, :status, :start_time FROM cron.job WHERE jobname = :jobname
+                """
+            ),
+            {"jobname": jobname, "status": status, "start_time": start_time},
+        )
+        await self.session.commit()

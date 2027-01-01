@@ -112,6 +112,21 @@ async def test_ranking_keeps_the_global_rank_when_paginated(session: AsyncSessio
     assert [(fusion.fusion_id, fusion.fusion_rank) for fusion in ranking] == [(second_fusion.id, 2)]
 
 
+async def test_ranking_exposes_its_last_successful_refresh(session: AsyncSession, factory: Factory) -> None:
+    await factory.create_fusion()
+    await factory.refresh_fusions()
+    # NOTE: dates in the future, to ignore the real runs of pg_cron during the tests.
+    refreshed_at = datetime(2100, 1, 2, tzinfo=UTC)
+    await factory.create_cron_run("refresh_fusion_denormalized_hourly", "succeeded", refreshed_at - timedelta(hours=1))
+    await factory.create_cron_run("refresh_fusion_denormalized_hourly", "succeeded", refreshed_at)
+    await factory.create_cron_run("refresh_fusion_denormalized_hourly", "failed", refreshed_at + timedelta(hours=1))
+    await factory.create_cron_run("refresh_account_ranking_hourly", "succeeded", refreshed_at + timedelta(hours=2))
+
+    ranking = await ExploreDependencyPostgres(session).list_ranking(limit=10)
+
+    assert [fusion.ranking_refreshed_at for fusion in ranking] == [refreshed_at]
+
+
 async def test_pokedex_hides_fusions_not_voted_by_the_account(session: AsyncSession, factory: Factory) -> None:
     account_id = uuid4()
     voted_fusion = await factory.create_fusion()

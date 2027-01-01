@@ -1,0 +1,8 @@
+.container {
+  /* Keep the place of the text while it is loading. */
+  min-height: 1.5em;
+
+  font-size: var(--font-size-S);
+  color: var(--font-background-color);
+  text-align: right;
+}

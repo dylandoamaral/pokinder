@@ -32,6 +32,7 @@ class ExploreRanking:
     fusion_rank: int
     fusion_score: int
     fusion_vote_count: int
+    ranking_refreshed_at: datetime | None
 
 
 @dataclass

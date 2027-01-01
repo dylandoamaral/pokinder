@@ -1,11 +1,16 @@
+import { useQueryClient } from "react-query";
+
 import { getExploreFusionCount, getExploreRanking } from "../../../api/pokinder";
 
 import { getName, getScore } from "../../../utils/pokemon";
 
 import ExploreCardsGrid from "../ExploreCardsGrid";
 import ExploreRankingCard from "./ExploreRankingCard";
+import ExploreRankingRefresh, { RANKING_REFRESHED_AT_KEY } from "./ExploreRankingRefresh";
 
 export default function ExploreRankingCards({ filters }) {
+  const queryClient = useQueryClient();
+
   function renderCard(data, rowIndex) {
     const fusionId = data.fusion_id;
     const fusionPath = data.fusion_path;
@@ -39,7 +44,13 @@ export default function ExploreRankingCards({ filters }) {
   }
 
   async function loadItems(filters, limit, offset) {
-    return await getExploreRanking(filters, limit, offset);
+    const fusions = await getExploreRanking(filters, limit, offset);
+
+    if (offset === 0) {
+      queryClient.setQueryData(RANKING_REFRESHED_AT_KEY, fusions[0]?.ranking_refreshed_at ?? null);
+    }
+
+    return fusions;
   }
 
   async function loadItemsCount(filters) {
@@ -47,11 +58,14 @@ export default function ExploreRankingCards({ filters }) {
   }
 
   return (
-    <ExploreCardsGrid
-      filters={filters}
-      loadItems={loadItems}
-      loadItemsCount={loadItemsCount}
-      renderCard={renderCard}
-    />
+    <>
+      <ExploreRankingRefresh />
+      <ExploreCardsGrid
+        filters={filters}
+        loadItems={loadItems}
+        loadItemsCount={loadItemsCount}
+        renderCard={renderCard}
+      />
+    </>
   );
 }

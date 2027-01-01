@@ -1,6 +1,7 @@
+from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import Select, and_, distinct, func, or_, select
+from sqlalchemy import Select, and_, distinct, func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.component.account.account_table import Account
@@ -194,6 +195,19 @@ class ExploreDependencyPostgres(ExploreDependency):
 
         return await self.session.scalar(query)
 
+    async def __retrieve_ranking_refreshed_at(self) -> datetime | None:
+        # NOTE: the start is used because the votes received during the refresh are not part of it.
+        query = text(
+            """
+            SELECT max(start_time)
+            FROM cron.job_run_details
+            JOIN cron.job USING (jobid)
+            WHERE jobname = 'refresh_fusion_denormalized_hourly' AND status = 'succeeded'
+            """
+        )
+
+        return await self.session.scalar(query)
+
     async def list_ranking(
         self,
         limit: int,
@@ -229,6 +243,9 @@ class ExploreDependencyPostgres(ExploreDependency):
 
         query = query.offset(offset).limit(limit)
 
+        # NOTE: must be read before the ranking, to never be more recent than it.
+        ranking_refreshed_at = await self.__retrieve_ranking_refreshed_at()
+
         result = await self.session.execute(query)
         instances = result.all()
 
@@ -248,6 +265,7 @@ class ExploreDependencyPostgres(ExploreDependency):
                     fusion_rank=instance[8],
                     fusion_score=instance[9],
                     fusion_vote_count=instance[10],
+                    ranking_refreshed_at=ranking_refreshed_at,
                 )
             )
 
