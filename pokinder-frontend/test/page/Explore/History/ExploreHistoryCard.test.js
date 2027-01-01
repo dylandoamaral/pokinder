@@ -41,9 +41,38 @@ function isSelected(button) {
   return button.querySelector("svg") !== null;
 }
 
+function getPressedButtons() {
+  return screen.getAllByRole("button", { pressed: true }).map((button) => button.ariaLabel);
+}
+
 beforeAll(() => initInternationalization());
 
 describe("Test cases for ExploreHistoryCard", () => {
+  it("Vote buttons should be named and expose the current vote", () => {
+    mockBackend({ "POST /vote": () => ({ status: 201 }) });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ExploreHistoryCard
+          fusionId="fusion-1"
+          fusionPath="25.1"
+          fusionIsRemoved={false}
+          fusionName="Pikasaur"
+          fusionReferences={[]}
+          fusionVoteType={DOWNVOTE}
+          fusionVoteAt="2025-01-01T00:00:00Z"
+          rowIndex={0}
+        />
+      </QueryClientProvider>,
+    );
+
+    expect(getPressedButtons()).toEqual(["Downvote"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Favorite" }));
+
+    expect(getPressedButtons()).toEqual(["Favorite"]);
+    expect(screen.getByRole("button", { name: "Upvote", pressed: false })).toBeTruthy();
+  });
+
   it("New choice should be sent and displayed", async () => {
     const requests = renderUpvotedCard(() => ({ status: 201 }));
 

@@ -14,6 +14,8 @@ export default function ExploreHistoryCard({
   fusionPath,
   fusionIsRemoved,
   fusionName,
+  fusionHeadName,
+  fusionBodyName,
   fusionReferences,
   fusionVoteType,
   fusionVoteAt,
@@ -43,6 +45,8 @@ export default function ExploreHistoryCard({
       fusionPath={fusionPath}
       fusionIsRemoved={fusionIsRemoved}
       fusionName={fusionName}
+      fusionHeadName={fusionHeadName}
+      fusionBodyName={fusionBodyName}
       fusionReferences={fusionReferences}
       rowIndex={rowIndex}
     >
