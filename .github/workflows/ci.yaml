@@ -1,0 +1,56 @@
+name: Continuous Integration
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pokinder-backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          # NOTE: same version as pokinder-backend/Dockerfile.
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: pokinder-backend/uv.lock
+      - name: Install dependencies
+        run: uv sync --locked
+      # NOTE: the tests start their own PostgreSQL with Docker.
+      - name: Run tests
+        run: uv run --locked pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pokinder-frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          # NOTE: same version as pokinder-frontend/Dockerfile.
+          node-version: "20.9.0"
+          cache: yarn
+          cache-dependency-path: pokinder-frontend/yarn.lock
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+      - name: Run tests
+        run: yarn test
+      - name: Build
+        run: yarn build

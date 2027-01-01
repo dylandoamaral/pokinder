@@ -12,6 +12,9 @@ This file provides guidance to coding agents when working with code in this repo
 - Type hints required on all functions
 - Use conventional commit for PR title and commits
 - When you find a unrelated issue then open an issue in GitHub otherwise fix it
+- Make reusable code in both frontend and backend
+- Have a consistent strucutre
+- Respect same structure for both sources and tests
 
 ## Commands
 
@@ -28,6 +31,8 @@ uv sync --python 3.12               # install (same Python as the Dockerfile, 3.
 just local                          # run the API in debug mode
 just format                         # black and isort
 just check                          # black, isort and ruff, without modifying files
+just test                           # run all the tests (needs Docker, uses a disposable PostgreSQL)
+just test test/security/test_jwt.py -k expired   # run a single test
 just db-generate "add some table"   # autogenerate an alembic revision
 just db-upgrade-all                 # apply all the revisions
 just db-downgrade                   # revert the last revision
@@ -39,16 +44,16 @@ Frontend, from `pokinder-frontend/`:
 yarn install
 yarn start                          # run on http://localhost:3000 (`yarn start_mac` on macOS)
 yarn test                           # run all the tests
-yarn test test/utils/pokemon.test.js -t "Hoothoot"   # run a single test
+yarn test test/utils/pokemon.test.js -t "Hoothoot"   # run a single test (Vitest)
 yarn format                         # prettier, also sorts imports
 yarn build
 ```
 
 ## Verification
 
-- Backend: run `just check`. It stops at the first failing tool, and black and ruff already report existing errors, so also run `uv run ruff check src test` directly and make sure you don't add new ones. There are no backend tests yet
+- Backend: run `just check`. It stops at the first failing tool, and black and ruff already report existing errors, so also run `uv run ruff check src test` directly and make sure you don't add new ones. Then run `just test`
 - Frontend: run `yarn test` and `yarn build`
-- No CI runs these checks on pull requests, so run them locally
+- The CI (`.github/workflows/ci.yaml`) runs the tests of both projects and the frontend build on pull requests, but not the linters, so run `just check` locally
 
 ## Ask first
 
