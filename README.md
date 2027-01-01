@@ -31,8 +31,8 @@ First of all, themes are based on [balls available in the game](https://bulbaped
 Here are the steps to follow:
 - Find a new ball, or improve an existing one.
 - In `pokinder-frontend/src/index.css`, copy `:root[theme="pokeball"]` with your theme name
-- In `pokinder-frontend/public`, you should add the ball svg in 32x32 in `ball` folder and the corresponding favicon in `icon` folder.
-- In `pokinder-frontend/data/themes.js`, you should add your theme in `themes` object and update the `isThemeLight` function.
+- In `pokinder-frontend/src/asset`, you should add the ball svg in 32x32 in `ball` folder and the corresponding favicon in `icon` folder.
+- In `pokinder-frontend/src/data/themes.js`, you should add your theme in `themes` object and update the `isThemeLight` function.
 
 ## Contact
 

@@ -365,6 +365,226 @@
   --badge-validated-border-color: #d4edda;
 }
 
+:root[theme="masterball"] {
+  --ok-color: #4ade80;
+  --ko-color: #ff8087;
+  --ko-message-color: #ff8087;
+  --gold-color: #ffda44;
+  --silver-color: #a0a0a0;
+  --bronze-color: #b08d57;
+
+  --downvote-color: #e5484d;
+  --favorite-color: #eda756;
+  --upvote-color: #5285ea;
+
+  --primary-medium-background: #f07fc0;
+  --primary-medium: #f07fc0;
+  --primary-high: #dc68ab;
+
+  --neutral-lower: #2f1b45;
+  --neutral-low: #3d2557;
+  --neutral-medium: #6f5a8c;
+  --neutral-high: #b9a6d3;
+  --neutral-higher: #ffffff;
+
+  --background-color: var(--neutral-low);
+  --foreground-color: var(--neutral-lower);
+  --font-background-color: var(--neutral-higher);
+  --font-foreground-color: var(--neutral-higher);
+
+  --input-color: var(--font-foreground-color);
+  --input-placeholder-color: var(--neutral-high);
+  --input-background-color: var(--neutral-lower);
+  --input-border-color: var(--neutral-medium);
+  --input-border-color-selected: var(--neutral-higher);
+  --input-border-color-hovered: var(--neutral-high);
+
+  --select-item-background-color-selected: var(--primary-high);
+  --select-item-background-color-hovered: var(--primary-medium);
+  --select-item-color: var(--font-foreground-color);
+  --select-item-color-selected: var(--neutral-lower);
+  --select-item-color-hovered: var(--neutral-lower);
+
+  --tooltip-background-color: var(--neutral-medium);
+  --tooltip-color: var(--neutral-higher);
+
+  --card-color: var(--neutral-lower);
+  --card-border-color-hovered: var(--neutral-higher);
+  --card-illustration-color: var(--neutral-low);
+
+  --button-font-color-filled-header: var(--neutral-higher);
+  --button-background-color-filled-header: var(--neutral-lower);
+  --button-border-color-filled-header: var(--neutral-lower);
+  --button-font-color-hover-filled-header: var(--neutral-higher);
+  --button-background-color-hover-filled-header: var(--neutral-low);
+  --button-border-color-hover-filled-header: var(--neutral-higher);
+
+  --button-font-color-filled-background: var(--neutral-lower);
+  --button-background-color-filled-background: var(--primary-medium);
+  --button-border-color-filled-background: var(--primary-medium);
+  --button-font-color-hover-filled-background: var(--neutral-lower);
+  --button-background-color-hover-filled-background: var(--primary-high);
+  --button-border-color-hover-filled-background: var(--primary-high);
+  --button-font-color-disabled-filled-background: var(--neutral-low);
+  --button-background-color-disabled-filled-background: var(--neutral-medium);
+  --button-border-color-disabled-filled-background: var(--neutral-medium);
+
+  --button-font-color-filled-foreground: var(--neutral-lower);
+  --button-background-color-filled-foreground: var(--primary-medium);
+  --button-border-color-filled-foreground: var(--primary-medium);
+  --button-font-color-hover-filled-foreground: var(--neutral-lower);
+  --button-background-color-hover-filled-foreground: var(--primary-high);
+  --button-border-color-hover-filled-foreground: var(--primary-high);
+  --button-font-color-disabled-filled-foreground: var(--neutral-low);
+  --button-background-color-disabled-filled-foreground: var(--neutral-medium);
+  --button-border-color-disabled-filled-foreground: var(--neutral-medium);
+
+  --button-font-color-call-to-action: var(--neutral-lower);
+  --button-background-color-call-to-action: var(--primary-medium);
+  --button-border-color-call-to-action: var(--primary-medium);
+  --button-font-color-hover-call-to-action: var(--neutral-lower);
+  --button-background-color-hover-call-to-action: var(--primary-high);
+  --button-border-color-hover-call-to-action: var(--neutral-higher);
+
+  --button-font-color-text: var(--neutral-higher);
+  --button-background-color-text: transparent;
+  --button-border-color-text: transparent;
+  --button-font-color-hover-text: var(--primary-medium);
+  --button-background-color-hover-text: transparent;
+  --button-border-color-hover-text: transparent;
+
+  --separator-background-color: var(--neutral-higher);
+
+  --table-font-color: var(--neutral-higher);
+  --table-border-color: var(--neutral-lower);
+  --table-th-background-color: var(--neutral-lower);
+  --table-tr-even-background-color: var(--neutral-lower);
+  --table-tr-odd-background-color: var(--neutral-low);
+  --table-tr-hover-background-color: var(--neutral-medium);
+
+  --badge-pending-background-color: #5a4e1a;
+  --badge-pending-text-color: #fceabb;
+  --badge-pending-border-color: #fceabb;
+
+  --badge-refused-background-color: #6c1b25;
+  --badge-refused-text-color: #f8d7da;
+  --badge-refused-border-color: #f8d7da;
+
+  --badge-validated-background-color: #1b4522;
+  --badge-validated-text-color: #d4edda;
+  --badge-validated-border-color: #d4edda;
+}
+
+:root[theme="premierball"] {
+  --ok-color: #008000;
+  --ko-color: #c42833;
+  --ko-message-color: #c42833;
+  --gold-color: #ffd700;
+  --silver-color: #c0c0c0;
+  --bronze-color: #cd7f32;
+
+  --downvote-color: #c42833;
+  --favorite-color: #eda756;
+  --upvote-color: #5285ea;
+
+  --primary-medium-background: #c42833;
+  --primary-medium: #c42833;
+  --primary-high: #a01f29;
+
+  --neutral-lower: #ffffff;
+  --neutral-low: #f1ecec;
+  --neutral-medium: #a89c9d;
+  --neutral-high: #5c5254;
+  --neutral-higher: #09090b;
+
+  --background-color: var(--neutral-low);
+  --foreground-color: var(--neutral-lower);
+  --font-background-color: var(--neutral-higher);
+  --font-foreground-color: var(--neutral-higher);
+
+  --input-color: var(--font-background-color);
+  --input-placeholder-color: var(--neutral-high);
+  --input-background-color: var(--neutral-lower);
+  --input-border-color: var(--neutral-medium);
+  --input-border-color-selected: var(--neutral-higher);
+  --input-border-color-hovered: var(--neutral-high);
+
+  --select-item-background-color-selected: var(--primary-high);
+  --select-item-background-color-hovered: var(--primary-medium);
+  --select-item-color: var(--font-foreground-color);
+  --select-item-color-selected: var(--neutral-lower);
+  --select-item-color-hovered: var(--neutral-lower);
+
+  --tooltip-background-color: var(--neutral-high);
+  --tooltip-color: var(--neutral-lower);
+
+  --card-color: var(--neutral-lower);
+  --card-border-color-hovered: var(--neutral-higher);
+  --card-illustration-color: var(--neutral-low);
+
+  --button-font-color-filled-header: var(--neutral-higher);
+  --button-background-color-filled-header: var(--neutral-lower);
+  --button-border-color-filled-header: var(--neutral-lower);
+  --button-font-color-hover-filled-header: var(--neutral-higher);
+  --button-background-color-hover-filled-header: var(--neutral-low);
+  --button-border-color-hover-filled-header: var(--neutral-higher);
+
+  --button-font-color-filled-background: var(--neutral-lower);
+  --button-background-color-filled-background: var(--primary-medium);
+  --button-border-color-filled-background: var(--primary-medium);
+  --button-font-color-hover-filled-background: var(--neutral-lower);
+  --button-background-color-hover-filled-background: var(--primary-high);
+  --button-border-color-hover-filled-background: var(--primary-high);
+  --button-font-color-disabled-filled-background: var(--neutral-low);
+  --button-background-color-disabled-filled-background: var(--neutral-medium);
+  --button-border-color-disabled-filled-background: var(--neutral-medium);
+
+  --button-font-color-filled-foreground: var(--neutral-lower);
+  --button-background-color-filled-foreground: var(--primary-medium);
+  --button-border-color-filled-foreground: var(--primary-medium);
+  --button-font-color-hover-filled-foreground: var(--neutral-lower);
+  --button-background-color-hover-filled-foreground: var(--primary-high);
+  --button-border-color-hover-filled-foreground: var(--primary-high);
+  --button-font-color-disabled-filled-foreground: var(--neutral-low);
+  --button-background-color-disabled-filled-foreground: var(--neutral-medium);
+  --button-border-color-disabled-filled-foreground: var(--neutral-medium);
+
+  --button-font-color-call-to-action: var(--neutral-lower);
+  --button-background-color-call-to-action: var(--primary-medium);
+  --button-border-color-call-to-action: var(--primary-medium);
+  --button-font-color-hover-call-to-action: var(--neutral-lower);
+  --button-background-color-hover-call-to-action: var(--primary-high);
+  --button-border-color-hover-call-to-action: var(--neutral-higher);
+
+  --button-font-color-text: var(--neutral-higher);
+  --button-background-color-text: transparent;
+  --button-border-color-text: transparent;
+  --button-font-color-hover-text: var(--primary-medium);
+  --button-background-color-hover-text: transparent;
+  --button-border-color-hover-text: transparent;
+
+  --separator-background-color: var(--neutral-higher);
+
+  --table-font-color: var(--neutral-higher);
+  --table-border-color: var(--neutral-medium);
+  --table-th-background-color: var(--neutral-low);
+  --table-tr-even-background-color: var(--neutral-low);
+  --table-tr-odd-background-color: var(--neutral-lower);
+  --table-tr-hover-background-color: var(--neutral-medium);
+
+  --badge-pending-background-color: #fceabb;
+  --badge-pending-text-color: #7a5600;
+  --badge-pending-border-color: #7a5600;
+
+  --badge-refused-background-color: #f8d7da;
+  --badge-refused-text-color: #a71d2a;
+  --badge-refused-border-color: #a71d2a;
+
+  --badge-validated-background-color: #d4edda;
+  --badge-validated-text-color: #155724;
+  --badge-validated-border-color: #155724;
+}
+
 * {
   transition: background-color 0.2s;
 }
