@@ -1,4 +1,5 @@
-from litestar import Controller, post
+from litestar import Controller, Response, post
+from litestar.background_tasks import BackgroundTask
 
 from src.component.vote.vote_model import VoteAdd
 from src.security import Request
@@ -24,18 +25,20 @@ class VoteController(Controller):
         statistics_dependency: StatisticsDependency,
         notification_dependency: NotificationDependency,
         data: VoteAdd,
-    ) -> None:
-        vote = await vote_dependency.upsert(request.user.id, data)
+    ) -> Response[None]:
+        await vote_dependency.upsert(request.user.id, data)
 
+        background = None
         total_vote = await statistics_dependency.add_total_vote()
         if total_vote % retrieve_milestone_vote() == 0:
             fusion_url = f"{retrieve_minio_endpoint()}/fusions/{data.fusion_id}.webp"
-            notification_dependency.send_notification(
+            background = BackgroundTask(
+                notification_dependency.send_notification,
                 render_milestone_total_with_image(
                     total_vote,
                     "votes",
                     fusion_url,
-                )
+                ),
             )
 
-        return vote
+        return Response(None, background=background)

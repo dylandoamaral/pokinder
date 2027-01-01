@@ -1,6 +1,9 @@
 import { render } from "@testing-library/react";
 
+import { themes } from "../../src/data/themes";
+
 import indexHtml from "../../index.html?raw";
+import { balls } from "../../src/asset";
 import { ThemeProvider } from "../../src/context/theme";
 
 function runInlineScript() {
@@ -12,7 +15,10 @@ function getTheme() {
   return document.documentElement.getAttribute("theme");
 }
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  document.head.innerHTML = '<link rel="icon" />';
+});
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Test cases for theme", () => {
@@ -31,4 +37,13 @@ describe("Test cases for theme", () => {
       expect(getTheme()).toBe(expected);
     },
   );
+
+  it.each(themes)("%s should use its ball as favicon", (theme) => {
+    localStorage.setItem("pokinderTheme", theme);
+
+    render(<ThemeProvider />);
+
+    expect(balls[theme]).toContain("svg");
+    expect(document.head.querySelector("link[rel='icon']").getAttribute("href")).toBe(balls[theme]);
+  });
 });

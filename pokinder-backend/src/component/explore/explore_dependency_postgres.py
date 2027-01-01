@@ -282,7 +282,7 @@ class ExploreDependencyPostgres(ExploreDependency):
                 FusionDenormalized.body_weight,
                 FusionDenormalized.body_height,
                 FusionDenormalized.references,
-                func.count(Vote.fusion_id) > 0,
+                Vote.fusion_id.is_not(None),
             )
             .outerjoin(Vote, and_(FusionDenormalized.id == Vote.fusion_id, Vote.account_id == account_id))
             .order_by(
@@ -291,7 +291,6 @@ class ExploreDependencyPostgres(ExploreDependency):
                 FusionDenormalized.path,
                 FusionDenormalized.id,
             )
-            .group_by(FusionDenormalized)
         )
 
         query = self.__filter_fusion(

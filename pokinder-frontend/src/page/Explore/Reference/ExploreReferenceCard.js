@@ -9,6 +9,8 @@ export default function ExploreReferenceCard({
   fusionPath,
   fusionIsRemoved,
   fusionName,
+  fusionHeadName,
+  fusionBodyName,
   fusionReferences,
   fusionReferenceName,
   fusionReferenceLink,
@@ -39,6 +41,8 @@ export default function ExploreReferenceCard({
       fusionPath={fusionPath}
       fusionIsRemoved={fusionIsRemoved}
       fusionName={fusionName}
+      fusionHeadName={fusionHeadName}
+      fusionBodyName={fusionBodyName}
       fusionReferences={fusionReferences}
     >
       <div className={styles.details}>
