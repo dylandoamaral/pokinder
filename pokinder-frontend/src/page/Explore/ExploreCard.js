@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useAuthentication } from "../../hook/useAuthentication";
 import useIsMobile from "../../hook/useIsMobile";
 import useToggle from "../../hook/useToggle";
 
@@ -8,6 +9,7 @@ import { getDaenaLink } from "../../utils/website";
 
 import Button, { VARIANT_FILLED_FOREGROUND } from "../../component/atom/Button/Button";
 import Sprite from "../../component/atom/Sprite/Sprite";
+import Tooltip from "../../component/atom/Tooltip/Tooltip";
 import ReferenceProposalModal from "../../component/organism/ReferenceProposalModal/ReferenceProposalModal";
 
 import styles from "./ExploreCard.module.css";
@@ -42,6 +44,7 @@ export const ExploreCard = memo(function ExploreCard({
   children,
 }) {
   const { t } = useTranslation();
+  const { isUser } = useAuthentication();
   const [flipped, toggleFlipped] = useToggle(false);
   const [showReferenceProposalModal, toggleReferenceProposalModal] = useToggle(false);
   const [isMobile] = useIsMobile();
@@ -54,6 +57,27 @@ export const ExploreCard = memo(function ExploreCard({
   function getDaenaSpriteLink(fusionPath, fusionIsRemoved) {
     if (fusionIsRemoved) return getDaenaLink(fusionPath.slice(0, -1));
     return getDaenaLink(fusionPath);
+  }
+
+  function renderReferenceButton() {
+    const button = (
+      <Button
+        title={t("Propose reference")}
+        variant={VARIANT_FILLED_FOREGROUND}
+        onClick={toggleReferenceProposalModal}
+        disabled={!isUser}
+        noPadding
+        fullWidth
+      />
+    );
+
+    if (isUser) return button;
+
+    return (
+      <Tooltip text={t("Connect to propose a reference")} below fullWidth>
+        {button}
+      </Tooltip>
+    );
   }
 
   return (
@@ -104,13 +128,7 @@ export const ExploreCard = memo(function ExploreCard({
                 noPadding
                 fullWidth
               />
-              <Button
-                title={t("Propose reference")}
-                variant={VARIANT_FILLED_FOREGROUND}
-                onClick={toggleReferenceProposalModal}
-                noPadding
-                fullWidth
-              />
+              {renderReferenceButton()}
             </div>
           </div>
         </div>
