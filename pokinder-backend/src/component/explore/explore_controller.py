@@ -10,6 +10,7 @@ from src.component.explore.explore_model import (
 )
 from src.component.vote import VoteType
 from src.security import Request
+from src.utils.pagination import Limit, Offset
 
 from .explore_dependency import ExploreDependency
 
@@ -49,8 +50,8 @@ class ExploreController(Controller):
         self,
         request: Request,
         explore_dependency: ExploreDependency,
-        limit: int,
-        offset: int = 0,
+        limit: Limit,
+        offset: Offset = 0,
         fusion_ids: list[int] | None = None,
         vote_types: list[VoteType] | None = None,
         head_name_or_category: str | None = None,
@@ -96,8 +97,8 @@ class ExploreController(Controller):
     async def list_rankings(
         self,
         explore_dependency: ExploreDependency,
-        limit: int,
-        offset: int = 0,
+        limit: Limit,
+        offset: Offset = 0,
         head_name_or_category: str | None = None,
         body_name_or_category: str | None = None,
         reference_family_name: str | None = None,
@@ -120,8 +121,8 @@ class ExploreController(Controller):
         self,
         request: Request,
         explore_dependency: ExploreDependency,
-        limit: int,
-        offset: int = 0,
+        limit: Limit,
+        offset: Offset = 0,
         head_name_or_category: str | None = None,
         body_name_or_category: str | None = None,
         reference_family_name: str | None = None,
@@ -163,8 +164,8 @@ class ExploreController(Controller):
     async def list_references(
         self,
         explore_dependency: ExploreDependency,
-        limit: int,
-        offset: int = 0,
+        limit: Limit,
+        offset: Offset = 0,
         head_name_or_category: str | None = None,
         body_name_or_category: str | None = None,
         reference_family_name: str | None = None,
