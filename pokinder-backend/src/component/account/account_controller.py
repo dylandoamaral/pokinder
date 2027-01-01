@@ -5,7 +5,8 @@ import string
 from datetime import UTC, datetime, timedelta
 
 from bcrypt import checkpw, gensalt, hashpw
-from litestar import Controller, get, post
+from litestar import Controller, Response, get, post
+from litestar.background_tasks import BackgroundTask
 from litestar.exceptions import NotFoundException
 
 from src.component.account.account_dependency import AccountDependency
@@ -53,7 +54,7 @@ class AccountController(Controller):
         statistics_dependency: StatisticsDependency,
         notification_dependency: NotificationDependency,
         data: AccountSignup,
-    ) -> EncodedTokens:
+    ) -> Response[EncodedTokens]:
         is_username_exists = await account_dependency.check_username_exists(data.username)
 
         if is_username_exists:
@@ -75,11 +76,17 @@ class AccountController(Controller):
         # NOTE: drop any cached entry for this account id.
         await invalidate_account(request.app.stores.get("cache"), data.account_id)
 
+        background = None
         total_account = await statistics_dependency.add_total_account()
         if total_account % retrieve_milestone_account() == 0:
-            notification_dependency.send_notification(render_milestone_total(total_account, "users"))
+            background = BackgroundTask(
+                notification_dependency.send_notification, render_milestone_total(total_account, "users")
+            )
 
-        return self.generate_tokens(Subject(account_id=data.account_id, username=data.username, role=AccountRole.USER))
+        tokens = self.generate_tokens(
+            Subject(account_id=data.account_id, username=data.username, role=AccountRole.USER)
+        )
+        return Response(tokens, background=background)
 
     @post(path="/login", dto=None)
     async def login(self, account_dependency: AccountDependency, data: AccountLogin) -> EncodedTokens:
@@ -121,7 +128,7 @@ class AccountController(Controller):
         account_dependency: AccountDependency,
         email_dependency: EmailDependency,
         data: AccountResetPassword,
-    ) -> None:
+    ) -> Response[None]:
         is_guest = request.user.role == AccountRole.GUEST
 
         if is_guest:
@@ -130,7 +137,7 @@ class AccountController(Controller):
 
             if maybe_account is None:
                 # NOTE: don't raise exception because we don't want hacker to know if email exists.
-                return
+                return Response(None)
         else:
             # NOTE: this is a change password attempt we do verify account id.
             maybe_account = await account_dependency.retrieve_account_by_email(data.email, request.user.id)
@@ -151,7 +158,8 @@ class AccountController(Controller):
 
         reset_link = f"{retrieve_frontend_endpoint()}/newpassword?token={token}"
 
-        email_dependency.send_email(
+        background = BackgroundTask(
+            email_dependency.send_email,
             subject="Your Pokinder reset link is ready",
             to=data.email,
             body=f"""
@@ -185,6 +193,8 @@ class AccountController(Controller):
             </html>
             """,
         )
+
+        return Response(None, background=background)
 
     @post(path="/change_password", dto=None)
     async def change_password(
