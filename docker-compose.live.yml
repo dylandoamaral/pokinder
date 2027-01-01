@@ -69,7 +69,7 @@ services:
 
   redis:
     container_name: pokinder-redis
-    image: redis:7.4.1
+    image: redis:7.4.12
     restart: unless-stopped
     ports:
       - '6379:6379'
