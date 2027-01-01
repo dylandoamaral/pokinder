@@ -202,6 +202,19 @@ async def test_reset_token_expires_after_one_hour(
     assert response.status_code == status_code
 
 
+async def test_reset_password_sends_the_email_to_the_stored_address(
+    client: AsyncClient, factory: Factory, emails: list[dict[str, str]]
+) -> None:
+    account = await factory.create_account()
+
+    response = await client.post(
+        "/account/reset_password", json={"email": account.email.upper()}, headers=build_guest_headers(uuid4())
+    )
+
+    assert response.status_code == 201
+    assert [email["to"] for email in emails] == [account.email]
+
+
 async def test_reset_password_does_not_reveal_if_the_email_exists(
     client: AsyncClient, emails: list[dict[str, str]]
 ) -> None:
