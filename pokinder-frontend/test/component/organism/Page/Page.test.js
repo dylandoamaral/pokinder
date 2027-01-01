@@ -11,7 +11,11 @@ const METADATA = [
   'meta[property="og:title"]',
   'meta[property="og:description"]',
   'meta[property="og:type"]',
+  'meta[property="og:image"]',
+  'meta[property="og:image:width"]',
+  'meta[property="og:image:height"]',
   'meta[name="twitter:card"]',
+  'meta[name="twitter:image"]',
 ];
 
 function countMetadata() {

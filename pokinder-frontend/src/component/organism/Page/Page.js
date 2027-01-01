@@ -15,6 +15,7 @@ function Page({
   const title = `${name} | Pokinder`;
   const siteUrl = "https://pokinder.com";
   const pageUrl = canonical || `${siteUrl}${window.location.pathname}`;
+  const imageUrl = `${siteUrl}/sharing.png`;
 
   // NOTE: React adds its metadata without replacing the default ones of index.html.
   useLayoutEffect(() => {
@@ -47,10 +48,14 @@ function Page({
       <meta property="og:description" content={description} />
       <meta property="og:type" content="website" />
       <meta property="og:url" content={pageUrl} />
+      <meta property="og:image" content={imageUrl} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
 
-      <meta name="twitter:card" content="summary" />
+      <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={imageUrl} />
 
       <main
         style={{ overflow: overflow, display: overflow === "none" ? "grid" : "block" }}
