@@ -3,13 +3,16 @@ import { QueryClient, QueryClientProvider } from "react-query";
 
 import { mockBackend } from "../../../utils/backend";
 import { mockLayout } from "../../../utils/layout";
+import { buildToken } from "../../../utils/token";
 
 import ExplorePokedexCards from "../../../../src/page/Explore/Pokedex/ExplorePokedexCards";
 
+import { AuthenticationProvider } from "../../../../src/context/authentication";
 import { initInternationalization } from "../../../../src/context/internationalization";
 import { ThemeProvider } from "../../../../src/context/theme";
 
 const FILTERS = {};
+const USER_TOKEN = buildToken({ account_id: "user-id", username: "Red" });
 
 function buildPokedexFusion(information) {
   return {
@@ -45,16 +48,24 @@ function renderPokedex(fusion) {
 
   render(
     <ThemeProvider>
-      <QueryClientProvider client={new QueryClient()}>
-        <ExplorePokedexCards filters={FILTERS} />
-      </QueryClientProvider>
+      <AuthenticationProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <ExplorePokedexCards filters={FILTERS} />
+        </QueryClientProvider>
+      </AuthenticationProvider>
     </ThemeProvider>,
   );
 }
 
 beforeAll(() => initInternationalization());
-beforeEach(() => mockLayout());
-afterEach(() => vi.restoreAllMocks());
+beforeEach(() => {
+  mockLayout();
+  localStorage.setItem("pokinderToken", USER_TOKEN);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.clear();
+});
 
 describe("Test cases for ExplorePokedexCards", () => {
   it("Removed fusion should be displayed as old", async () => {
