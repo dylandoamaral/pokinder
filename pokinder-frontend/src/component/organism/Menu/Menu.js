@@ -85,6 +85,7 @@ const Menu = forwardRef(function Menu({ onClose }, ref) {
         animate="visible"
         transition={{ duration: 0.2, ease: "easeIn" }}
         onAnimationComplete={() => setIsOpen(true)}
+        data-blocks-shortcuts
       >
         <MenuHeader />
         <Separator transparent />
