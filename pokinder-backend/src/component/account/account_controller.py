@@ -203,8 +203,11 @@ class AccountController(Controller):
         ):
             raise NotFoundException()
 
-        account_id = maybe_account_reset_password.account_id
         hashed_password = await asyncio.to_thread(hashpw, data.password.encode("utf-8"), gensalt())
 
-        await account_dependency.validate_account_reset_password(maybe_account_reset_password.id)
-        await account_dependency.update_password(account_id, hashed_password)
+        is_consumed = await account_dependency.consume_account_reset_password(
+            maybe_account_reset_password.id, hashed_password
+        )
+
+        if not is_consumed:
+            raise NotFoundException()
