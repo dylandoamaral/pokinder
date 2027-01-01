@@ -6,6 +6,7 @@ import { mockLayout } from "../../../utils/layout";
 
 import ExploreRankingCards from "../../../../src/page/Explore/Ranking/ExploreRankingCards";
 
+import { AuthenticationProvider } from "../../../../src/context/authentication";
 import { initInternationalization } from "../../../../src/context/internationalization";
 import { ThemeProvider } from "../../../../src/context/theme";
 
@@ -37,9 +38,11 @@ function renderRanking(refreshedAt) {
 
   render(
     <ThemeProvider>
-      <QueryClientProvider client={new QueryClient()}>
-        <ExploreRankingCards filters={FILTERS} />
-      </QueryClientProvider>
+      <AuthenticationProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <ExploreRankingCards filters={FILTERS} />
+        </QueryClientProvider>
+      </AuthenticationProvider>
     </ThemeProvider>,
   );
 
