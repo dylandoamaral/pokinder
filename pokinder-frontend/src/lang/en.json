@@ -123,6 +123,7 @@
   "The username already exists": "The username already exists",
   "The email already exists": "The email already exists",
   "The account ID already exists": "The account ID already exists",
+  "The proposal is already judged": "The proposal is already judged",
   "Can't communicate with the server": "Can't communicate with the server",
 
   "Downvote": "Downvote",

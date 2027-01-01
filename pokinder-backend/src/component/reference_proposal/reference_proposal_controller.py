@@ -101,6 +101,8 @@ class ReferenceProposalController(Controller):
         notification_dependency: NotificationDependency,
         data: ReferenceProposalAccept,
     ) -> None:
+        await reference_proposal_dependency.check_proposal_pending(data.reference_proposal_id)
+
         return await self.__accept(
             request.user.id,
             data,
@@ -119,6 +121,8 @@ class ReferenceProposalController(Controller):
         notification_dependency: NotificationDependency,
         data: ReferenceProposalAcceptReference,
     ) -> None:
+        await reference_proposal_dependency.check_proposal_pending(data.reference_proposal_id)
+
         reference_insert = ReferenceInsert(
             reference_family_id=data.reference_family_id,
             reference_name=data.reference_name,
@@ -152,6 +156,8 @@ class ReferenceProposalController(Controller):
         notification_dependency: NotificationDependency,
         data: ReferenceProposalAcceptReferenceFamily,
     ) -> None:
+        await reference_proposal_dependency.check_proposal_pending(data.reference_proposal_id)
+
         reference_family_insert = ReferenceFamilyInsert(reference_family_name=data.reference_family_name)
 
         reference_family = await reference_family_dependency.insert(reference_family_insert)
