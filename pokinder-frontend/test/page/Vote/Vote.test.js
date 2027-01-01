@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MotionConfig } from "motion/react";
 import { QueryClient, QueryClientProvider } from "react-query";
 import { MemoryRouter } from "react-router-dom";
 
@@ -33,7 +34,7 @@ function buildFusion(index) {
   };
 }
 
-async function renderVote() {
+async function renderVote({ reducedMotion = "never" } = {}) {
   const requests = mockBackend({
     "GET /fusion/draw": () => ({ data: Array.from({ length: 30 }, (_, i) => buildFusion(i + 1)) }),
     "GET /account/check": () => ({}),
@@ -43,9 +44,11 @@ async function renderVote() {
   const view = render(
     <AuthenticationProvider>
       <QueryClientProvider client={new QueryClient()}>
-        <MemoryRouter>
-          <Vote />
-        </MemoryRouter>
+        <MotionConfig reducedMotion={reducedMotion}>
+          <MemoryRouter>
+            <Vote />
+          </MemoryRouter>
+        </MotionConfig>
       </QueryClientProvider>
     </AuthenticationProvider>,
   );
@@ -101,6 +104,17 @@ describe("Test cases for Vote page", () => {
     expect(getVotes()).toHaveLength(1);
     // NOTE: only the focused fusion has a link.
     expect(screen.getByRole("link", { name: /^Fusion sprite/ }).href).toContain("/2.1/");
+  });
+
+  // NOTE: the vote is sent at the end of the swipe animation, which doesn't play in this case.
+  it("Vote should be sent when the user prefers reduced motion", async () => {
+    const { getVotes } = await renderVote({ reducedMotion: "always" });
+
+    await waitBetweenVotes();
+    fireEvent.click(screen.getByLabelText("Upvote"));
+    await waitFor(() => expect(getVotes()).toHaveLength(1));
+
+    expect(getVotes()).toEqual([{ fusion_id: "fusion-1", vote_type: UPVOTE }]);
   });
 
   it("Reload should continue after the last voted fusion without drawing again", async () => {
