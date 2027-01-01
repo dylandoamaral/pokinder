@@ -1,6 +1,7 @@
 from uuid import UUID
 
-from litestar import Controller, get, post
+from litestar import Controller, Response, get, post
+from litestar.background_tasks import BackgroundTask
 
 from src.component.reference.reference_dependency import ReferenceDependency
 from src.component.reference.reference_model import ReferenceInsert
@@ -78,19 +79,23 @@ class ReferenceProposalController(Controller):
         reference_proposal_dependency: ReferenceProposalDependency,
         statistics_dependency: StatisticsDependency,
         notification_dependency: NotificationDependency,
-    ) -> None:
+    ) -> Response[None]:
+        background = None
         total_reference = await statistics_dependency.add_total_reference()
         if total_reference % retrieve_milestone_reference() == 0:
             fusion_url = f"{retrieve_minio_endpoint()}/fusions/{reference_proposal_accept.fusion_id}.webp"
-            notification_dependency.send_notification(
+            background = BackgroundTask(
+                notification_dependency.send_notification,
                 render_milestone_total_with_image(
                     total_reference,
                     "references",
                     fusion_url,
-                )
+                ),
             )
 
-        return await reference_proposal_dependency.accept(account_id, reference_proposal_accept)
+        await reference_proposal_dependency.accept(account_id, reference_proposal_accept)
+
+        return Response(None, background=background)
 
     @post(path="/accept", dto=None, guards=[admin_only], include_in_schema=False)
     async def accept(
@@ -100,7 +105,7 @@ class ReferenceProposalController(Controller):
         statistics_dependency: StatisticsDependency,
         notification_dependency: NotificationDependency,
         data: ReferenceProposalAccept,
-    ) -> None:
+    ) -> Response[None]:
         return await self.__accept(
             request.user.id,
             data,
@@ -118,7 +123,7 @@ class ReferenceProposalController(Controller):
         statistics_dependency: StatisticsDependency,
         notification_dependency: NotificationDependency,
         data: ReferenceProposalAcceptReference,
-    ) -> None:
+    ) -> Response[None]:
         reference_insert = ReferenceInsert(
             reference_family_id=data.reference_family_id,
             reference_name=data.reference_name,
@@ -151,7 +156,7 @@ class ReferenceProposalController(Controller):
         statistics_dependency: StatisticsDependency,
         notification_dependency: NotificationDependency,
         data: ReferenceProposalAcceptReferenceFamily,
-    ) -> None:
+    ) -> Response[None]:
         reference_family_insert = ReferenceFamilyInsert(reference_family_name=data.reference_family_name)
 
         reference_family = await reference_family_dependency.insert(reference_family_insert)
