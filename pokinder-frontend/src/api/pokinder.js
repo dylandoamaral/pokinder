@@ -71,42 +71,6 @@ export async function drawFusions(limit) {
   return response.data;
 }
 
-export async function getHistory(filters, limit, offset) {
-  const params = new URLSearchParams();
-
-  if (filters.downvoteEnabled) params.append("vote_types", 1);
-  if (filters.favoriteEnabled) params.append("vote_types", 2);
-  if (filters.upvoteEnabled) params.append("vote_types", 0);
-
-  params.set("head_name_or_category", filters.headNameOrCategory);
-  params.set("body_name_or_category", filters.bodyNameOrCategory);
-  params.set("reference_family_name", filters.referenceFamilyName);
-  params.set("reference_name", filters.referenceName);
-  params.set("creator_name", filters.creatorName);
-  params.set("limit", limit);
-  params.set("offset", offset);
-
-  const response = await http.get("/vote?" + params.toString());
-
-  return { records: response.data, previousOffset: offset };
-}
-
-export async function getRanking(filters, limit, offset) {
-  const params = new URLSearchParams();
-
-  params.set("head_name_or_category", filters.headNameOrCategory);
-  params.set("body_name_or_category", filters.bodyNameOrCategory);
-  params.set("reference_family_name", filters.referenceFamilyName);
-  params.set("reference_name", filters.referenceName);
-  params.set("creator_name", filters.creatorName);
-  params.set("limit", limit);
-  params.set("offset", offset);
-
-  const response = await http.get("/fusion/ranking?" + params.toString());
-
-  return { records: response.data, previousOffset: offset };
-}
-
 export async function getExploreHistoryCount(filters) {
   const params = new URLSearchParams();
 
