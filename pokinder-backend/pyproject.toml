@@ -15,13 +15,13 @@ dependencies = [
     "requests>=2.31.0,<3",
     "bcrypt>=4.1.1,<6",
     "joserfc>=0.9.0,<1.9",
-    "redis>=5.1.1,<6",
+    "redis>=8.2.1,<9",
 ]
 
 [dependency-groups]
 dev = [
-    "isort>=5.12.0,<6",
-    "black>=23.7.0,<24",
+    "isort>=9.0.2,<10",
+    "black>=26.12.0,<27",
     "pytest>=9.2.0,<10",
     "ruff==0.17.8",
     "scikit-image>=0.25.2,<0.27",

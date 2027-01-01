@@ -21,7 +21,7 @@
     "react-window": "1.8.10",
     "react-window-infinite-loader": "1.0.7",
     "reactjs-popup": "^2.0.6",
-    "uuid": "^13.0.0"
+    "uuid": "^14.0.3"
   },
   "scripts": {
     "start": "vite",
@@ -45,12 +45,12 @@
   "devDependencies": {
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.3.0",
-    "@trivago/prettier-plugin-sort-imports": "^5.2.2",
+    "@trivago/prettier-plugin-sort-imports": "^7.0.0",
     "@vitejs/plugin-react": "^5.2.0",
     "jsdom": "^26.1.0",
     "prettier": "3.10.3",
-    "vite": "^6.4.6",
+    "vite": "^8.4.6",
     "vite-plugin-compression2": "^2.5.4",
-    "vitest": "^3.2.7"
+    "vitest": "^4.1.12"
   }
 }
