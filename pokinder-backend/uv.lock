@@ -895,14 +895,14 @@ wheels = [
 
 [[package]]
 name = "joserfc"
-version = "0.9.0"
+version = "1.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/1e/c0/220477f18e91d518928d1f5844d23d663bd30df91258ea281f9564021b63/joserfc-0.9.0.tar.gz", hash = "sha256:eebca7f587b1761ce43a98ffd5327f2b600b9aa5bb0a77b947687f503ad43bc0", size = 166087, upload-time = "2023-11-16T08:07:23.445Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/74/31/5c3f27e82c92a7bbe1f028033ff19e0251540395c9be244c01a50de42bdb/joserfc-1.8.0.tar.gz", hash = "sha256:cbf03cb2c6db8cc5289f1ef8718842e53dba244b4c0de5fefa0c0eaee4bde8db", size = 241023, upload-time = "2026-11-03T10:45:57.948Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fc/0d/e573ebdecfedb05425c19c019dcd5855a1517792d132c629c1d41ad82dc1/joserfc-0.9.0-py3-none-any.whl", hash = "sha256:4026bdbe2c196cd40574e916fa1e28874d99649412edaab0e373dec3077153fb", size = 60156, upload-time = "2023-11-16T08:07:19.644Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/7e/7ffaae13415e8f51c8e8d5d1845f2de7a27ebf2717e97a38d7e7446d6030/joserfc-1.8.0-py3-none-any.whl", hash = "sha256:176b836ac7ed9a46a88629e24076314b475f33a75d0bad7f26146e572eed7c79", size = 73147, upload-time = "2026-11-03T10:45:56.531Z" },
 ]
 
 [[package]]
@@ -1782,7 +1782,7 @@ requires-dist = [
     { name = "asyncpg", specifier = ">=0.30.0,<0.31" },
     { name = "bcrypt", specifier = ">=4.1.1,<5" },
     { name = "greenlet", specifier = ">=3.0.3,<4" },
-    { name = "joserfc", specifier = ">=0.9.0,<0.10" },
+    { name = "joserfc", specifier = ">=0.9.0,<1.9" },
     { name = "litestar", extras = ["prometheus", "sqlalchemy", "standard"], specifier = ">=2.19.0,<3" },
     { name = "pydantic", specifier = ">=2.3.0,<3" },
     { name = "redis", specifier = ">=5.1.1,<6" },
