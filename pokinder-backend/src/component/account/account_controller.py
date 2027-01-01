@@ -24,6 +24,7 @@ from src.security.jwt import (
     decode_jwt_token,
     encode_jwt_token,
 )
+from src.security.password import encode_password
 from src.shared.dependency.email_dependency import EmailDependency
 from src.shared.dependency.notification_dependency import NotificationDependency
 from src.shared.dependency.statistics_dependency import StatisticsDependency
@@ -74,7 +75,7 @@ class AccountController(Controller):
         if is_account_id_exists:
             raise ConflictException(detail="ACCOUNT_ID_EXISTS")
 
-        hashed_password = await asyncio.to_thread(hashpw, data.password.encode("utf-8"), gensalt())
+        hashed_password = await asyncio.to_thread(hashpw, encode_password(data.password), gensalt())
         await account_dependency.signup(data, hashed_password)
 
         # NOTE: drop any cached entry for this account id.
@@ -98,7 +99,7 @@ class AccountController(Controller):
 
         # NOTE: We don't want the "hacker" to know if the name exists or not, neither by the response nor by its duration.
         hashed_password = account.password if account else UNKNOWN_ACCOUNT_PASSWORD
-        is_password_valid = await asyncio.to_thread(checkpw, data.password.encode("utf-8"), hashed_password)
+        is_password_valid = await asyncio.to_thread(checkpw, encode_password(data.password), hashed_password)
 
         if not account or not is_password_valid:
             raise NotFoundException()
@@ -223,7 +224,7 @@ class AccountController(Controller):
         ):
             raise NotFoundException()
 
-        hashed_password = await asyncio.to_thread(hashpw, data.password.encode("utf-8"), gensalt())
+        hashed_password = await asyncio.to_thread(hashpw, encode_password(data.password), gensalt())
 
         is_consumed = await account_dependency.consume_account_reset_password(
             maybe_account_reset_password.id, hashed_password
