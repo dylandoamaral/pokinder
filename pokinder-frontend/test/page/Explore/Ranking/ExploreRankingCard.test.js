@@ -4,23 +4,26 @@ import { QueryClient, QueryClientProvider } from "react-query";
 
 import ExploreRankingCard from "../../../../src/page/Explore/Ranking/ExploreRankingCard";
 
+import { AuthenticationProvider } from "../../../../src/context/authentication";
 import { initInternationalization } from "../../../../src/context/internationalization";
 
 function renderCard({ rank = 1, voteCount = 10 }) {
   render(
-    <QueryClientProvider client={new QueryClient()}>
-      <ExploreRankingCard
-        fusionId="fusion-1"
-        fusionPath="25.1"
-        fusionIsRemoved={false}
-        fusionName="Pikasaur"
-        fusionReferences={[]}
-        fusionRank={rank}
-        fusionScore={90}
-        fusionVoteCount={voteCount}
-        rowIndex={0}
-      />
-    </QueryClientProvider>,
+    <AuthenticationProvider>
+      <QueryClientProvider client={new QueryClient()}>
+        <ExploreRankingCard
+          fusionId="fusion-1"
+          fusionPath="25.1"
+          fusionIsRemoved={false}
+          fusionName="Pikasaur"
+          fusionReferences={[]}
+          fusionRank={rank}
+          fusionScore={90}
+          fusionVoteCount={voteCount}
+          rowIndex={0}
+        />
+      </QueryClientProvider>
+    </AuthenticationProvider>,
   );
 }
 
