@@ -17,7 +17,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("Test cases for theme", () => {
   it.each([
-    { preferDark: false, expected: "superball" },
+    { preferDark: false, expected: "pokeball" },
     { preferDark: true, expected: "hyperball" },
   ])(
     "First visit should use $expected before and after the application starts",
