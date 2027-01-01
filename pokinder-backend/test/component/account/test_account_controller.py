@@ -25,7 +25,8 @@ NEW_PASSWORD = "New-password-1"  # noqa: S105
 
 INVALID_PASSWORDS = [
     "Abcd-1",
-    "Password-12345678901",
+    "Password-1" + "a" * 63,
+    "Password-1" + "é" * 32,
     "password-1",
     "PASSWORD-1",
     "Password-",
@@ -81,9 +82,10 @@ async def test_signup_creates_an_account_able_to_login(client: AsyncClient) -> N
     "overrides",
     [
         {"username": "Ash_"},
-        {"username": "Ash_12345"},
+        {"username": "a" * 20},
         {"password": "Short-1"},
-        {"password": "Password-1234567890"},
+        {"password": "Password-1" + "a" * 62},
+        {"password": "Password-1" + "é" * 31},
     ],
 )
 async def test_signup_accepts_fields_at_the_limits(client: AsyncClient, overrides: dict[str, str]) -> None:
@@ -96,7 +98,7 @@ async def test_signup_accepts_fields_at_the_limits(client: AsyncClient, override
     "overrides",
     [
         {"username": "Ash"},
-        {"username": "Ash_123456"},
+        {"username": "a" * 21},
         {"username": "Red Blue"},
         {"username": "Ash\n"},
         {"username": "a@b.test"},

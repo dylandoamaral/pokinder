@@ -9,6 +9,8 @@ import { useAuthentication } from "../../hook/useAuthentication";
 
 import { changePassword } from "../../api/pokinder";
 
+import { buildPasswordValidators } from "../../utils/validators";
+
 import Button, { VARIANT_FILLED_BACKGROUND } from "../../component/atom/Button/Button";
 import Heading from "../../component/atom/Heading/Heading";
 import Input from "../../component/atom/Input/Input";
@@ -62,26 +64,7 @@ function NewPassword() {
           <Input
             title={t("Password")}
             type={InputType.Password}
-            validators={[
-              new InputValidator((input) => input.length > 6, t("Password is too short")),
-              new InputValidator((input) => input.length < 20, t("Password is too long")),
-              new InputValidator(
-                (input) => /(?=.*[a-z])/.test(input),
-                t("Password must contain at least one lowercase letter"),
-              ),
-              new InputValidator(
-                (input) => /(?=.*[A-Z])/.test(input),
-                t("Password must contain at least one uppercase letter"),
-              ),
-              new InputValidator(
-                (input) => /(?=.*\d)/.test(input),
-                t("Password must contain at least one number"),
-              ),
-              new InputValidator(
-                (input) => /(?=.*[!@#$%^&*()_+[\]{};':"\\|,.<>/?-])/.test(input),
-                t("Password must contain at least one special character"),
-              ),
-            ]}
+            validators={buildPasswordValidators(t)}
             setIsValid={setIsPasswordValid}
             onChange={setPassword}
             foreground={false}
