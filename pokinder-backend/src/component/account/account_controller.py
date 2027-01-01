@@ -161,7 +161,7 @@ class AccountController(Controller):
         background = BackgroundTask(
             email_dependency.send_email,
             subject="Your Pokinder reset link is ready",
-            to=data.email,
+            to=maybe_account.email,
             body=f"""
             <html>
             <body style="font-family: Arial, sans-serif; color: #333;">
