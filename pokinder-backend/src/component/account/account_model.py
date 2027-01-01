@@ -5,7 +5,7 @@ from uuid import UUID
 from pydantic import AfterValidator, BaseModel, Field
 
 USERNAME_MIN_LENGTH = 4
-USERNAME_MAX_LENGTH = 9
+USERNAME_MAX_LENGTH = 20
 USERNAME_PATTERN = r"^[a-zA-Z0-9_]+$"
 
 # NOTE: size of the column.
@@ -13,7 +13,8 @@ EMAIL_MAX_LENGTH = 100
 EMAIL_PATTERN = r"^[^\s@]+@[^\s@]+\.[^\s@]+$"
 
 PASSWORD_MIN_LENGTH = 7
-PASSWORD_MAX_LENGTH = 19
+# NOTE: bcrypt ignores everything after 72 bytes, some characters take several bytes.
+PASSWORD_MAX_BYTES = 72
 PASSWORD_REQUIRED_PATTERNS = {
     "lowercase letter": r"[a-z]",
     "uppercase letter": r"[A-Z]",
@@ -23,6 +24,9 @@ PASSWORD_REQUIRED_PATTERNS = {
 
 
 def validate_password(password: str) -> str:
+    if len(password.encode("utf-8")) > PASSWORD_MAX_BYTES:
+        raise ValueError(f"Password must contain at most {PASSWORD_MAX_BYTES} bytes")
+
     for name, pattern in PASSWORD_REQUIRED_PATTERNS.items():
         if re.search(pattern, password) is None:
             raise ValueError(f"Password must contain at least one {name}")
@@ -36,11 +40,7 @@ NewUsername = Annotated[
     str, Field(min_length=USERNAME_MIN_LENGTH, max_length=USERNAME_MAX_LENGTH, pattern=USERNAME_PATTERN)
 ]
 NewEmail = Annotated[str, Field(max_length=EMAIL_MAX_LENGTH, pattern=EMAIL_PATTERN)]
-NewPassword = Annotated[
-    str,
-    Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH),
-    AfterValidator(validate_password),
-]
+NewPassword = Annotated[str, Field(min_length=PASSWORD_MIN_LENGTH), AfterValidator(validate_password)]
 
 
 class AccountSignup(BaseModel):
