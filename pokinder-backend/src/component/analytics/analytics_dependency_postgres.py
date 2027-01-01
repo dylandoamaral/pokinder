@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 from uuid import UUID
 
 from litestar import Request
@@ -12,7 +11,6 @@ from src.component.account.account_table import Account
 from src.component.creator.creator_table import Creator
 from src.component.fusion.fusion_denormalized_table import FusionDenormalized
 from src.component.fusion.fusion_table import Fusion
-from src.component.pokemon.pokemon_table import Pokemon
 from src.component.reference.reference_table import Reference
 from src.component.reference_family.reference_family_table import ReferenceFamily
 from src.component.reference_proposal.reference_proposal_table import (
@@ -44,16 +42,14 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
     async def __count(self, table) -> int:
         query = select(func.count()).select_from(table)
         result = await self.session.execute(query)
-        count = result.scalar()
-        return count
+        return result.scalar()
 
     async def __vote_type_count(self, maybe_account_id=None) -> dict:
         query = select(Vote.vote_type, func.count().label("count")).group_by(Vote.vote_type)
         if maybe_account_id:
             query = query.filter(Vote.account_id == maybe_account_id)
         result = await self.session.execute(query)
-        counts = {str(vote_type.value): count for vote_type, count in result}
-        return counts
+        return {str(vote_type.value): count for vote_type, count in result}
 
     async def __calculate_average_score(self, vote_score_column, vote_count_column):
         total_score = func.sum(vote_score_column * vote_count_column)
@@ -77,7 +73,7 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
         denominator = smoothing_factor + func.sum(vote_count_column)
         return numerator / denominator
 
-    async def __favorite_account_pokemon(self, is_head, account_id=None) -> Optional[PokemonAnalytics]:
+    async def __favorite_account_pokemon(self, is_head, account_id=None) -> PokemonAnalytics | None:
         scores = (
             select(
                 Vote.fusion_id,
@@ -136,7 +132,7 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
             average_score=int(information[2]),
         )
 
-    async def __favorite_community_pokemon(self, is_head) -> Optional[PokemonAnalytics]:
+    async def __favorite_community_pokemon(self, is_head) -> PokemonAnalytics | None:
         global_mean_score = await self.__calculate_average_score(
             vote_score_column=FusionDenormalized.vote_score,
             vote_count_column=FusionDenormalized.vote_count,
@@ -175,7 +171,7 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
             average_score=int(information[2]),
         )
 
-    async def __favorite_account_creator(self, account_id) -> Optional[CreatorAnalytics]:
+    async def __favorite_account_creator(self, account_id) -> CreatorAnalytics | None:
         scores = (
             select(
                 Vote.fusion_id,
@@ -227,13 +223,13 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
         information = result.one_or_none()
         if not information:
             return None
-        id = information[0]
+        creator_id = information[0]
         name = information[1]
         average_score = information[2]
         query = (
             select(Fusion.id)
             .join(scores, Fusion.id == scores.c.fusion_id)
-            .where(and_(Fusion.creators.any(Creator.id == id), Fusion.is_hidden.is_(False)))
+            .where(and_(Fusion.creators.any(Creator.id == creator_id), Fusion.is_hidden.is_(False)))
             .order_by(scores.c.score.desc(), scores.c.count)
             .limit(1)
         )
@@ -245,7 +241,7 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
             average_score=int(average_score),
         )
 
-    async def __favorite_community_creator(self) -> Optional[CreatorAnalytics]:
+    async def __favorite_community_creator(self) -> CreatorAnalytics | None:
         global_mean_score = await self.__calculate_average_score(
             vote_score_column=Fusion.vote_score,
             vote_count_column=Fusion.vote_count,
@@ -276,12 +272,12 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
         information = result.one_or_none()
         if not information:
             return None
-        id = information[0]
+        creator_id = information[0]
         name = information[1]
         average_score = information[2]
         query = (
             select(Fusion.id)
-            .where(and_(Fusion.creators.any(Creator.id == id), Fusion.is_hidden.is_(False)))
+            .where(and_(Fusion.creators.any(Creator.id == creator_id), Fusion.is_hidden.is_(False)))
             .order_by(Fusion.vote_score.desc(), Fusion.vote_count.desc())
             .limit(1)
         )
@@ -293,7 +289,7 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
             average_score=int(average_score),
         )
 
-    async def __created_at(self, account_id) -> Optional[datetime]:
+    async def __created_at(self, account_id) -> datetime | None:
         query = select(Account.created_at).filter(Account.id == account_id).limit(1)
         result = await self.session.execute(query)
         created_at = result.one_or_none()
@@ -301,7 +297,7 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
             return None
         return created_at[0]
 
-    async def __rank(self, account_id) -> Optional[int]:
+    async def __rank(self, account_id) -> int | None:
         query = select(AccountRanking.rank).where(AccountRanking.id == account_id)
         result = await self.session.execute(query)
         rank = result.one_or_none()
@@ -317,8 +313,7 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
             .subquery()
         )
         result = await self.session.execute(query)
-        count = result.scalar()
-        return count
+        return result.scalar()
 
     async def __validated_reference_proposal_count(self, account_id) -> int:
         query = (
@@ -330,14 +325,12 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
             )
         )
         result = await self.session.execute(query)
-        count = result.scalar()
-        return count
+        return result.scalar()
 
     async def __reference_proposal_count(self, account_id) -> int:
         query = select(func.count()).select_from(ReferenceProposal).where(ReferenceProposal.proposer_id == account_id)
         result = await self.session.execute(query)
-        count = result.scalar()
-        return count
+        return result.scalar()
 
     async def _fake_user_count() -> int:
         return 1

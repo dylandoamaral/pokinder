@@ -28,7 +28,8 @@
     "start_mac": "source ../configuration/.env && source ../configuration/.env.shared && VITE_VERSION=$VERSION VITE_BACKEND_PORT=$BACKEND_PORT VITE_BACKEND_HOST=$BACKEND_HOST VITE_MINIO_HOST=$MINIO_HOST VITE_MINIO_PORT=$MINIO_PORT vite",
     "build": "vite build",
     "test": "vitest run",
-    "format": "prettier . --write"
+    "format": "prettier . --write",
+    "format:check": "prettier . --check"
   },
   "browserslist": {
     "production": [

@@ -12,7 +12,7 @@ from src.security import Request
 from src.security.guard import admin_only
 from src.shared.dependency.notification_dependency import NotificationDependency
 from src.shared.dependency.statistics_dependency import StatisticsDependency
-from src.utils.discord import render_milestone_total, render_milestone_total_with_image
+from src.utils.discord import render_milestone_total_with_image
 from src.utils.env import retrieve_milestone_reference, retrieve_minio_endpoint
 
 from .reference_proposal_dependency import ReferenceProposalDependency

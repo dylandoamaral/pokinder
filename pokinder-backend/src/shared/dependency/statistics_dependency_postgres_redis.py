@@ -22,8 +22,7 @@ class StatisticsDependencyPostgresRedis(StatisticsDependency):
     async def __count(self, table) -> int:
         query = select(func.count()).select_from(table)
         result = await self.session.execute(query)
-        count = result.scalar()
-        return count
+        return result.scalar()
 
     def __int_to_bytes(self, number: int) -> bytes:
         return number.to_bytes(4, byteorder="big")
@@ -36,10 +35,10 @@ class StatisticsDependencyPostgresRedis(StatisticsDependency):
 
         if maybe_raw:
             return self.__bytes_to_int(maybe_raw)
-        else:
-            value = await self.__count(table)
-            await self.store.set(key, self.__int_to_bytes(value))
-            return value
+
+        value = await self.__count(table)
+        await self.store.set(key, self.__int_to_bytes(value))
+        return value
 
     async def __add_one(self, table, key) -> int:
         value = await self.__get_or_set(table, key)

@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
 
 from litestar.exceptions import NotFoundException
@@ -53,9 +53,7 @@ class ReferenceProposalDependencyPostgres(ReferenceProposalDependency):
             query = query.filter(ReferenceProposal.status.in_(statuses))
 
         result = await self.session.scalars(query)
-        instances = result.unique().all()
-
-        return instances
+        return result.unique().all()
 
     async def post(
         self,
@@ -93,7 +91,7 @@ class ReferenceProposalDependencyPostgres(ReferenceProposalDependency):
             .where(ReferenceProposal.id == data.reference_proposal_id)
             .values(
                 judge_id=judge_id,
-                judged_at=datetime.now(timezone.utc),
+                judged_at=datetime.now(UTC),
                 status=ReferenceProposalStatus.REFUSED,
                 reason=data.reason,
             )
@@ -114,7 +112,7 @@ class ReferenceProposalDependencyPostgres(ReferenceProposalDependency):
             .where(ReferenceProposal.id == data.reference_proposal_id)
             .values(
                 judge_id=judge_id,
-                judged_at=datetime.now(timezone.utc),
+                judged_at=datetime.now(UTC),
                 status=ReferenceProposalStatus.VALIDATED,
             )
         )

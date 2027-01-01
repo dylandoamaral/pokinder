@@ -27,22 +27,22 @@ function Page({
   return (
     <>
       <title>{title}</title>
-    
+
       <meta name="description" content={description} />
       <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
-  
+
       <link rel="canonical" href={pageUrl} />
-    
+
       <meta property="og:site_name" content="Pokinder" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content="website" />
       <meta property="og:url" content={pageUrl} />
-    
+
       <meta name="twitter:card" content="summary" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
-    
+
       <main
         style={{ overflow: overflow, display: overflow === "none" ? "grid" : "block" }}
         className={styles.main}

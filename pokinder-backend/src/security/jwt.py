@@ -52,8 +52,7 @@ class EncodedTokens(BaseModel):
 
 
 def decode_jwt_token(encoded_token: str) -> Token:
-    """
-    Helper function that decodes a jwt token and returns the value stored under the ``sub`` key
+    """Helper function that decodes a jwt token and returns the value stored under the ``sub`` key
 
     If the token is invalid or expired (i.e. the value stored under the exp key is in the past) an exception is raised
     """
@@ -63,7 +62,8 @@ def decode_jwt_token(encoded_token: str) -> Token:
             payload["sub"]["role"] = AccountRole.USER.name
         token = Token(**payload)
 
-        if token.exp < datetime.now():
+        # NOTE: tokens hold naive datetimes, a timezone aware one would reject the tokens already issued.
+        if token.exp < datetime.now():  # noqa: DTZ005
             raise NotAuthorizedException(detail="EXPIRED_TOKEN")
 
         return token
@@ -71,13 +71,14 @@ def decode_jwt_token(encoded_token: str) -> Token:
         raise
     except InvalidPayloadError as e:
         raise NotAuthorizedException(detail="INVALID_TOKEN") from e
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - any malformed token must be rejected.
         raise NotAuthorizedException() from e
 
 
 def encode_jwt_token(subject: Subject, typ: TokenType, expiration: timedelta = DEFAULT_TIME_DELTA) -> str:
     """Helper function that encodes a JWT token with expiration and a given user_id"""
     header = {"alg": ALGORITHM}
-    token = Token(exp=datetime.now() + expiration, iat=datetime.now(), sub=subject, typ=typ)
+    now = datetime.now()  # noqa: DTZ005 - see decode_jwt_token.
+    token = Token(exp=now + expiration, iat=now, sub=subject, typ=typ)
     payload = token.model_dump(mode="json")
     return jwt.encode(header, payload, JWT_SECRET)

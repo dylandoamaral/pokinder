@@ -9,6 +9,7 @@ class ReferenceProposalAdd(BaseModel):
     reference_family_name: str
 
     @field_validator("reference_name", "reference_family_name", mode="before")
+    @classmethod
     def trim_strings(cls, value):
         return value.strip()
 
@@ -18,6 +19,7 @@ class ReferenceProposalRefuse(BaseModel):
     reason: str
 
     @field_validator("reason", mode="before")
+    @classmethod
     def trim_strings(cls, value):
         return value.strip()
 
@@ -36,6 +38,7 @@ class ReferenceProposalAcceptReference(BaseModel):
     fusion_id: UUID
 
     @field_validator("reference_name", "reference_source", mode="before")
+    @classmethod
     def trim_strings(cls, value):
         return value.strip()
 
@@ -48,5 +51,6 @@ class ReferenceProposalAcceptReferenceFamily(BaseModel):
     fusion_id: UUID
 
     @field_validator("reference_family_name", "reference_name", "reference_source", mode="before")
+    @classmethod
     def trim_strings(cls, value):
         return value.strip()

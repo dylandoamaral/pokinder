@@ -1,5 +1,3 @@
-from uuid import UUID
-
 from sqlalchemy import Column, ForeignKey, Table
 
 from src.utils.sqlalchemy import BaseTable

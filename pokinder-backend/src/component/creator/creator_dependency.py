@@ -1,5 +1,4 @@
 from typing import Protocol, runtime_checkable
-from uuid import UUID
 
 from .creator_table import Creator
 

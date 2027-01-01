@@ -13,9 +13,7 @@ class CreatorDependencyPostgres(CreatorDependency):
         query = select(Creator)
 
         result = await self.session.scalars(query)
-        instances = result.all()
-
-        return instances
+        return result.all()
 
 
 def use_creator_dependency_postgres(db_session: AsyncSession) -> CreatorDependency:

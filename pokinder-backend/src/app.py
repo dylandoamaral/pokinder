@@ -2,7 +2,6 @@ from litestar import Litestar, Request
 from litestar.config.allowed_hosts import AllowedHostsConfig
 from litestar.config.compression import CompressionConfig
 from litestar.config.cors import CORSConfig
-from litestar.config.csrf import CSRFConfig
 from litestar.config.response_cache import (
     ResponseCacheConfig,
     default_cache_key_builder,
@@ -55,7 +54,6 @@ from src.shared.dependency.statistics_dependency_postgres_redis import (
 )
 from src.utils.env import (
     retrieve_backend_host,
-    retrieve_csrf_secret,
     retrieve_frontend_endpoint,
     retrieve_postgres_connection_string,
     retrieve_redis_endpoint,
@@ -148,7 +146,6 @@ app = Litestar(
     },
     logging_config=logging_config,
     response_cache_config=response_cache_config,
-    # csrf_config=CSRFConfig(secret=retrieve_csrf_secret(), cookie_name="XSRF-TOKEN", header_name="X-XSRF-TOKEN"),
     openapi_config=OpenAPIConfig(title="Pokinder", version=retrieve_version()),
     cors_config=CORSConfig(allow_origins=[retrieve_frontend_endpoint()], allow_credentials=True),
     plugins=[sqlalchemy_plugin],

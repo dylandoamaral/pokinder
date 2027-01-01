@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import TYPE_CHECKING, Any, ClassVar
 from uuid import UUID, uuid4
 
@@ -109,7 +109,7 @@ class BaseTable(CommonTableAttributes, DeclarativeBase):
 def build_created_at_column(nullable=False) -> Mapped[datetime]:
     return mapped_column(  # pyright: ignore
         DateTimeUTC(timezone=True),
-        default=lambda: datetime.now(timezone.utc) if not nullable else None,
+        default=lambda: datetime.now(UTC) if not nullable else None,
         info=read_only,
         nullable=nullable,
     )

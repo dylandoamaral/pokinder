@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import List
 from uuid import UUID
 
 from litestar.contrib.sqlalchemy.repository import SQLAlchemyAsyncRepository
@@ -47,8 +46,8 @@ class Fusion(BaseTable, UUIDPrimaryKey):
     # NOTE: Used to hide the fusion in pokinder.
     is_hidden: Mapped[bool] = mapped_column(nullable=False, server_default="false")
 
-    creators: Mapped[List[Creator]] = relationship(secondary=FusionCreator, info=read_only)
-    references: Mapped[List[Reference]] = relationship(secondary=FusionReference, info=read_only)
+    creators: Mapped[list[Creator]] = relationship(secondary=FusionCreator, info=read_only)
+    references: Mapped[list[Reference]] = relationship(secondary=FusionReference, info=read_only)
 
     head = relationship("Pokemon", foreign_keys=[head_id], info=read_only)
     body = relationship("Pokemon", foreign_keys=[body_id], info=read_only)

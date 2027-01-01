@@ -3,7 +3,10 @@ import oak from "./oak.png";
 function collect(modules) {
   return Object.fromEntries(
     Object.entries(modules).map(([path, url]) => [
-      path.split("/").pop().replace(/\.\w+$/, ""),
+      path
+        .split("/")
+        .pop()
+        .replace(/\.\w+$/, ""),
       url,
     ]),
   );

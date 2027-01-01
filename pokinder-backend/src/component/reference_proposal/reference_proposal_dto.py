@@ -8,7 +8,7 @@ from .reference_proposal_table import ReferenceProposal
 DTO = SQLAlchemyDTO[ReferenceProposal]
 ReturnDTO = SQLAlchemyDTO[ReferenceProposal]
 
-returnDTOListConfig = DTOConfig(
+return_dto_list_config = DTOConfig(
     max_nested_depth=3,
     exclude={
         "fusion.head",
@@ -16,4 +16,4 @@ returnDTOListConfig = DTOConfig(
         "fusion.creators",
     },
 )
-ReturnDTOList = SQLAlchemyDTO[Annotated[ReferenceProposal, returnDTOListConfig]]
+ReturnDTOList = SQLAlchemyDTO[Annotated[ReferenceProposal, return_dto_list_config]]

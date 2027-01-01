@@ -36,9 +36,7 @@ def retrieve_postgres_connection_string(local=False) -> str:
 
 def retrieve_backend_host() -> str:
     load_pokinder_dotenv()
-    backend_host = get_env_named_("BACKEND_HOST")
-
-    return backend_host
+    return get_env_named_("BACKEND_HOST")
 
 
 def retrieve_frontend_endpoint() -> str:
@@ -47,8 +45,8 @@ def retrieve_frontend_endpoint() -> str:
 
     if frontend_host == "localhost":
         return "http://localhost:3000"
-    else:
-        return f"https://{frontend_host}"
+
+    return f"https://{frontend_host}"
 
 
 def retrieve_minio_endpoint() -> str:
@@ -58,8 +56,8 @@ def retrieve_minio_endpoint() -> str:
 
     if minio_host == "localhost":
         return f"http://localhost:{minio_port}"
-    else:
-        return f"https://{minio_host}:{minio_port}"
+
+    return f"https://{minio_host}:{minio_port}"
 
 
 def retrieve_redis_endpoint() -> str:

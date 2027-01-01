@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Optional
 from uuid import UUID
 
 from src.component.vote import VoteType
@@ -57,7 +56,7 @@ class ExplorePokedexFusion:
 @dataclass
 class ExplorePokedex:
     fusion_id: UUID
-    fusion_information: Optional[ExplorePokedexFusion]
+    fusion_information: ExplorePokedexFusion | None
     has_voted: bool
 
 

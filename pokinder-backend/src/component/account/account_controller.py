@@ -1,8 +1,8 @@
 import asyncio
 import hashlib
-import random
+import secrets
 import string
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from bcrypt import checkpw, gensalt, hashpw
 from litestar import Controller, get, post
@@ -30,7 +30,7 @@ from src.utils.discord import render_milestone_total
 from src.utils.env import retrieve_frontend_endpoint, retrieve_milestone_account
 from src.utils.exceptions import ConflictException
 
-from .account_dto import DTO, returnDTO
+from .account_dto import DTO, ReturnDTO
 from .account_model import (
     AccountChangePassword,
     AccountLogin,
@@ -41,7 +41,7 @@ from .account_model import (
 
 class AccountController(Controller):
     dto = DTO
-    return_dto = returnDTO
+    return_dto = ReturnDTO
     path = "/account"
     include_in_schema = False
 
@@ -79,7 +79,7 @@ class AccountController(Controller):
         if total_account % retrieve_milestone_account() == 0:
             notification_dependency.send_notification(render_milestone_total(total_account, "users"))
 
-        return self.generateTokens(Subject(account_id=data.account_id, username=data.username, role=AccountRole.USER))
+        return self.generate_tokens(Subject(account_id=data.account_id, username=data.username, role=AccountRole.USER))
 
     @post(path="/login", dto=None)
     async def login(self, account_dependency: AccountDependency, data: AccountLogin) -> EncodedTokens:
@@ -92,7 +92,7 @@ class AccountController(Controller):
             # NOTE: We don't want the "hacker" to know if the name exists or not.
             raise NotFoundException()
 
-        return self.generateTokens(Subject(account_id=account.id, username=account.username, role=account.role))
+        return self.generate_tokens(Subject(account_id=account.id, username=account.username, role=account.role))
 
     # NOTE: Check if the current user is expirated.
     @get(path="/check", dto=None)
@@ -106,9 +106,9 @@ class AccountController(Controller):
         if token.typ is not TokenType.REFRESH:
             raise ConflictException(detail="WRONG_TOKEN_TYPE")
 
-        return self.generateTokens(token.sub)
+        return self.generate_tokens(token.sub)
 
-    def generateTokens(self, subject: Subject) -> EncodedTokens:
+    def generate_tokens(self, subject: Subject) -> EncodedTokens:
         return EncodedTokens(
             token=encode_jwt_token(subject, TokenType.ACCESS),
             refresh=encode_jwt_token(subject, TokenType.REFRESH, expiration=DEFAULT_REFRESH_TIME_DELTA),
@@ -141,7 +141,7 @@ class AccountController(Controller):
         account_id = maybe_account.id
         username = maybe_account.username
 
-        token = "".join(random.choices(string.ascii_letters + string.digits, k=32))
+        token = "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(32))
         hashed_token = hashlib.sha256(token.encode("utf-8")).digest()
 
         await account_dependency.insert_account_reset_password(
@@ -170,14 +170,14 @@ class AccountController(Controller):
                             <p style="text-align: left; padding-top: 20px; padding-bottom: 20px;">
                                 <a href="{reset_link}" style="background-color: #e13d48; color: #ffffff; padding: 12px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">Reset Your Password</a>
                             </p>
-                            <p>If you didn’t request a password reset, please ignore this email or contact our support team.</p>
+                            <p>If you didn't request a password reset, please ignore this email or contact our support team.</p>
                             <p>Thanks,</p>
                             <p>The Pokinder Support Team</p>
                         </td>
                     </tr>
                     <tr>
                         <td style="padding: 10px; text-align: center; background-color: #f1f1f1; font-size: 12px;">
-                            <p>&copy; 2023-{datetime.now().year} Pokinder. All rights reserved.</p>
+                            <p>&copy; 2023-{datetime.now(UTC).year} Pokinder. All rights reserved.</p>
                         </td>
                     </tr>
                 </table>
@@ -199,13 +199,12 @@ class AccountController(Controller):
         if (
             maybe_account_reset_password is None
             or maybe_account_reset_password.status != AccountResetPasswordStatus.PENDING
-            or datetime.now(timezone.utc) - maybe_account_reset_password.created_at > timedelta(hours=1)
+            or datetime.now(UTC) - maybe_account_reset_password.created_at > timedelta(hours=1)
         ):
             raise NotFoundException()
 
-        id = maybe_account_reset_password.id
         account_id = maybe_account_reset_password.account_id
         hashed_password = await asyncio.to_thread(hashpw, data.password.encode("utf-8"), gensalt())
 
-        await account_dependency.validate_account_reset_password(id)
+        await account_dependency.validate_account_reset_password(maybe_account_reset_password.id)
         await account_dependency.update_password(account_id, hashed_password)

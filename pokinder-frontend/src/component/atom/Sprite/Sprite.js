@@ -1,6 +1,16 @@
 import Picture from "../Picture/Picture";
 
-function Sprite({ className, sizeClassName, href, filename, type, size, alt, eager = false, fetchPriority = "auto" }) {
+function Sprite({
+  className,
+  sizeClassName,
+  href,
+  filename,
+  type,
+  size,
+  alt,
+  eager = false,
+  fetchPriority = "auto",
+}) {
   function getSrc() {
     const http = parseInt(import.meta.env.VITE_MINIO_PORT) === 443 ? "https" : "http";
     const category = type === "fusion" ? "fusions" : "pokemons";

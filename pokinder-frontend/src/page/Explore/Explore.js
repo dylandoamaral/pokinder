@@ -102,9 +102,7 @@ export default function Explore() {
           parameters={parameters}
           setParameters={setParameters}
         />
-        <Suspense>
-          {renderCards()}
-        </Suspense>
+        <Suspense>{renderCards()}</Suspense>
       </div>
     </Page>
   );
