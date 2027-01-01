@@ -116,6 +116,38 @@ async def test_login_accepts_email(client: AsyncClient, factory: Factory) -> Non
     assert decode_jwt_token(response.json()["token"]).sub.account_id == account.id
 
 
+async def test_login_accepts_email_whatever_the_case(client: AsyncClient, factory: Factory) -> None:
+    account = await factory.create_account()
+
+    response = await login(client, account.email.upper())
+
+    assert response.status_code == 201
+    assert decode_jwt_token(response.json()["token"]).sub.account_id == account.id
+
+
+@pytest.mark.parametrize("is_owner_created_first", [True, False])
+async def test_login_by_email_prefers_the_owner_of_the_email(
+    client: AsyncClient, factory: Factory, is_owner_created_first: bool
+) -> None:
+    email = "red@pokinder.test"
+    # NOTE: one account has this email, the other one has it as username.
+    usernames = ["Red", email] if is_owner_created_first else [email, "Red"]
+    accounts = {username: await factory.create_account(username) for username in usernames}
+
+    response = await login(client, email)
+
+    assert response.status_code == 201
+    assert decode_jwt_token(response.json()["token"]).sub.account_id == accounts["Red"].id
+
+
+async def test_login_accepts_username_containing_an_at_sign(client: AsyncClient, factory: Factory) -> None:
+    account = await factory.create_account("Red@Kanto")
+
+    response = await login(client, account.username)
+
+    assert response.status_code == 201
+
+
 async def test_login_does_not_reveal_if_the_account_exists(client: AsyncClient, factory: Factory) -> None:
     account = await factory.create_account()
 
