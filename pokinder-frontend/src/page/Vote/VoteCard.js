@@ -15,42 +15,33 @@ import Type from "../../component/atom/Type/Type";
 
 import styles from "./VoteCard.module.css";
 import VoteCardReference from "./VoteCardReference";
+import useVoteCardRatio from "./useVoteCardRatio";
 
 function VoteCard({ fusion, transition, onReferenceButtonClick, hasFocus = false }) {
   const { t } = useTranslation();
   const { isUser } = useAuthentication();
 
-  const MOBILE_RATIO = 0.75;
-
   const [isMobile] = useIsMobile();
+  const ratio = useVoteCardRatio();
+  const isCompact = ratio < 1;
 
   const defaultOpacity = hasFocus ? 1 : 0.3;
-  // NOTE: The mobile moving part is images taking 432px.
-  const defaultHeight = isMobile ? 617 - 432 + 432 * MOBILE_RATIO : 617;
+  // NOTE: The compact moving part is images taking 432px.
+  const defaultHeight = 617 - 432 + 432 * ratio;
 
   const defaultBackgroundWidthDesktop = hasFocus ? 380 : 290;
-  const defaultBackgroundWidthMobile = defaultBackgroundWidthDesktop - 40;
-  const defaultBackgroundWidth = isMobile
-    ? defaultBackgroundWidthMobile
+  const defaultBackgroundWidthCompact = defaultBackgroundWidthDesktop - 40;
+  const defaultBackgroundWidth = isCompact
+    ? defaultBackgroundWidthCompact
     : defaultBackgroundWidthDesktop;
 
-  const defaultBackgroundHeightDesktop = hasFocus ? 490 : 370;
-  const defaultBackgroundHeightMobile = defaultBackgroundHeightDesktop * MOBILE_RATIO;
-  const defaultBackgroundHeight = isMobile
-    ? defaultBackgroundHeightMobile
-    : defaultBackgroundHeightDesktop;
+  const defaultBackgroundHeight = (hasFocus ? 490 : 370) * ratio;
+  const defaultFusionSize = (hasFocus ? 288 : 216) * ratio;
+  const defaultPokemonSize = (hasFocus ? 144 : 72) * ratio;
 
-  const defaultFusionSizeDesktop = hasFocus ? 288 : 216;
-  const defaultFusionSizeMobile = defaultFusionSizeDesktop * MOBILE_RATIO;
-  const defaultFusionSize = isMobile ? defaultFusionSizeMobile : defaultFusionSizeDesktop;
-
-  const defaultPokemonSizeDesktop = hasFocus ? 144 : 72;
-  const defaultPokemonSizeMobile = defaultPokemonSizeDesktop * MOBILE_RATIO;
-  const defaultPokemonSize = isMobile ? defaultPokemonSizeMobile : defaultPokemonSizeDesktop;
-
-  const defaultReferenceTopPosition = isMobile ? 150 : 144;
-  const defaultReferenceLeftPosition = isMobile
-    ? defaultBackgroundWidthMobile - 24
+  const defaultReferenceTopPosition = isCompact ? 150 : 144;
+  const defaultReferenceLeftPosition = isCompact
+    ? defaultBackgroundWidthCompact - 24
     : defaultBackgroundWidthDesktop - 16;
 
   const fetchPriority = hasFocus ? "high" : "auto";

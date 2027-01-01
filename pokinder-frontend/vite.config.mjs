@@ -21,6 +21,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     include: ["test/**/*.test.js"],
+    setupFiles: ["test/setup.js"],
     env: {
       VITE_BACKEND_HOST: "localhost",
       VITE_BACKEND_PORT: "8000",
