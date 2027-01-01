@@ -1,7 +1,10 @@
 import json
 import struct
-from ast import Store
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
+from uuid import uuid4
+
+from litestar.stores.base import Store
+from pydantic import TypeAdapter
 
 from src.utils.pydantic import BaseModel
 
@@ -140,3 +143,35 @@ class Cache:
         value = await compute()
         await self.set_model(key, value, expires_in)
         return value
+
+
+class ListCache[T: BaseModel]:
+    """Cache the variants of a list, for example one by filter, and invalidate them all together.
+
+    The version is part of the keys and is renewed by an invalidation. A list read before the invalidation but stored
+    after it is therefore never served, even by another worker.
+    """
+
+    def __init__(self, store: Store, name: str, model: type[T]):
+        self.cache = Cache(store)
+        self.name = name
+        self.adapter = TypeAdapter(list[model])
+
+    async def get_or_set(
+        self, key: str, load: Callable[[], Awaitable[Sequence]], expires_in: int = ONE_HOUR
+    ) -> list[T]:
+        version = await self.cache.get_str(f"{self.name}:version")
+        versioned_key = f"{self.name}:{version}:{key}"
+
+        cached = await self.cache.get_str(versioned_key)
+        if cached is not None:
+            return self.adapter.validate_json(cached)
+
+        values = self.adapter.validate_python(await load())
+        # NOTE: unknown filters give an empty list, storing them would let the cache grow without limit.
+        if values:
+            await self.cache.set_str(versioned_key, self.adapter.dump_json(values).decode("utf-8"), expires_in)
+        return values
+
+    async def invalidate(self) -> None:
+        await self.cache.set_str(f"{self.name}:version", str(uuid4()), expires_in=None)

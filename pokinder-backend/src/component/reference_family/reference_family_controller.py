@@ -1,6 +1,9 @@
 from litestar import Controller, get, post
 
-from src.component.reference_family.reference_family_model import ReferenceFamilyInsert
+from src.component.reference_family.reference_family_model import (
+    ReferenceFamilyInsert,
+    ReferenceFamilyRecord,
+)
 from src.security.guard import admin_only
 
 from .reference_family_dependency import ReferenceFamilyDependency
@@ -13,11 +16,11 @@ class ReferenceFamilyController(Controller):
     return_dto = ReturnDTO
     path = "/reference_family"
 
-    @get(path="/")
+    @get(path="/", return_dto=None)
     async def list_reference_families(
         self,
         reference_family_dependency: ReferenceFamilyDependency,
-    ) -> list[ReferenceFamily]:
+    ) -> list[ReferenceFamilyRecord]:
         return await reference_family_dependency.list()
 
     @post(path="/", dto=None, guards=[admin_only], include_in_schema=False)
