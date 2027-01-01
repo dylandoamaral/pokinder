@@ -19,6 +19,11 @@
   display: none;
 }
 
+/* NOTE: the overflow of the filters hides an outline drawn outside of a button. */
+.filters button {
+  outline-offset: -2px;
+}
+
 .filter {
   padding: 0;
   border: none;

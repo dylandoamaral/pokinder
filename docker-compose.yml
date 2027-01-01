@@ -51,11 +51,7 @@ services:
       - "pokinder-minio:/data/minio"
     command: 'minio server /data/minio --console-address ":8900"'
     healthcheck:
-      test:
-        - CMD
-        - curl
-        - "-f"
-        - "http://${MINIO_HOST}:${MINIO_PORT}/minio/health/live"
+      test: ["CMD", "mc", "ready", "local"]
       retries: 3
       timeout: 5s
 
@@ -74,11 +70,9 @@ services:
     volumes: 
       - pokinder-redis:/data
     healthcheck:
-      test: 
-        - "CMD"
-        - "redis-cli"
-        - "ping"
-      interval: 30s
+      # NOTE: redis-cli succeeds even when Redis answers with an error, hence the check of the answer.
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$${REDIS_PASSWORD}" redis-cli ping | grep -q PONG']
+      interval: 10s
       timeout: 10s
       retries: 5
       start_period: 10s
