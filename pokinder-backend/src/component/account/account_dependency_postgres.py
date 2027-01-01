@@ -27,15 +27,15 @@ class AccountDependencyPostgres(AccountDependency):
         return await self.session.commit()
 
     async def retrieve_unsecured_account(self, account_login: AccountLogin) -> Account | None:
-        query = select(Account).filter(
-            or_(
-                Account.username == account_login.username_or_email,
-                Account.email == account_login.username_or_email,
-            )
-        )
+        username_or_email = account_login.username_or_email
+        is_username = Account.username == username_or_email
+        is_email = func.lower(Account.email) == func.lower(username_or_email)
 
-        result = await self.session.scalars(query)
-        return result.one_or_none()
+        # NOTE: the input can match the username of an account and the email of another one, an email contains a "@".
+        priority = is_email if "@" in username_or_email else is_username
+        query = select(Account).where(or_(is_username, is_email)).order_by(priority.desc()).limit(1)
+
+        return await self.session.scalar(query)
 
     async def retrieve_account_by_email(self, email: str, account_id: UUID | None) -> Account | None:
         if account_id is None:
