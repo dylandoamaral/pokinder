@@ -55,7 +55,7 @@ export async function changePassword(token, password) {
   await http.post("/account/change_password/", body);
 }
 
-export async function listCreators() {
+export async function listCreatorNames() {
   const response = await http.get("/creator");
 
   return response.data;

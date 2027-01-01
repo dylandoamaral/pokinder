@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { listCreators, listReferenceFamilies, listReferences } from "../../api/pokinder";
+import { listCreatorNames, listReferenceFamilies, listReferences } from "../../api/pokinder";
 
 import { findOptionByValue, groupOptions } from "../../data/options";
 
@@ -125,8 +125,8 @@ function ExploreMenuFiltersModal({ defaultFilters, filters, setFilters, isVisibl
       return null;
     }
 
-    function valueToOption(value) {
-      return { value: value.name, label: value.name };
+    function nameToOption(name) {
+      return { value: name, label: name };
     }
 
     const defaultValue = {
@@ -141,8 +141,8 @@ function ExploreMenuFiltersModal({ defaultFilters, filters, setFilters, isVisibl
       <div className={styles.pokemons}>
         <Panel title={t("Creator")}>
           <FutureSelect
-            futureValues={listCreators}
-            valueToOption={valueToOption}
+            futureValues={listCreatorNames}
+            valueToOption={nameToOption}
             onChange={setCreator}
             defaultValue={defaultValue}
             allOption
