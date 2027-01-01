@@ -11,7 +11,6 @@ from uuid import uuid4
 
 import pytest
 from httpx import AsyncClient, Response
-from litestar.stores.memory import MemoryStore
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,6 +18,7 @@ from src.component.account import AccountResetPassword
 from src.component.account.account_table import AccountRole
 from src.security.jwt import TokenType, decode_jwt_token, encode_jwt_token
 from src.shared.dependency.statistics_dependency_postgres_redis import TOTAL_ACCOUNT_KEY
+from src.utils.store import CounterStore
 
 NEW_PASSWORD = "new-password"  # noqa: S105
 
@@ -95,9 +95,9 @@ async def test_signup_rejects_existing_account_id(client: AsyncClient, factory: 
 
 
 async def test_signup_notifies_only_when_reaching_a_milestone(
-    client: AsyncClient, statistics_store: MemoryStore, notifications: list[dict]
+    client: AsyncClient, statistics_store: CounterStore, notifications: list[dict]
 ) -> None:
-    await statistics_store.set(TOTAL_ACCOUNT_KEY, (MILESTONE - 2).to_bytes(4, byteorder="big"))
+    await statistics_store.initialize_counter(TOTAL_ACCOUNT_KEY, MILESTONE - 2)
 
     await client.post("/account/signup", json=build_signup(username="Blue", email="blue@pokinder.test"))
     assert notifications == []

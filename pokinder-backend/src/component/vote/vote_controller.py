@@ -25,7 +25,10 @@ class VoteController(Controller):
         notification_dependency: NotificationDependency,
         data: VoteAdd,
     ) -> None:
-        vote = await vote_dependency.upsert(request.user.id, data)
+        is_new_vote = await vote_dependency.upsert(request.user.id, data)
+
+        if not is_new_vote:
+            return
 
         total_vote = await statistics_dependency.add_total_vote()
         if total_vote % retrieve_milestone_vote() == 0:
@@ -37,5 +40,3 @@ class VoteController(Controller):
                     fusion_url,
                 )
             )
-
-        return vote

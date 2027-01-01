@@ -79,6 +79,8 @@ class ReferenceProposalController(Controller):
         statistics_dependency: StatisticsDependency,
         notification_dependency: NotificationDependency,
     ) -> None:
+        await reference_proposal_dependency.accept(account_id, reference_proposal_accept)
+
         total_reference = await statistics_dependency.add_total_reference()
         if total_reference % retrieve_milestone_reference() == 0:
             fusion_url = f"{retrieve_minio_endpoint()}/fusions/{reference_proposal_accept.fusion_id}.webp"
@@ -89,8 +91,6 @@ class ReferenceProposalController(Controller):
                     fusion_url,
                 )
             )
-
-        return await reference_proposal_dependency.accept(account_id, reference_proposal_accept)
 
     @post(path="/accept", dto=None, guards=[admin_only], include_in_schema=False)
     async def accept(
