@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app import app
 from src.component.account import AccountResetPassword
+from src.component.account.account_model import PASSWORD_MAX_BYTES
 from src.component.account.account_table import AccountRole
 from src.security.jwt import TokenType, decode_jwt_token, encode_jwt_token
 from src.shared.dependency.statistics_dependency_postgres_redis import TOTAL_ACCOUNT_KEY
@@ -293,6 +294,12 @@ async def test_invalid_password_does_not_consume_the_reset_token(
 
     assert (await change_password(client, token, password)).status_code == 400
     assert (await change_password(client, token)).status_code == 201
+
+
+async def test_login_ignores_what_bcrypt_ignores_in_a_long_password(client: AsyncClient, factory: Factory) -> None:
+    account = await factory.create_account(password="a" * PASSWORD_MAX_BYTES)
+
+    assert (await login(client, account.username, "a" * (PASSWORD_MAX_BYTES + 1))).status_code == 201
 
 
 async def test_reset_token_can_be_used_only_once(

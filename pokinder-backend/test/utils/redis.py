@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from testcontainers.community.redis import RedisContainer
 
 # NOTE: same minor version as docker-compose.live.yml.
-REDIS_IMAGE = "redis:7.4"
+REDIS_IMAGE = "redis:8.12"
 
 
 @contextmanager
