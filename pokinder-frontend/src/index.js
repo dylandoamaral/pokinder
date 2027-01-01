@@ -1,3 +1,4 @@
+import { MotionConfig } from "motion/react";
 import React, { lazy } from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "react-query";
@@ -57,7 +58,9 @@ root.render(
     <ThemeProvider>
       <AxiosErrorHandler>
         <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router}></RouterProvider>
+          <MotionConfig reducedMotion="user">
+            <RouterProvider router={router}></RouterProvider>
+          </MotionConfig>
           <ToastContainer
             position="bottom-right"
             autoClose={1500}

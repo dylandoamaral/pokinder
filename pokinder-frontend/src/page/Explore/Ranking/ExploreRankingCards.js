@@ -29,6 +29,8 @@ export default function ExploreRankingCards({ filters }) {
         fusionPath={fusionPath}
         fusionIsRemoved={fusionIsRemoved}
         fusionName={fusionName}
+        fusionHeadName={data.fusion_head_name}
+        fusionBodyName={data.fusion_body_name}
         fusionReferences={fusionReferences}
         fusionRank={fusionRank}
         fusionScore={fusionScore}

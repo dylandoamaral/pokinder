@@ -14,7 +14,7 @@ function FooterChoiceButton({ children, name, choices, current, onClick, show = 
       closeOnDocumentClick
       position="top right"
     >
-      <div className={styles.menu}>
+      <div className={styles.menu} data-blocks-shortcuts>
         {choices.map((choice, index) => (
           <div
             key={index}
