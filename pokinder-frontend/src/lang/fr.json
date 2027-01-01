@@ -121,6 +121,7 @@
   "The session is expired, reconnect": "La session a expiré, veuillez vous reconnecter",
   "An unexpected error happened": "Une erreur innattendue est arrivé",
   "The resource is not found": "La ressource n'est pas trouvable",
+  "Too many requests, wait a moment before trying again": "Trop de requêtes, patientez un instant avant de réessayer",
   "The username already exists": "Le nom d'utilisateur existe déjà",
   "The email already exists": "L'adresse mail existe déjà",
   "The account ID already exists": "L'identifiant de compte existe déjà",

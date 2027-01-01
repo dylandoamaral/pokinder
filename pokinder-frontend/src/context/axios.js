@@ -7,6 +7,7 @@ import { useTheme } from "../hook/useTheme";
 
 import http from "../api/http";
 import { refresh } from "../api/pokinder";
+import { RATE_LIMIT_DELAY, shouldRetryRequest } from "../api/retry";
 
 import { convertResponseToMessage } from "../data/errors";
 import { isThemeLight } from "../data/themes";
@@ -45,6 +46,13 @@ function AxiosErrorHandler({ children }) {
             disconnect();
             return Promise.reject(error2);
           });
+      }
+
+      if (shouldRetryRequest(error)) {
+        await new Promise((resolve) => setTimeout(resolve, RATE_LIMIT_DELAY));
+
+        error.config.rateLimitRetries = (error.config.rateLimitRetries || 0) + 1;
+        return http.instance(error.config);
       }
 
       const isUserError =

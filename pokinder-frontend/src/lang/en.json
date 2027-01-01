@@ -120,6 +120,7 @@
   "The session is expired, reconnect": "The session is expired, reconnect",
   "An unexpected error happened": "An unexpected error happened",
   "The resource is not found": "The resource is not found",
+  "Too many requests, wait a moment before trying again": "Too many requests, wait a moment before trying again",
   "The username already exists": "The username already exists",
   "The email already exists": "The email already exists",
   "The account ID already exists": "The account ID already exists",
