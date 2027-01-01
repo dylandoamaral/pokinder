@@ -135,6 +135,8 @@
   "Old": "Old",
 
   "Art by": "Art by {{creator}}",
+  "Fusion description": "{{head}} and {{body}} fusion",
+  "Fusion description with creators": "{{head}} and {{body}} fusion by {{creators}}",
 
   "Discovered by": "Discovered by {{proposer}}",
 

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import useIsMobile from "../../hook/useIsMobile";
 import useToggle from "../../hook/useToggle";
 
+import { getFusionDescription } from "../../utils/pokemon";
 import { getDaenaLink } from "../../utils/website";
 
 import Button, { VARIANT_FILLED_FOREGROUND } from "../../component/atom/Button/Button";
@@ -37,6 +38,8 @@ export const ExploreCard = memo(function ExploreCard({
   fusionPath,
   fusionIsRemoved,
   fusionName,
+  fusionHeadName,
+  fusionBodyName,
   fusionReferences,
   rowIndex,
   children,
@@ -78,7 +81,7 @@ export const ExploreCard = memo(function ExploreCard({
                 filename={fusionId}
                 size={144}
                 type="fusion"
-                alt={`Fusion sprite ${fusionPath}`}
+                alt={getFusionDescription(t, fusionHeadName, fusionBodyName)}
                 fetchPriority={rowIndex === 0 ? "high" : "auto"}
               />
             </div>

@@ -136,6 +136,8 @@
   "Old": "Ancien",
 
   "Art by": "Art par {{creator}}",
+  "Fusion description": "Fusion entre {{head}} et {{body}}",
+  "Fusion description with creators": "Fusion entre {{head}} et {{body}} par {{creators}}",
 
   "Discovered by": "Découvert par {{proposer}}",
 

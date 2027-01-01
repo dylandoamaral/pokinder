@@ -604,6 +604,18 @@ export function getName(headName, headNameSeparatorIndex, bodyName, bodyNameSepa
   }
 }
 
+/** Describe the sprite of a fusion for those who can't see it, such as screen readers and search engines. */
+export function getFusionDescription(t, headName, bodyName, creators = []) {
+  const names = { head: t(headName), body: t(bodyName) };
+
+  if (creators.length === 0) return t("Fusion description", names);
+
+  return t("Fusion description with creators", {
+    ...names,
+    creators: creators.map((creator) => creator.name).join(" & "),
+  });
+}
+
 export function getScore(score) {
   return Math.ceil(score / 2);
 }

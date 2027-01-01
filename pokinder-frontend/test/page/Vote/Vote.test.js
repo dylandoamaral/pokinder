@@ -100,7 +100,9 @@ describe("Test cases for Vote page", () => {
 
     expect(getVotes()).toHaveLength(1);
     // NOTE: only the focused fusion has a link.
-    expect(screen.getByRole("link", { name: /^Fusion sprite/ }).href).toContain("/2.1/");
+    expect(screen.getByRole("link", { name: "Pikachu and Bulbasaur fusion" }).href).toContain(
+      "/2.1/",
+    );
   });
 
   it("Reload should continue after the last voted fusion without drawing again", async () => {
