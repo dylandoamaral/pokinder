@@ -8,8 +8,8 @@ import {
   FaStar,
 } from "react-icons/fa6";
 
-import useEventListener from "../../../hook/useEventListener";
 import useIsMobile from "../../../hook/useIsMobile";
+import useShortcut from "../../../hook/useShortcut";
 
 import styles from "./VoteButton.module.css";
 
@@ -51,9 +51,8 @@ function VoteButton({ variant, onClick, disabled = false }) {
 
   const configuration = variants[variant];
 
-  useEventListener("keydown", async ({ key }) => {
+  useShortcut(configuration.keyboardKey, async () => {
     if (disabled) return;
-    if (key !== configuration.keyboardKey) return;
 
     const voted = onClick();
 
@@ -85,6 +84,7 @@ function VoteButton({ variant, onClick, disabled = false }) {
         transition={transition}
         className={styles.button}
         onClick={onClick}
+        disabled={disabled}
         aria-label={t(configuration.label)}
       >
         {disabled ? null : configuration.buttonIcon}

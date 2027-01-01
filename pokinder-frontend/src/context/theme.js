@@ -1,6 +1,6 @@
 import { createContext, useEffect, useMemo, useState } from "react";
 
-import { icons } from "../asset";
+import { balls } from "../asset";
 
 export const ThemeContext = createContext();
 
@@ -28,7 +28,7 @@ export const ThemeProvider = ({ children }) => {
       link.rel = "icon";
       document.getElementsByTagName("head")[0].appendChild(link);
     }
-    link.href = icons[theme];
+    link.href = balls[theme];
   }, [theme]);
 
   const value = useMemo(() => {

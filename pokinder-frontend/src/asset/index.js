@@ -24,8 +24,4 @@ export const flags = collect(
   import.meta.glob("./flag/*.svg", { eager: true, query: "?url", import: "default" }),
 );
 
-export const icons = collect(
-  import.meta.glob("./icon/*.ico", { eager: true, query: "?url", import: "default" }),
-);
-
 export { oak };

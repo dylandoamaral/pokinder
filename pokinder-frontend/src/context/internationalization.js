@@ -38,12 +38,23 @@ export const findLanguageIso = (lang) => {
   return "en";
 };
 
+// NOTE: browser languages are sorted by preference and can have a region, such as "fr-CA".
+const findBrowserLanguageIso = () => {
+  return navigator.languages
+    .map((browserLanguage) => browserLanguage.split("-")[0])
+    .find((iso) => languages.some((language) => language.iso === iso));
+};
+
 export const initInternationalization = () => {
   const resources = loadResources();
 
+  i18n.on("languageChanged", (iso) => {
+    document.documentElement.lang = iso;
+  });
+
   i18n.use(initReactI18next).init({
     resources,
-    lng: localStorage.getItem("pokinderLang"),
+    lng: localStorage.getItem("pokinderLang") || findBrowserLanguageIso(),
     fallbackLng: languages[0].iso,
     interpolation: {
       escapeValue: false,

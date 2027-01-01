@@ -1,9 +1,7 @@
 from typing import Protocol, runtime_checkable
 
-from .creator_table import Creator
-
 
 @runtime_checkable
 class CreatorDependency(Protocol):
-    async def list(self) -> list[Creator]:
+    async def list_names(self) -> list[str]:
         pass
