@@ -21,7 +21,7 @@
     "react-window": "1.8.10",
     "react-window-infinite-loader": "1.0.7",
     "reactjs-popup": "^2.0.6",
-    "uuid": "^13.0.0"
+    "uuid": "^14.0.3"
   },
   "scripts": {
     "start": "vite",
