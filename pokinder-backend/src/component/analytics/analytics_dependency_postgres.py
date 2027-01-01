@@ -332,9 +332,6 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
         result = await self.session.execute(query)
         return result.scalar()
 
-    async def _fake_user_count() -> int:
-        return 1
-
     async def get(self, account_id: UUID) -> list[Analytics]:
         ten_minutes = ONE_MINUTE * 10
 
