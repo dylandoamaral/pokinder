@@ -5,6 +5,7 @@ import { mockBackend } from "../../../utils/backend";
 
 import ExploreHistoryCard from "../../../../src/page/Explore/History/ExploreHistoryCard";
 
+import { AuthenticationProvider } from "../../../../src/context/authentication";
 import { initInternationalization } from "../../../../src/context/internationalization";
 
 const UPVOTE = 0;
@@ -14,18 +15,20 @@ function renderUpvotedCard(postVote) {
   const requests = mockBackend({ "POST /vote": postVote });
 
   render(
-    <QueryClientProvider client={new QueryClient()}>
-      <ExploreHistoryCard
-        fusionId="fusion-1"
-        fusionPath="1.1"
-        fusionIsRemoved={false}
-        fusionName="Pikasaur"
-        fusionReferences={[]}
-        fusionVoteType={UPVOTE}
-        fusionVoteAt={new Date().toISOString()}
-        rowIndex={0}
-      />
-    </QueryClientProvider>,
+    <AuthenticationProvider>
+      <QueryClientProvider client={new QueryClient()}>
+        <ExploreHistoryCard
+          fusionId="fusion-1"
+          fusionPath="1.1"
+          fusionIsRemoved={false}
+          fusionName="Pikasaur"
+          fusionReferences={[]}
+          fusionVoteType={UPVOTE}
+          fusionVoteAt={new Date().toISOString()}
+          rowIndex={0}
+        />
+      </QueryClientProvider>
+    </AuthenticationProvider>,
   );
 
   return requests;
@@ -51,18 +54,20 @@ describe("Test cases for ExploreHistoryCard", () => {
   it("Vote buttons should be named and expose the current vote", () => {
     mockBackend({ "POST /vote": () => ({ status: 201 }) });
     render(
-      <QueryClientProvider client={new QueryClient()}>
-        <ExploreHistoryCard
-          fusionId="fusion-1"
-          fusionPath="25.1"
-          fusionIsRemoved={false}
-          fusionName="Pikasaur"
-          fusionReferences={[]}
-          fusionVoteType={DOWNVOTE}
-          fusionVoteAt="2025-01-01T00:00:00Z"
-          rowIndex={0}
-        />
-      </QueryClientProvider>,
+      <AuthenticationProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <ExploreHistoryCard
+            fusionId="fusion-1"
+            fusionPath="25.1"
+            fusionIsRemoved={false}
+            fusionName="Pikasaur"
+            fusionReferences={[]}
+            fusionVoteType={DOWNVOTE}
+            fusionVoteAt="2025-01-01T00:00:00Z"
+            rowIndex={0}
+          />
+        </QueryClientProvider>
+      </AuthenticationProvider>,
     );
 
     expect(getPressedButtons()).toEqual(["Downvote"]);
