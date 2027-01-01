@@ -86,7 +86,7 @@ class ReferenceProposalDependencyPostgres(ReferenceProposalDependency):
         judge_id: UUID,
         data: ReferenceProposalRefuse,
     ) -> None:
-        self.check_proposal_exists(data.reference_proposal_id)
+        await self.check_proposal_exists(data.reference_proposal_id)
 
         await self.session.execute(
             update(ReferenceProposal)
@@ -107,7 +107,7 @@ class ReferenceProposalDependencyPostgres(ReferenceProposalDependency):
         judge_id: UUID,
         data: ReferenceProposalAccept,
     ) -> None:
-        self.check_proposal_exists(data.reference_proposal_id)
+        await self.check_proposal_exists(data.reference_proposal_id)
 
         await self.session.execute(
             update(ReferenceProposal)

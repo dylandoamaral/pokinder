@@ -66,7 +66,9 @@ def decode_jwt_token(encoded_token: str) -> Token:
         if token.exp < datetime.now():
             raise NotAuthorizedException(detail="EXPIRED_TOKEN")
 
-        return Token(**payload)
+        return token
+    except NotAuthorizedException:
+        raise
     except InvalidPayloadError as e:
         raise NotAuthorizedException(detail="INVALID_TOKEN") from e
     except Exception as e:
