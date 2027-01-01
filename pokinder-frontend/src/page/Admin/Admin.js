@@ -4,19 +4,18 @@ import {
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useInfiniteQuery } from "react-query";
 
 import { useAuthentication } from "../../hook/useAuthentication";
+import useReferenceProposals from "../../hook/useReferenceProposals";
 import useToggle from "../../hook/useToggle";
-
-import { listReferenceProposals } from "../../api/pokinder";
 
 import { getDaenaLink } from "../../utils/website";
 
 import Button, { VARIANT_FILLED_BACKGROUND } from "../../component/atom/Button/Button";
 import Heading from "../../component/atom/Heading/Heading";
+import Loader from "../../component/atom/Loader/Loader";
 import Sprite from "../../component/atom/Sprite/Sprite";
 import Page from "../../component/organism/Page/Page";
 
@@ -25,7 +24,8 @@ import styles from "./Admin.module.css";
 import AdminAcceptReferenceProposalModal from "./AdminAcceptReferenceProposalModal";
 import AdminRefuseReferenceProposalModal from "./AdminRefuseReferenceProposalModal";
 
-const REFERENCE_PROPOSAL_LIMIT = 500;
+const REFERENCE_PROPOSAL_LIMIT = 100;
+const PENDING_STATUSES = [0];
 
 function Admin() {
   const { t } = useTranslation();
@@ -94,22 +94,10 @@ function Admin() {
     ];
   }, [t, toggleAdminAcceptReferenceProposalModal, toggleAdminRefuseReferenceProposalModal]);
 
-  const { data, refetch } = useInfiniteQuery({
-    queryKey: ["reference_proposals"],
-    queryFn: ({ pageParam }) => {
-      const offset = pageParam || 0;
-      return listReferenceProposals(REFERENCE_PROPOSAL_LIMIT, offset, undefined, [0], false);
-    },
-    getNextPageParam: (lastPage) => {
-      return lastPage.previousOffset + REFERENCE_PROPOSAL_LIMIT;
-    },
-    staleTime: 10 * 60 * 1000,
-    cacheTime: 0,
+  const { proposals, refetch, isFetching, onScrollFinish } = useReferenceProposals({
+    limit: REFERENCE_PROPOSAL_LIMIT,
+    statuses: PENDING_STATUSES,
   });
-  const [proposals, setProposals] = useState(() => []);
-  useEffect(() => {
-    setProposals(data?.pages.map((page) => page.records).flat() || []);
-  }, [data]);
 
   const table = useReactTable({
     columns: columns,
@@ -128,35 +116,39 @@ function Admin() {
         description="Review and manage community Pokémon fusion proposals."
         noindex
         overflow={"scroll"}
+        onScrollFinish={onScrollFinish}
       >
         <Heading hidden>{t("Admin")}</Heading>
-        <div className={styles.tableContainer}>
-          <table className={styles.table}>
-            <thead>
-              {table.getHeaderGroups().map((headerGroup) => (
-                <tr key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => (
-                    <th key={header.id} className={styles.th}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
-            <tbody>
-              {table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className={styles.tr}>
-                  {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className={styles.td}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className={styles.container}>
+          <div className={styles.tableContainer}>
+            <table className={styles.table}>
+              <thead>
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <tr key={headerGroup.id}>
+                    {headerGroup.headers.map((header) => (
+                      <th key={header.id} className={styles.th}>
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(header.column.columnDef.header, header.getContext())}
+                      </th>
+                    ))}
+                  </tr>
+                ))}
+              </thead>
+              <tbody>
+                {table.getRowModel().rows.map((row) => (
+                  <tr key={row.id} className={styles.tr}>
+                    {row.getVisibleCells().map((cell) => (
+                      <td key={cell.id} className={styles.td}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Loader loading={isFetching} />
         </div>
       </Page>
       <AdminAcceptReferenceProposalModal

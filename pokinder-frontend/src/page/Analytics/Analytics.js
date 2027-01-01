@@ -6,6 +6,8 @@ import { useAuthentication } from "../../hook/useAuthentication";
 
 import { getAnalytics } from "../../api/pokinder";
 
+import { formatNumber, formatPercentage } from "../../utils/number";
+
 import Heading from "../../component/atom/Heading/Heading";
 import Page from "../../component/organism/Page/Page";
 
@@ -28,10 +30,12 @@ function Analytics() {
 
   if (isError) return <p>{t("The API is down for the moment, sorry for the inconvenience.")}</p>;
 
+  function getNumber(value) {
+    return formatNumber(value, i18n.language);
+  }
+
   function getPercentage(current, total) {
-    if (current === 0) return "0.00%";
-    const percentage = (current / total) * 100;
-    return percentage.toFixed(2) + "%";
+    return formatPercentage(current, total, i18n.language);
   }
 
   function getGridStyle(suffix) {
@@ -40,7 +44,7 @@ function Analytics() {
 
   function getDate() {
     if (data?.user?.created_at === null) {
-      return "Not registered";
+      return t("Not registered");
     } else {
       const date = new Date(data?.user?.created_at);
       const options = {
@@ -66,17 +70,17 @@ function Analytics() {
             <div className={getGridStyle(3)}>
               <InformationPanel
                 title="Number of votes"
-                value={data?.community?.vote_count}
+                value={getNumber(data?.community?.vote_count)}
                 isLoading={isFetching}
               />
               <InformationPanel
                 title="Number of fusions"
-                value={data?.community?.fusion_count}
+                value={getNumber(data?.community?.fusion_count)}
                 isLoading={isFetching}
               />
               <InformationPanel
                 title="Number of creators"
-                value={data?.community?.creator_count}
+                value={getNumber(data?.community?.creator_count)}
                 isLoading={isFetching}
               />
               <InformationPanel
@@ -123,22 +127,22 @@ function Analytics() {
             <div className={getGridStyle(4)}>
               <InformationPanel
                 title="Number of reference families"
-                value={data?.community?.reference_family_count}
+                value={getNumber(data?.community?.reference_family_count)}
                 isLoading={isFetching}
               />
               <InformationPanel
                 title="Number of references"
-                value={data?.community?.reference_count}
+                value={getNumber(data?.community?.reference_count)}
                 isLoading={isFetching}
               />
               <InformationPanel
                 title="Number of reference fusions"
-                value={data?.community?.reference_fusion_count}
+                value={getNumber(data?.community?.reference_fusion_count)}
                 isLoading={isFetching}
               />
               <InformationPanel
                 title="Number of proposers"
-                value={data?.community?.reference_proposer_count}
+                value={getNumber(data?.community?.reference_proposer_count)}
                 isLoading={isFetching}
               />
             </div>
@@ -150,7 +154,7 @@ function Analytics() {
             <div className={getGridStyle(4)}>
               <InformationPanel
                 title="Rank"
-                value={`${data?.user?.rank} / ${data?.community?.account_count}`}
+                value={`${getNumber(data?.user?.rank)} / ${getNumber(data?.community?.account_count)}`}
                 isLoading={isFetching}
               />
               <InformationPanel
@@ -170,7 +174,7 @@ function Analytics() {
               />
               <InformationPanel
                 title="Number of votes"
-                value={data?.user?.vote_count}
+                value={getNumber(data?.user?.vote_count)}
                 isLoading={isFetching}
               />
               <InformationPanel
@@ -217,13 +221,13 @@ function Analytics() {
             <div className={getGridStyle(2)}>
               <InformationPanel
                 title="Number of validated reference proposals"
-                value={data?.user?.validated_reference_proposal_count}
+                value={getNumber(data?.user?.validated_reference_proposal_count)}
                 isUser={true}
                 isLoading={isFetching}
               />
               <InformationPanel
                 title="Number of reference proposals"
-                value={data?.user?.reference_proposal_count}
+                value={getNumber(data?.user?.reference_proposal_count)}
                 isUser={true}
                 isLoading={isFetching}
               />

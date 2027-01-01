@@ -1,4 +1,8 @@
-import { getName, getTypes } from "../../src/utils/pokemon";
+import i18n from "i18next";
+
+import { getFusionDescription, getName, getTypes } from "../../src/utils/pokemon";
+
+import { initInternationalization } from "../../src/context/internationalization";
 
 describe("Test cases for getName function", () => {
   const cases = [
@@ -67,5 +71,29 @@ describe("Test cases for getTypes function", () => {
     },
   ])("Head type should be completed by the $title", ({ types, expected }) => {
     expect(getTypes(...types)).toEqual(expected);
+  });
+});
+
+describe("Test cases for getFusionDescription function", () => {
+  beforeAll(() => initInternationalization());
+  afterEach(() => i18n.changeLanguage("en"));
+
+  it.each([
+    { language: "en", creators: [], expected: "Pikachu and Charizard fusion" },
+    {
+      language: "en",
+      creators: [{ name: "Red" }, { name: "Blue" }],
+      expected: "Pikachu and Charizard fusion by Red & Blue",
+    },
+    { language: "fr", creators: [], expected: "Fusion entre Pikachu et Dracaufeu" },
+    {
+      language: "fr",
+      creators: [{ name: "Red" }],
+      expected: "Fusion entre Pikachu et Dracaufeu par Red",
+    },
+  ])("Fusion should be described as '$expected'", async ({ language, creators, expected }) => {
+    await i18n.changeLanguage(language);
+
+    expect(getFusionDescription(i18n.t, "Pikachu", "Charizard", creators)).toBe(expected);
   });
 });
