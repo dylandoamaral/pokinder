@@ -3,16 +3,21 @@ from test.utils.factory import Factory
 from uuid import UUID, uuid4
 
 import pytest
-from httpx import AsyncClient
+from httpx import AsyncClient, Response
+from litestar.stores.memory import MemoryStore
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.component.account.account_table import AccountRole
 from src.component.fusion_reference import FusionReference
 from src.component.reference import Reference
+from src.component.reference_family import ReferenceFamily
 from src.component.reference_proposal import ReferenceProposal
 from src.component.reference_proposal.reference_proposal_table import (
     ReferenceProposalStatus,
+)
+from src.shared.dependency.statistics_dependency_postgres_redis import (
+    TOTAL_REFERENCE_KEY,
 )
 
 
@@ -183,3 +188,48 @@ async def test_judging_an_unknown_proposal_is_not_found(client: AsyncClient, fac
 
     assert refuse_response.status_code == 404
     assert accept_response.status_code == 404
+
+
+@pytest.mark.parametrize("judgement", ["accept", "refuse"])
+@pytest.mark.parametrize("action", ["refuse", "accept", "accept_reference", "accept_reference_family"])
+async def test_a_judged_proposal_can_not_be_judged_again(
+    client: AsyncClient,
+    session: AsyncSession,
+    factory: Factory,
+    statistics_store: MemoryStore,
+    judgement: str,
+    action: str,
+) -> None:
+    headers = build_user_headers(await factory.create_account("Oak", role=AccountRole.ADMIN))
+    fusion = await factory.create_fusion()
+    proposal = await factory.create_reference_proposal(await factory.create_account("Red"), fusion)
+    family = await factory.create_reference_family("Nintendo")
+    reference = await factory.create_reference(family, "Mario")
+    new_reference = {"reference_name": "Luigi", "reference_source": "https://source.test", "fusion_id": str(fusion.id)}
+    bodies = {
+        "refuse": {"reason": "Not a reference"},
+        "accept": {"reference_id": str(reference.id), "fusion_id": str(fusion.id)},
+        "accept_reference": {"reference_family_id": str(family.id), **new_reference},
+        "accept_reference_family": {"reference_family_name": "Sega", **new_reference},
+    }
+
+    async def judge(name: str) -> Response:
+        body = {"reference_proposal_id": str(proposal.id), **bodies[name]}
+        return await client.post(f"/reference_proposal/{name}", json=body, headers=headers)
+
+    assert (await judge(judgement)).status_code == 201
+    await session.refresh(proposal)
+    status = proposal.status
+    fusion_references = await list_fusion_references(session)
+    total_reference = await statistics_store.get(TOTAL_REFERENCE_KEY)
+
+    response = await judge(action)
+
+    assert (response.status_code, response.json()["detail"]) == (409, "PROPOSAL_ALREADY_JUDGED")
+    await session.refresh(proposal)
+    assert proposal.status == status
+    assert await list_fusion_references(session) == fusion_references
+    assert await statistics_store.get(TOTAL_REFERENCE_KEY) == total_reference
+    # NOTE: nothing is created for a judgement that is rejected.
+    assert (await session.scalars(select(Reference.name))).all() == ["Mario"]
+    assert (await session.scalars(select(ReferenceFamily.name))).all() == ["Nintendo"]

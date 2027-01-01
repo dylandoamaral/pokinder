@@ -132,6 +132,7 @@
   "The username already exists": "Le nom d'utilisateur existe déjà",
   "The email already exists": "L'adresse mail existe déjà",
   "The account ID already exists": "L'identifiant de compte existe déjà",
+  "The proposal is already judged": "La proposition est déjà jugée",
   "Can't communicate with the server": "Le serveur est injoignable",
 
   "Downvote": "Downvote",
