@@ -57,7 +57,8 @@ describe("Test cases for AxiosErrorHandler", () => {
       "POST /account/refresh",
       "GET /fusion/draw",
     ]);
-    expect(requests[1].parameters).toEqual({ refresh_token: "old-refresh" });
+    expect(requests[1].parameters).toEqual({});
+    expect(requests[1].body).toEqual({ refresh_token: "old-refresh" });
     expect(authentication.current).toMatchObject({ token: NEW_TOKEN, refreshToken: "new-refresh" });
   });
 

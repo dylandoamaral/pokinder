@@ -29,11 +29,11 @@ export async function check() {
 }
 
 export async function refresh(refreshToken) {
-  const params = new URLSearchParams();
+  const body = {
+    refresh_token: refreshToken,
+  };
 
-  params.set("refresh_token", refreshToken);
-
-  const response = await http.post("/account/refresh?" + params.toString());
+  const response = await http.post("/account/refresh/", body);
 
   return response.data;
 }
