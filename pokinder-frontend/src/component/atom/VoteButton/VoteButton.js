@@ -85,6 +85,7 @@ function VoteButton({ variant, onClick, disabled = false }) {
         transition={transition}
         className={styles.button}
         onClick={onClick}
+        disabled={disabled}
         aria-label={t(configuration.label)}
       >
         {disabled ? null : configuration.buttonIcon}
