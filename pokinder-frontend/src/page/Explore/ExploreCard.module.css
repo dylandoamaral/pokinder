@@ -40,6 +40,12 @@
   transform: rotateY(180deg);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .container {
+    transition: none;
+  }
+}
+
 .front,
 .back {
   width: calc(var(--card-width) - var(--card-padding-width) * 2 - var(--card-border-width) * 2);

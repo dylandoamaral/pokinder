@@ -41,6 +41,11 @@
   border: 0.1em solid var(--neutral-medium);
 }
 
+.container input:focus-visible ~ .checkmark {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
 .container input:checked ~ .checkmark .checked {
   height: 10px;
   width: 10px;

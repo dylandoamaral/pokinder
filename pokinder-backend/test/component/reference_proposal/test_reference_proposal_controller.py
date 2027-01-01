@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.component.account.account_table import AccountRole
 from src.component.fusion_reference import FusionReference
 from src.component.reference import Reference
+from src.component.reference_proposal import ReferenceProposal
 from src.component.reference_proposal.reference_proposal_table import (
     ReferenceProposalStatus,
 )
@@ -18,6 +19,21 @@ from src.component.reference_proposal.reference_proposal_table import (
 async def list_fusion_references(session: AsyncSession) -> list[tuple[UUID, UUID, UUID]]:
     result = await session.execute(select(FusionReference))
     return [tuple(row) for row in result.all()]
+
+
+async def test_only_registered_accounts_can_propose_references(
+    client: AsyncClient, session: AsyncSession, factory: Factory
+) -> None:
+    user = await factory.create_account("Red")
+    fusion = await factory.create_fusion()
+    body = {"fusions_id": str(fusion.id), "reference_name": "Mario", "reference_family_name": "Nintendo"}
+
+    guest_response = await client.post("/reference_proposal", json=body, headers=build_guest_headers(uuid4()))
+    user_response = await client.post("/reference_proposal", json=body, headers=build_user_headers(user))
+
+    assert (guest_response.status_code, user_response.status_code) == (403, 201)
+    proposals = (await session.scalars(select(ReferenceProposal))).all()
+    assert [proposal.proposer_id for proposal in proposals] == [user.id]
 
 
 @pytest.mark.parametrize("action", ["refuse", "accept", "accept_reference", "accept_reference_family"])

@@ -68,4 +68,56 @@ describe("Test cases for AxiosErrorHandler", () => {
 
     expect(authentication.current.isUser).toBe(false);
   });
+
+  it("Parallel requests should share the same refresh", async () => {
+    const requests = mockBackend({
+      "GET /fusion/draw": drawWithValidTokenOnly,
+      "POST /account/refresh": () => ({ data: { token: NEW_TOKEN, refresh: "new-refresh" } }),
+    });
+    renderExpiredSession();
+
+    const fusions = await act(() => Promise.all([drawFusions(1), drawFusions(1), drawFusions(1)]));
+
+    expect(fusions).toEqual([["fusion"], ["fusion"], ["fusion"]]);
+    expect(requests.filter(({ route }) => route === "POST /account/refresh")).toHaveLength(1);
+  });
+
+  it.each([429, 500])(
+    "User should stay connected when the refresh fails with a %i, then refresh again",
+    async (status) => {
+      let isFailing = true;
+      mockBackend({
+        "GET /fusion/draw": drawWithValidTokenOnly,
+        "POST /account/refresh": () =>
+          isFailing ? { status, data: {} } : { data: { token: NEW_TOKEN, refresh: "new-refresh" } },
+      });
+      const authentication = renderExpiredSession();
+
+      await act(() => expect(drawFusions(1)).rejects.toThrow());
+      expect(authentication.current).toMatchObject({ isUser: true, refreshToken: "old-refresh" });
+
+      isFailing = false;
+      expect(await act(() => drawFusions(1))).toEqual(["fusion"]);
+      expect(authentication.current.token).toBe(NEW_TOKEN);
+    },
+  );
+
+  it.each([401, 500])(
+    "User should stay connected when the request sent again fails with a %i",
+    async (status) => {
+      const requests = mockBackend({
+        "GET /fusion/draw": ({ apiKey }) => ({
+          status: apiKey === NEW_TOKEN ? status : 401,
+          data: {},
+        }),
+        "POST /account/refresh": () => ({ data: { token: NEW_TOKEN, refresh: "new-refresh" } }),
+      });
+      const authentication = renderExpiredSession();
+
+      await act(() => expect(drawFusions(1)).rejects.toThrow());
+
+      expect(authentication.current).toMatchObject({ isUser: true, token: NEW_TOKEN });
+      expect(requests).toHaveLength(3);
+    },
+  );
 });
