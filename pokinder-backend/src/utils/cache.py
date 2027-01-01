@@ -130,13 +130,16 @@ class Cache:
         self,
         key: str,
         model: type[BaseModel],
-        awaitable: Awaitable[BaseModel],
+        awaitable: Awaitable[BaseModel | None],
         expires_in=ONE_DAY,
-    ) -> BaseModel:
+    ) -> BaseModel | None:
         maybe_key = await self.get_model(key, model)
         if maybe_key:
             return maybe_key
 
         value = await awaitable
+        if value is None:
+            return None
+
         await self.set_model(key, value, expires_in)
         return value
