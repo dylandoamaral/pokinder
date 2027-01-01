@@ -16,6 +16,7 @@ from litestar.contrib.sqlalchemy.plugins import (
 from litestar.contrib.sqlalchemy.plugins.init.config import EngineConfig
 from litestar.di import Provide
 from litestar.logging import LoggingConfig
+from litestar.middleware._internal.exceptions import ExceptionHandlerMiddleware
 from litestar.middleware.base import DefineMiddleware
 from litestar.middleware.logging import LoggingMiddlewareConfig
 from litestar.middleware.rate_limit import RateLimitConfig
@@ -110,6 +111,10 @@ logging_middleware = LoggingMiddlewareConfig(
     response_log_fields=("status_code",),
 ).middleware
 
+# NOTE: converts the exceptions of the next middlewares to responses. Litestar only does it before the first middleware and
+# after the last one, and no longer exposes this class publicly.
+exception_middleware = DefineMiddleware(ExceptionHandlerMiddleware, debug=None)
+
 app = Litestar(
     route_handlers=[
         VoteController,
@@ -158,10 +163,13 @@ app = Litestar(
             "backend:8000",
         ]
     ),
+    # NOTE: the metrics and the logs come first, otherwise they ignore the requests rejected by the other middlewares. They
+    # read the status from the response, hence the exception middleware in between.
     middleware=[
+        prometheus_config.middleware,
+        logging_middleware,
+        exception_middleware,
         rate_limit_middleware,
         jwt_middleware,
-        logging_middleware,
-        prometheus_config.middleware,
     ],
 )
