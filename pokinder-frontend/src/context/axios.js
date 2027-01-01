@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 
@@ -18,6 +18,8 @@ function AxiosErrorHandler({ children }) {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const { refreshToken, setTokens, disconnect } = useAuthentication();
+  // The last refresh, shared between all the requests sent with the same refresh token.
+  const lastRefresh = useRef({ refreshToken: null, promise: null });
 
   useEffect(() => {
     function onSuccessRequest(config) {
@@ -30,22 +32,41 @@ function AxiosErrorHandler({ children }) {
       return config;
     }
 
-    async function onErrorResponse(error, interceptor) {
-      // Handle refresh token
-      if (error.response !== undefined && error.response.status === 401) {
-        http.instance.interceptors.response.eject(interceptor);
+    async function refreshTokens() {
+      try {
+        const tokens = await refresh(refreshToken);
+        setTokens({ token: tokens.token, refreshToken: tokens.refresh });
+        return tokens;
+      } catch (error) {
+        if (error.response?.status === 401) {
+          disconnect();
+        } else {
+          // NOTE: the session may still be valid, let the next request try again.
+          lastRefresh.current = { refreshToken: null, promise: null };
+        }
+        throw error;
+      }
+    }
 
-        return refresh(refreshToken)
-          .then((response) => {
-            const tokens = response;
-            setTokens({ token: tokens.token, refreshToken: tokens.refresh });
-            error.response.config.headers["X-API-KEY"] = tokens.token;
-            return http.instance(error.response.config);
-          })
-          .catch((error2) => {
-            disconnect();
-            return Promise.reject(error2);
-          });
+    function shareRefresh() {
+      if (lastRefresh.current.refreshToken !== refreshToken) {
+        lastRefresh.current = { refreshToken: refreshToken, promise: refreshTokens() };
+      }
+      return lastRefresh.current.promise;
+    }
+
+    async function onErrorResponse(error) {
+      const isUnauthorized = error.response?.status === 401;
+      const isRefresh = error.config?.url.startsWith("/account/refresh");
+
+      if (isUnauthorized && isRefresh) return Promise.reject(error);
+
+      if (isUnauthorized && !error.config.isRetriedAfterRefresh) {
+        const tokens = await shareRefresh();
+
+        error.config.isRetriedAfterRefresh = true;
+        error.config.headers["X-API-KEY"] = tokens.token;
+        return http.instance(error.config);
       }
 
       if (shouldRetryRequest(error)) {
@@ -84,10 +105,7 @@ function AxiosErrorHandler({ children }) {
       null,
     );
 
-    const responseInterceptor = http.instance.interceptors.response.use(
-      null,
-      async (error) => await onErrorResponse(error, responseInterceptor),
-    );
+    const responseInterceptor = http.instance.interceptors.response.use(null, onErrorResponse);
 
     return () => {
       http.instance.interceptors.request.eject(requestInterceptor);

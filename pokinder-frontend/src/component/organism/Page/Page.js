@@ -1,3 +1,5 @@
+import { useLayoutEffect } from "react";
+
 import styles from "./Page.module.css";
 
 function Page({
@@ -13,6 +15,13 @@ function Page({
   const title = `${name} | Pokinder`;
   const siteUrl = "https://pokinder.com";
   const pageUrl = canonical || `${siteUrl}${window.location.pathname}`;
+
+  // NOTE: React adds its metadata without replacing the default ones of index.html.
+  useLayoutEffect(() => {
+    document.head
+      .querySelectorAll("[data-default-metadata]")
+      .forEach((element) => element.remove());
+  }, []);
 
   function onScroll(e) {
     const threshold = 50 / 100;
