@@ -10,6 +10,7 @@ from test.utils.factory import DEFAULT_PASSWORD, Factory
 from uuid import uuid4
 
 import pytest
+from bcrypt import checkpw
 from httpx import AsyncClient, Response
 from litestar.stores.memory import MemoryStore
 from sqlalchemy import update
@@ -105,6 +106,24 @@ async def test_signup_notifies_only_when_reaching_a_milestone(
     await client.post("/account/signup", json=build_signup(username="Green", email="green@pokinder.test"))
     assert len(notifications) == 1
     assert f"{MILESTONE} users" in notifications[0]["embeds"][0]["description"]
+
+
+async def test_login_always_compares_the_password(
+    client: AsyncClient, factory: Factory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    account = await factory.create_account()
+    compared_passwords = []
+
+    def spy_checkpw(password: bytes, hashed_password: bytes) -> bool:
+        compared_passwords.append(password)
+        return checkpw(password, hashed_password)
+
+    monkeypatch.setattr("src.component.account.account_controller.checkpw", spy_checkpw)
+
+    await login(client, account.username, "known")
+    await login(client, "unknown", "unknown")
+
+    assert compared_passwords == [b"known", b"unknown"]
 
 
 async def test_login_accepts_email(client: AsyncClient, factory: Factory) -> None:

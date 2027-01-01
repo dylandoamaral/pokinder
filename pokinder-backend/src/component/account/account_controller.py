@@ -38,6 +38,9 @@ from .account_model import (
     AccountSignup,
 )
 
+# NOTE: same cost as the password of a real account, compared when the account doesn't exist.
+UNKNOWN_ACCOUNT_PASSWORD = hashpw(secrets.token_bytes(32), gensalt())
+
 
 class AccountController(Controller):
     dto = DTO
@@ -85,11 +88,11 @@ class AccountController(Controller):
     async def login(self, account_dependency: AccountDependency, data: AccountLogin) -> EncodedTokens:
         account = await account_dependency.retrieve_unsecured_account(data)
 
-        if not account:
-            raise NotFoundException()
+        # NOTE: We don't want the "hacker" to know if the name exists or not, neither by the response nor by its duration.
+        hashed_password = account.password if account else UNKNOWN_ACCOUNT_PASSWORD
+        is_password_valid = await asyncio.to_thread(checkpw, data.password.encode("utf-8"), hashed_password)
 
-        if not await asyncio.to_thread(checkpw, data.password.encode("utf-8"), account.password):
-            # NOTE: We don't want the "hacker" to know if the name exists or not.
+        if not account or not is_password_valid:
             raise NotFoundException()
 
         return self.generate_tokens(Subject(account_id=account.id, username=account.username, role=account.role))
