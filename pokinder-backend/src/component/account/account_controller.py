@@ -5,8 +5,9 @@ import string
 from datetime import UTC, datetime, timedelta
 
 from bcrypt import checkpw, gensalt, hashpw
-from litestar import Controller, get, post
-from litestar.exceptions import NotFoundException
+from litestar import Controller, Response, get, post
+from litestar.background_tasks import BackgroundTask
+from litestar.exceptions import NotFoundException, ValidationException
 
 from src.component.account.account_dependency import AccountDependency
 from src.component.account.account_reset_password_table import (
@@ -34,6 +35,7 @@ from .account_dto import DTO, ReturnDTO
 from .account_model import (
     AccountChangePassword,
     AccountLogin,
+    AccountRefresh,
     AccountResetPassword,
     AccountSignup,
 )
@@ -53,7 +55,7 @@ class AccountController(Controller):
         statistics_dependency: StatisticsDependency,
         notification_dependency: NotificationDependency,
         data: AccountSignup,
-    ) -> EncodedTokens:
+    ) -> Response[EncodedTokens]:
         is_username_exists = await account_dependency.check_username_exists(data.username)
 
         if is_username_exists:
@@ -75,11 +77,17 @@ class AccountController(Controller):
         # NOTE: drop any cached entry for this account id.
         await invalidate_account(request.app.stores.get("cache"), data.account_id)
 
+        background = None
         total_account = await statistics_dependency.add_total_account()
         if total_account % retrieve_milestone_account() == 0:
-            notification_dependency.send_notification(render_milestone_total(total_account, "users"))
+            background = BackgroundTask(
+                notification_dependency.send_notification, render_milestone_total(total_account, "users")
+            )
 
-        return self.generate_tokens(Subject(account_id=data.account_id, username=data.username, role=AccountRole.USER))
+        tokens = self.generate_tokens(
+            Subject(account_id=data.account_id, username=data.username, role=AccountRole.USER)
+        )
+        return Response(tokens, background=background)
 
     @post(path="/login", dto=None)
     async def login(self, account_dependency: AccountDependency, data: AccountLogin) -> EncodedTokens:
@@ -100,8 +108,14 @@ class AccountController(Controller):
         return None
 
     @post(path="/refresh", dto=None)
-    async def refresh(self, refresh_token: str) -> EncodedTokens:
-        token = decode_jwt_token(refresh_token)
+    async def refresh(self, data: AccountRefresh | None = None, refresh_token: str | None = None) -> EncodedTokens:
+        # TODO: remove the query parameter after one release, it is only kept for the frontends already loaded.
+        encoded_token = data.refresh_token if data else refresh_token
+
+        if encoded_token is None:
+            raise ValidationException(detail="MISSING_REFRESH_TOKEN")
+
+        token = decode_jwt_token(encoded_token)
 
         if token.typ is not TokenType.REFRESH:
             raise ConflictException(detail="WRONG_TOKEN_TYPE")
@@ -121,7 +135,7 @@ class AccountController(Controller):
         account_dependency: AccountDependency,
         email_dependency: EmailDependency,
         data: AccountResetPassword,
-    ) -> None:
+    ) -> Response[None]:
         is_guest = request.user.role == AccountRole.GUEST
 
         if is_guest:
@@ -130,7 +144,7 @@ class AccountController(Controller):
 
             if maybe_account is None:
                 # NOTE: don't raise exception because we don't want hacker to know if email exists.
-                return
+                return Response(None)
         else:
             # NOTE: this is a change password attempt we do verify account id.
             maybe_account = await account_dependency.retrieve_account_by_email(data.email, request.user.id)
@@ -151,9 +165,10 @@ class AccountController(Controller):
 
         reset_link = f"{retrieve_frontend_endpoint()}/newpassword?token={token}"
 
-        email_dependency.send_email(
+        background = BackgroundTask(
+            email_dependency.send_email,
             subject="Your Pokinder reset link is ready",
-            to=data.email,
+            to=maybe_account.email,
             body=f"""
             <html>
             <body style="font-family: Arial, sans-serif; color: #333;">
@@ -186,6 +201,8 @@ class AccountController(Controller):
             """,
         )
 
+        return Response(None, background=background)
+
     @post(path="/change_password", dto=None)
     async def change_password(
         self,
@@ -203,8 +220,11 @@ class AccountController(Controller):
         ):
             raise NotFoundException()
 
-        account_id = maybe_account_reset_password.account_id
         hashed_password = await asyncio.to_thread(hashpw, data.password.encode("utf-8"), gensalt())
 
-        await account_dependency.validate_account_reset_password(maybe_account_reset_password.id)
-        await account_dependency.update_password(account_id, hashed_password)
+        is_consumed = await account_dependency.consume_account_reset_password(
+            maybe_account_reset_password.id, hashed_password
+        )
+
+        if not is_consumed:
+            raise NotFoundException()

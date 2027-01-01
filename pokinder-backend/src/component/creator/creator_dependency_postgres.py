@@ -9,8 +9,8 @@ class CreatorDependencyPostgres(CreatorDependency):
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def list(self) -> list[Creator]:
-        query = select(Creator)
+    async def list_names(self) -> list[str]:
+        query = select(Creator.name).order_by(Creator.name)
 
         result = await self.session.scalars(query)
         return result.all()

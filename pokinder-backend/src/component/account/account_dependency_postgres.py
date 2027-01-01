@@ -27,15 +27,15 @@ class AccountDependencyPostgres(AccountDependency):
         return await self.session.commit()
 
     async def retrieve_unsecured_account(self, account_login: AccountLogin) -> Account | None:
-        query = select(Account).filter(
-            or_(
-                Account.username == account_login.username_or_email,
-                Account.email == account_login.username_or_email,
-            )
-        )
+        username_or_email = account_login.username_or_email
+        is_username = Account.username == username_or_email
+        is_email = func.lower(Account.email) == func.lower(username_or_email)
 
-        result = await self.session.scalars(query)
-        return result.one_or_none()
+        # NOTE: the input can match the username of an account and the email of another one, an email contains a "@".
+        priority = is_email if "@" in username_or_email else is_username
+        query = select(Account).where(or_(is_username, is_email)).order_by(priority.desc()).limit(1)
+
+        return await self.session.scalar(query)
 
     async def retrieve_account_by_email(self, email: str, account_id: UUID | None) -> Account | None:
         if account_id is None:
@@ -73,17 +73,24 @@ class AccountDependencyPostgres(AccountDependency):
         query = select(AccountResetPassword).where(AccountResetPassword.token == token)
         return await self.session.scalar(query)
 
-    async def validate_account_reset_password(self, account_reset_password_id: UUID) -> None:
-        await self.session.execute(
+    async def consume_account_reset_password(self, account_reset_password_id: UUID, hashed_password: bytes) -> bool:
+        # NOTE: the condition on the status lets only one of several simultaneous requests use the token.
+        account_id = await self.session.scalar(
             update(AccountResetPassword)
-            .where(AccountResetPassword.id == account_reset_password_id)
+            .where(
+                AccountResetPassword.id == account_reset_password_id,
+                AccountResetPassword.status == AccountResetPasswordStatus.PENDING,
+            )
             .values(status=AccountResetPasswordStatus.VALIDATED)
+            .returning(AccountResetPassword.account_id)
         )
-        await self.session.commit()
 
-    async def update_password(self, account_id: str, hashed_password: bytes) -> None:
+        if account_id is None:
+            return False
+
         await self.session.execute(update(Account).where(Account.id == account_id).values(password=hashed_password))
         await self.session.commit()
+        return True
 
 
 def use_account_dependency_postgres(db_session: AsyncSession) -> AccountDependency:

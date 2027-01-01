@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { IconContext } from "react-icons";
 import { FaCheck, FaTimes } from "react-icons/fa";
 
@@ -18,7 +18,12 @@ function Input({
   onChange = () => {},
   forceSpacer = false,
 }) {
+  const inputId = useId();
+  const errorId = useId();
+
   const [inputValue, setInputValue] = useState(defaultValue);
+
+  const isInvalid = retrieveUnresolvedValidator(inputValue) !== undefined;
 
   const handleInputChange = (e) => {
     const value = e.target.value === "" ? undefined : e.target.value;
@@ -70,13 +75,18 @@ function Input({
       return <div className={styles.errorSpacer} />;
     }
 
-    return <div className={styles.error}>{validator.message}</div>;
+    return (
+      <div id={errorId} className={styles.error}>
+        {validator.message}
+      </div>
+    );
   }
 
   return (
-    <Panel title={title} foreground={foreground}>
+    <Panel title={title} titleFor={inputId} foreground={foreground}>
       <div className={styles.box}>
         <input
+          id={inputId}
           className={styles.input}
           value={defaultValue}
           onChange={handleInputChange}
@@ -84,6 +94,8 @@ function Input({
           placeholder={placeholder}
           type={HTML_TYPES[type]}
           autoComplete={autoComplete}
+          aria-invalid={isInvalid}
+          aria-describedby={isInvalid ? errorId : undefined}
         />
         {renderValidator()}
       </div>

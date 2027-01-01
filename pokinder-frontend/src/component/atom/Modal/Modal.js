@@ -7,7 +7,7 @@ function Modal({ children, isVisible, onClose, className }) {
   if (!isVisible) return;
 
   return createPortal(
-    <div className={styles.container} onClick={onClose}>
+    <div className={styles.container} onClick={onClose} data-blocks-shortcuts>
       <motion.div
         initial={{ y: -200, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}

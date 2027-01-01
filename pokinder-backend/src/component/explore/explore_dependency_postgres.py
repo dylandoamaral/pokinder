@@ -62,7 +62,6 @@ class ExploreDependencyPostgres(ExploreDependency):
     async def count_history(
         self,
         account_id: UUID,
-        fusion_ids: list[int] | None = None,
         vote_types: list[VoteType] | None = None,
         head_name_or_category: str | None = None,
         body_name_or_category: str | None = None,
@@ -78,9 +77,6 @@ class ExploreDependencyPostgres(ExploreDependency):
             return 0
 
         query = query.filter(Vote.account_id == account_id)
-
-        if fusion_ids is not None:
-            query = query.filter(Vote.fusion_id.in_(fusion_ids))
 
         query = self.__filter_fusion(
             query,
@@ -100,7 +96,6 @@ class ExploreDependencyPostgres(ExploreDependency):
         account_id: UUID,
         limit: int,
         offset: int = 0,
-        fusion_ids: list[int] | None = None,
         vote_types: list[VoteType] | None = None,
         head_name_or_category: str | None = None,
         body_name_or_category: str | None = None,
@@ -127,9 +122,6 @@ class ExploreDependencyPostgres(ExploreDependency):
             return []
 
         query = query.filter(Vote.account_id == account_id)
-
-        if fusion_ids is not None:
-            query = query.filter(Vote.fusion_id.in_(fusion_ids))
 
         query = self.__filter_fusion(
             query,
@@ -282,7 +274,7 @@ class ExploreDependencyPostgres(ExploreDependency):
                 FusionDenormalized.body_weight,
                 FusionDenormalized.body_height,
                 FusionDenormalized.references,
-                func.count(Vote.fusion_id) > 0,
+                Vote.fusion_id.is_not(None),
             )
             .outerjoin(Vote, and_(FusionDenormalized.id == Vote.fusion_id, Vote.account_id == account_id))
             .order_by(
@@ -291,7 +283,6 @@ class ExploreDependencyPostgres(ExploreDependency):
                 FusionDenormalized.path,
                 FusionDenormalized.id,
             )
-            .group_by(FusionDenormalized)
         )
 
         query = self.__filter_fusion(

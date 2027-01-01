@@ -11,7 +11,6 @@ from uuid import uuid4
 
 import pytest
 from httpx import AsyncClient, Response
-from litestar.stores.memory import MemoryStore
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,6 +18,7 @@ from src.component.account import AccountResetPassword
 from src.component.account.account_table import AccountRole
 from src.security.jwt import TokenType, decode_jwt_token, encode_jwt_token
 from src.shared.dependency.statistics_dependency_postgres_redis import TOTAL_ACCOUNT_KEY
+from src.utils.store import CounterStore
 
 NEW_PASSWORD = "new-password"  # noqa: S105
 
@@ -95,9 +95,9 @@ async def test_signup_rejects_existing_account_id(client: AsyncClient, factory: 
 
 
 async def test_signup_notifies_only_when_reaching_a_milestone(
-    client: AsyncClient, statistics_store: MemoryStore, notifications: list[dict]
+    client: AsyncClient, statistics_store: CounterStore, notifications: list[dict]
 ) -> None:
-    await statistics_store.set(TOTAL_ACCOUNT_KEY, (MILESTONE - 2).to_bytes(4, byteorder="big"))
+    await statistics_store.initialize_counter(TOTAL_ACCOUNT_KEY, MILESTONE - 2)
 
     await client.post("/account/signup", json=build_signup(username="Blue", email="blue@pokinder.test"))
     assert notifications == []
@@ -116,6 +116,38 @@ async def test_login_accepts_email(client: AsyncClient, factory: Factory) -> Non
     assert decode_jwt_token(response.json()["token"]).sub.account_id == account.id
 
 
+async def test_login_accepts_email_whatever_the_case(client: AsyncClient, factory: Factory) -> None:
+    account = await factory.create_account()
+
+    response = await login(client, account.email.upper())
+
+    assert response.status_code == 201
+    assert decode_jwt_token(response.json()["token"]).sub.account_id == account.id
+
+
+@pytest.mark.parametrize("is_owner_created_first", [True, False])
+async def test_login_by_email_prefers_the_owner_of_the_email(
+    client: AsyncClient, factory: Factory, is_owner_created_first: bool
+) -> None:
+    email = "red@pokinder.test"
+    # NOTE: one account has this email, the other one has it as username.
+    usernames = ["Red", email] if is_owner_created_first else [email, "Red"]
+    accounts = {username: await factory.create_account(username) for username in usernames}
+
+    response = await login(client, email)
+
+    assert response.status_code == 201
+    assert decode_jwt_token(response.json()["token"]).sub.account_id == accounts["Red"].id
+
+
+async def test_login_accepts_username_containing_an_at_sign(client: AsyncClient, factory: Factory) -> None:
+    account = await factory.create_account("Red@Kanto")
+
+    response = await login(client, account.username)
+
+    assert response.status_code == 201
+
+
 async def test_login_does_not_reveal_if_the_account_exists(client: AsyncClient, factory: Factory) -> None:
     account = await factory.create_account()
 
@@ -126,11 +158,12 @@ async def test_login_does_not_reveal_if_the_account_exists(client: AsyncClient, 
     assert wrong_password_response.json() == unknown_account_response.json()
 
 
-async def test_refresh_returns_a_usable_access_token(client: AsyncClient, factory: Factory) -> None:
+@pytest.mark.parametrize("location", ["json", "params"])
+async def test_refresh_returns_a_usable_access_token(client: AsyncClient, factory: Factory, location: str) -> None:
     account = await factory.create_account()
     refresh_token = encode_jwt_token(build_subject(account), TokenType.REFRESH)
 
-    response = await client.post("/account/refresh", params={"refresh_token": refresh_token})
+    response = await client.post("/account/refresh", **{location: {"refresh_token": refresh_token}})
 
     assert response.status_code == 201
     token = decode_jwt_token(response.json()["token"])
@@ -142,9 +175,15 @@ async def test_refresh_rejects_access_token(client: AsyncClient, factory: Factor
     account = await factory.create_account()
     access_token = encode_jwt_token(build_subject(account), TokenType.ACCESS)
 
-    response = await client.post("/account/refresh", params={"refresh_token": access_token})
+    response = await client.post("/account/refresh", json={"refresh_token": access_token})
 
     assert response.status_code == 409
+
+
+async def test_refresh_rejects_missing_token(client: AsyncClient) -> None:
+    response = await client.post("/account/refresh")
+
+    assert response.status_code == 400
 
 
 async def test_reset_token_replaces_the_password(
@@ -200,6 +239,19 @@ async def test_reset_token_expires_after_one_hour(
     response = await change_password(client, token)
 
     assert response.status_code == status_code
+
+
+async def test_reset_password_sends_the_email_to_the_stored_address(
+    client: AsyncClient, factory: Factory, emails: list[dict[str, str]]
+) -> None:
+    account = await factory.create_account()
+
+    response = await client.post(
+        "/account/reset_password", json={"email": account.email.upper()}, headers=build_guest_headers(uuid4())
+    )
+
+    assert response.status_code == 201
+    assert [email["to"] for email in emails] == [account.email]
 
 
 async def test_reset_password_does_not_reveal_if_the_email_exists(
