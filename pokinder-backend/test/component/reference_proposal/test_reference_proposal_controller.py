@@ -82,6 +82,40 @@ async def test_accept_reference_family_creates_the_missing_family_and_reference(
     assert await list_fusion_references(session) == [(fusion.id, reference.id, proposal.id)]
 
 
+@pytest.mark.parametrize("action", ["accept_reference", "accept_reference_family"])
+async def test_accepting_a_new_reference_updates_the_cached_lists(
+    client: AsyncClient, factory: Factory, action: str
+) -> None:
+    headers = build_user_headers(await factory.create_account("Oak", role=AccountRole.ADMIN))
+    fusion = await factory.create_fusion()
+    proposal = await factory.create_reference_proposal(await factory.create_account("Red"), fusion)
+    family = await factory.create_reference_family("Nintendo")
+    await factory.create_reference(family, "Mario")
+    families = {"accept_reference": "Nintendo", "accept_reference_family": "Sega"}
+
+    async def list_names(path: str) -> set[str]:
+        return {record["name"] for record in (await client.get(path, headers=headers)).json()}
+
+    assert (await list_names("/reference"), await list_names("/reference_family")) == ({"Mario"}, {"Nintendo"})
+
+    response = await client.post(
+        f"/reference_proposal/{action}",
+        json={
+            "reference_proposal_id": str(proposal.id),
+            "reference_family_id": str(family.id),
+            "reference_family_name": families[action],
+            "reference_name": "Sonic",
+            "reference_source": "https://source.test",
+            "fusion_id": str(fusion.id),
+        },
+        headers=headers,
+    )
+
+    assert response.status_code == 201
+    assert await list_names("/reference") == {"Mario", "Sonic"}
+    assert await list_names("/reference_family") == {"Nintendo", families[action]}
+
+
 async def test_refuse_keeps_the_reason_and_does_not_link_the_fusion(
     client: AsyncClient, session: AsyncSession, factory: Factory
 ) -> None:
