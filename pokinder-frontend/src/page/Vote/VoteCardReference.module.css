@@ -1,6 +1,9 @@
 .reference {
-  height: 28px;
-  width: 28px;
+  height: 36px;
+  min-width: 36px;
+  width: max-content;
+  padding: 0 6px;
+  box-sizing: border-box;
 
   border-radius: 18px;
 
@@ -9,7 +12,8 @@
   color: var(--foreground-color);
 
   font-weight: 550;
-  line-height: 0;
+  text-decoration: none;
+  white-space: pre;
 
   display: flex;
   align-items: center;
@@ -18,22 +22,22 @@
   cursor: pointer;
 }
 
-.referenceHover {
-  height: 20px;
-  padding: 4px 8px;
+/* NOTE: Browsers without interpolate-size show the full name without animation. */
+.otherLetters {
+  width: 0;
+  overflow: hidden;
 
-  border-radius: 18px;
-
-  border: 4px solid var(--foreground-color);
-  background-color: var(--neutral-higher);
-  color: var(--foreground-color);
-
-  font-weight: 550;
-
-  cursor: pointer;
+  interpolate-size: allow-keywords;
+  transition: width 0.2s ease;
 }
 
-.referenceHover span {
-  padding: 0;
-  white-space: nowrap;
+.reference:hover .otherLetters,
+.reference:focus-visible .otherLetters {
+  width: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otherLetters {
+    transition: none;
+  }
 }
