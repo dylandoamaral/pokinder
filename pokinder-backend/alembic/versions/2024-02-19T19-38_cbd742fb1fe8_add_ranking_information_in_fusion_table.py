@@ -5,6 +5,7 @@ Revises: 9d927bfa809b
 Create Date: 2024-02-19 19:38:29.512088
 
 """
+
 from typing import Sequence, Union
 
 import sqlalchemy as sa
@@ -25,9 +26,7 @@ def upgrade() -> None:
     op.add_column("fusion", sa.Column("vote_score", sa.Integer(), server_default="0", nullable=False))
     op.add_column("fusion", sa.Column("vote_count", sa.Integer(), server_default="0", nullable=False))
 
-    connection.execute(
-        text(
-            """
+    connection.execute(text("""
             UPDATE Fusion AS f
             SET vote_count = ranking.count,
                 vote_score = ranking.score
@@ -52,9 +51,7 @@ def upgrade() -> None:
                 ) AS s
             ) AS ranking
             WHERE f.id = ranking.fusion_id;
-            """
-        )
-    )
+            """))
 
 
 def downgrade() -> None:

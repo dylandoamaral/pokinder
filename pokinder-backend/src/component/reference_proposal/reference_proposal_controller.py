@@ -80,6 +80,8 @@ class ReferenceProposalController(Controller):
         statistics_dependency: StatisticsDependency,
         notification_dependency: NotificationDependency,
     ) -> Response[None]:
+        await reference_proposal_dependency.accept(account_id, reference_proposal_accept)
+
         background = None
         total_reference = await statistics_dependency.add_total_reference()
         if total_reference % retrieve_milestone_reference() == 0:
@@ -93,8 +95,6 @@ class ReferenceProposalController(Controller):
                 ),
             )
 
-        await reference_proposal_dependency.accept(account_id, reference_proposal_accept)
-
         return Response(None, background=background)
 
     @post(path="/accept", dto=None, guards=[admin_only], include_in_schema=False)
@@ -106,6 +106,8 @@ class ReferenceProposalController(Controller):
         notification_dependency: NotificationDependency,
         data: ReferenceProposalAccept,
     ) -> Response[None]:
+        await reference_proposal_dependency.check_proposal_pending(data.reference_proposal_id)
+
         return await self.__accept(
             request.user.id,
             data,
@@ -124,6 +126,8 @@ class ReferenceProposalController(Controller):
         notification_dependency: NotificationDependency,
         data: ReferenceProposalAcceptReference,
     ) -> Response[None]:
+        await reference_proposal_dependency.check_proposal_pending(data.reference_proposal_id)
+
         reference_insert = ReferenceInsert(
             reference_family_id=data.reference_family_id,
             reference_name=data.reference_name,
@@ -157,6 +161,8 @@ class ReferenceProposalController(Controller):
         notification_dependency: NotificationDependency,
         data: ReferenceProposalAcceptReferenceFamily,
     ) -> Response[None]:
+        await reference_proposal_dependency.check_proposal_pending(data.reference_proposal_id)
+
         reference_family_insert = ReferenceFamilyInsert(reference_family_name=data.reference_family_name)
 
         reference_family = await reference_family_dependency.insert(reference_family_insert)

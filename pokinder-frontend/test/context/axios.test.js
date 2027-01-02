@@ -1,8 +1,9 @@
 import { act, renderHook } from "@testing-library/react";
+import { toast } from "react-toastify";
 
 import { useAuthentication } from "../../src/hook/useAuthentication";
 
-import { drawFusions } from "../../src/api/pokinder";
+import { addVote, drawFusions } from "../../src/api/pokinder";
 
 import { mockBackend } from "../utils/backend";
 import { buildToken } from "../utils/token";
@@ -14,6 +15,9 @@ import { ThemeProvider } from "../../src/context/theme";
 
 const EXPIRED_TOKEN = buildToken({ account_id: "user-id", username: "Red", version: "expired" });
 const NEW_TOKEN = buildToken({ account_id: "user-id", username: "Red", version: "new" });
+
+const RATE_LIMITED = { status: 429, data: {} };
+const RATE_LIMIT_MESSAGE = "Too many requests, wait a moment before trying again";
 
 function renderExpiredSession() {
   localStorage.setItem("pokinderToken", EXPIRED_TOKEN);
@@ -53,7 +57,8 @@ describe("Test cases for AxiosErrorHandler", () => {
       "POST /account/refresh",
       "GET /fusion/draw",
     ]);
-    expect(requests[1].parameters).toEqual({ refresh_token: "old-refresh" });
+    expect(requests[1].parameters).toEqual({});
+    expect(requests[1].body).toEqual({ refresh_token: "old-refresh" });
     expect(authentication.current).toMatchObject({ token: NEW_TOKEN, refreshToken: "new-refresh" });
   });
 
@@ -120,4 +125,54 @@ describe("Test cases for AxiosErrorHandler", () => {
       expect(requests).toHaveLength(3);
     },
   );
+
+  describe("when rate limited", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.spyOn(toast, "warning");
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    it("Read should be sent again after a delay without any message", async () => {
+      const responses = [RATE_LIMITED, { data: ["fusion"] }];
+      const requests = mockBackend({ "GET /fusion/draw": () => responses.shift() });
+      renderExpiredSession();
+
+      const fusions = drawFusions(1);
+      await vi.advanceTimersByTimeAsync(900);
+      expect(requests).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(100);
+
+      expect(await fusions).toEqual(["fusion"]);
+      expect(toast.warning).not.toHaveBeenCalled();
+    });
+
+    it("Read should fail with a clear message after several attempts", async () => {
+      const requests = mockBackend({ "GET /fusion/draw": () => RATE_LIMITED });
+      renderExpiredSession();
+
+      const failure = expect(drawFusions(1)).rejects.toThrow();
+      await vi.runAllTimersAsync();
+      await failure;
+
+      expect(requests).toHaveLength(4);
+      expect(toast.warning).toHaveBeenCalledTimes(1);
+      expect(toast.warning).toHaveBeenCalledWith(RATE_LIMIT_MESSAGE, expect.anything());
+    });
+
+    it("Write should never be sent again", async () => {
+      const requests = mockBackend({ "POST /vote": () => RATE_LIMITED });
+      renderExpiredSession();
+
+      const failure = expect(addVote("fusion-1", 0)).rejects.toThrow();
+      await vi.runAllTimersAsync();
+      await failure;
+
+      expect(requests).toHaveLength(1);
+      expect(toast.warning).toHaveBeenCalledWith(RATE_LIMIT_MESSAGE, expect.anything());
+    });
+  });
 });

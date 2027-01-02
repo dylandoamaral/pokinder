@@ -1,10 +1,11 @@
 """Add base tables
 
 Revision ID: 181f5be08068
-Revises: 
+Revises:
 Create Date: 2023-11-23 19:42:39.716559
 
 """
+
 from typing import Sequence, Union
 
 import litestar

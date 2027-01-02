@@ -3,6 +3,9 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+# NOTE: minimum recommended for HS256 (RFC 7518), it also refuses the secret of .env.example.
+JWT_SECRET_MIN_BYTES = 32
+
 
 # This function is only used in local mode without using docker
 def load_pokinder_dotenv():
@@ -75,7 +78,13 @@ def retrieve_version() -> str:
 
 def retrieve_jwt_secret() -> str:
     load_pokinder_dotenv()
-    return get_env_named_("JWT_SECRET")
+    jwt_secret = get_env_named_("JWT_SECRET")
+    is_local = get_env_named_("FRONTEND_HOST") == "localhost"
+
+    if not is_local and len(jwt_secret.encode("utf-8")) < JWT_SECRET_MIN_BYTES:
+        raise Exception(f"The env JWT_SECRET must contain at least {JWT_SECRET_MIN_BYTES} bytes outside of localhost !")
+
+    return jwt_secret
 
 
 def retrieve_csrf_secret() -> str:

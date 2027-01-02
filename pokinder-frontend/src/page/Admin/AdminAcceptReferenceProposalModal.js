@@ -92,11 +92,7 @@ function AdminAcceptReferenceProposalModal({
     if (form.reference === undefined) return <></>;
     if (form.reference.__isNew__ !== true) return <></>;
 
-    return (
-      <Panel title={t("Source")}>
-        <Input onChange={setSource} />
-      </Panel>
-    );
+    return <Input title={t("Source")} onChange={setSource} />;
   }
 
   function renderExistingReferences() {

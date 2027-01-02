@@ -9,9 +9,10 @@ import { useAuthentication } from "../../hook/useAuthentication";
 import { resetPassword } from "../../api/pokinder";
 
 import Button, { VARIANT_FILLED_BACKGROUND } from "../../component/atom/Button/Button";
+import Form from "../../component/atom/Form/Form";
 import Heading from "../../component/atom/Heading/Heading";
 import Input from "../../component/atom/Input/Input";
-import { InputValidator, validateEmail } from "../../component/atom/Input/Input";
+import { InputType, InputValidator, validateEmail } from "../../component/atom/Input/Input";
 import Page from "../../component/organism/Page/Page";
 
 import styles from "../../shared/style/Identification.module.css";
@@ -25,7 +26,7 @@ function ForgotPassword() {
 
   const isFormValid = isEmailValid;
 
-  const { mutate: submit } = useMutation(
+  const { mutate: submit, isLoading } = useMutation(
     async () => {
       await resetPassword(email);
     },
@@ -44,7 +45,7 @@ function ForgotPassword() {
     >
       {isUser && <Navigate to=".." relative="path"></Navigate>}
       <div className={styles.container}>
-        <div className={styles.form}>
+        <Form className={styles.form} onSubmit={submit}>
           <div>
             <Heading>{t("Forgot password ?")}</Heading>
             <div className={styles.header}>
@@ -54,6 +55,8 @@ function ForgotPassword() {
           <div className={styles.inputs}>
             <Input
               title={t("Email")}
+              type={InputType.Email}
+              autoComplete="email"
               onChange={setEmail}
               validators={[new InputValidator(validateEmail, t("Email is invalid"))]}
               setIsValid={setIsEmailValid}
@@ -63,8 +66,8 @@ function ForgotPassword() {
           <Button
             title={t("Reset password")}
             variant={VARIANT_FILLED_BACKGROUND}
-            disabled={!isFormValid}
-            onClick={submit}
+            disabled={!isFormValid || isLoading}
+            type="submit"
           />
           <span className={styles.footer}>
             {t("Remember your password ?")}{" "}
@@ -73,7 +76,7 @@ function ForgotPassword() {
               {t("Log In")}
             </Link>
           </span>
-        </div>
+        </Form>
       </div>
     </Page>
   );

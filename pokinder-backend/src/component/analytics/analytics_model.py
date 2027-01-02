@@ -24,9 +24,9 @@ class CommunityAnalytics(BaseModel):
     dislike_count: int
     favorite_count: int
     like_count: int
-    favorite_pokemon_head: PokemonAnalytics
-    favorite_pokemon_body: PokemonAnalytics
-    favorite_creator: CreatorAnalytics
+    favorite_pokemon_head: PokemonAnalytics | None
+    favorite_pokemon_body: PokemonAnalytics | None
+    favorite_creator: CreatorAnalytics | None
     reference_family_count: int
     reference_count: int
     reference_fusion_count: int

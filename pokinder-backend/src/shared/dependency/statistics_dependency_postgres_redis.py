@@ -1,64 +1,62 @@
 from litestar import Request
-from litestar.stores.base import Store
-from sqlalchemy import func, select
+from sqlalchemy import Table, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.component.account.account_table import Account
 from src.component.fusion_reference import FusionReference
 from src.component.vote.vote_table import Vote
+from src.utils.sqlalchemy import BaseTable
+from src.utils.store import CounterStore
 
 from .statistics_dependency import StatisticsDependency
 
-TOTAL_VOTE_KEY = "total_vote"
-TOTAL_REFERENCE_KEY = "total_reference"
-TOTAL_ACCOUNT_KEY = "total_account"
+TOTAL_VOTE_KEY = "vote_counter"
+TOTAL_REFERENCE_KEY = "reference_counter"
+TOTAL_ACCOUNT_KEY = "account_counter"
 
 
 class StatisticsDependencyPostgresRedis(StatisticsDependency):
-    def __init__(self, session: AsyncSession, store: Store):
+    def __init__(self, session: AsyncSession, store: CounterStore):
         self.session = session
         self.store = store
 
-    async def __count(self, table) -> int:
+    async def __count(self, table: type[BaseTable] | Table) -> int:
         query = select(func.count()).select_from(table)
         result = await self.session.execute(query)
         return result.scalar()
 
-    def __int_to_bytes(self, number: int) -> bytes:
-        return number.to_bytes(4, byteorder="big")
+    async def __get_or_initialize(self, table: type[BaseTable] | Table, key: str) -> int:
+        value = await self.store.get_counter(key)
 
-    def __bytes_to_int(self, number: bytes) -> int:
-        return int.from_bytes(number, byteorder="big")
+        if value is None:
+            value = await self.__count(table)
+            await self.store.initialize_counter(key, value)
 
-    async def __get_or_set(self, table, key) -> int:
-        maybe_raw = await self.store.get(key)
-
-        if maybe_raw:
-            return self.__bytes_to_int(maybe_raw)
-
-        value = await self.__count(table)
-        await self.store.set(key, self.__int_to_bytes(value))
         return value
 
-    async def __add_one(self, table, key) -> int:
-        value = await self.__get_or_set(table, key)
-        await self.store.set(key, self.__int_to_bytes(value + 1))
-        return value + 1
+    # NOTE: must be called once the new row is committed, because a missing counter is initialized by counting the rows.
+    async def __add_one(self, table: type[BaseTable] | Table, key: str) -> int:
+        if not await self.store.exists(key):
+            value = await self.__count(table)
+            if await self.store.initialize_counter(key, value):
+                return value
+
+        return await self.store.increment_counter(key)
 
     async def get_total_vote(self) -> int:
-        return await self.__get_or_set(Vote, TOTAL_VOTE_KEY)
+        return await self.__get_or_initialize(Vote, TOTAL_VOTE_KEY)
 
     async def add_total_vote(self) -> int:
         return await self.__add_one(Vote, TOTAL_VOTE_KEY)
 
     async def get_total_reference(self) -> int:
-        return await self.__get_or_set(FusionReference, TOTAL_REFERENCE_KEY)
+        return await self.__get_or_initialize(FusionReference, TOTAL_REFERENCE_KEY)
 
     async def add_total_reference(self) -> int:
         return await self.__add_one(FusionReference, TOTAL_REFERENCE_KEY)
 
     async def get_total_account(self) -> int:
-        return await self.__get_or_set(Account, TOTAL_ACCOUNT_KEY)
+        return await self.__get_or_initialize(Account, TOTAL_ACCOUNT_KEY)
 
     async def add_total_account(self) -> int:
         return await self.__add_one(Account, TOTAL_ACCOUNT_KEY)

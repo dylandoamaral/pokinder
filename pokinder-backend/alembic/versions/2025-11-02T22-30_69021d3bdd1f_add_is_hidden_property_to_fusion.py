@@ -57,8 +57,7 @@ def upgrade() -> None:
 
     op.execute("DROP MATERIALIZED VIEW fusion_denormalized")
 
-    op.execute(
-        """
+    op.execute("""
         CREATE MATERIALIZED VIEW fusion_denormalized AS
         SELECT
             fusion.id,
@@ -149,18 +148,15 @@ def upgrade() -> None:
             body.height,
             body.weight,
             body.pokedex_id;
-        """
-    )
+        """)
 
-    op.execute(
-        """
+    op.execute("""
         SELECT cron.schedule(
             'refresh_fusion_denormalized_hourly',
             '0 * * * *',
             $$REFRESH MATERIALIZED VIEW fusion_denormalized;$$
         );
-        """
-    )
+        """)
 
     op.create_index("index_fusion_denormalized_path", "fusion_denormalized", ["path"], unique=False)
     op.create_index("index_fusion_denormalized_vote_rank", "fusion_denormalized", ["vote_rank"], unique=False)
@@ -229,8 +225,7 @@ def downgrade() -> None:
 
     op.execute("DROP MATERIALIZED VIEW fusion_denormalized")
 
-    op.execute(
-        """
+    op.execute("""
         CREATE MATERIALIZED VIEW fusion_denormalized AS
         SELECT
             fusion.id,
@@ -320,18 +315,15 @@ def downgrade() -> None:
             body.height,
             body.weight,
             body.pokedex_id;
-        """
-    )
+        """)
 
-    op.execute(
-        """
+    op.execute("""
         SELECT cron.schedule(
             'refresh_fusion_denormalized_hourly',
             '0 * * * *',
             $$REFRESH MATERIALIZED VIEW fusion_denormalized;$$
         );
-        """
-    )
+        """)
 
     op.create_index("index_fusion_denormalized_path", "fusion_denormalized", ["path"], unique=False)
     op.create_index("index_fusion_denormalized_vote_rank", "fusion_denormalized", ["vote_rank"], unique=False)

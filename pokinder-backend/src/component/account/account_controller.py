@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from bcrypt import checkpw, gensalt, hashpw
 from litestar import Controller, Response, get, post
 from litestar.background_tasks import BackgroundTask
-from litestar.exceptions import NotFoundException
+from litestar.exceptions import NotFoundException, ValidationException
 
 from src.component.account.account_dependency import AccountDependency
 from src.component.account.account_reset_password_table import (
@@ -24,6 +24,7 @@ from src.security.jwt import (
     decode_jwt_token,
     encode_jwt_token,
 )
+from src.security.password import encode_password
 from src.shared.dependency.email_dependency import EmailDependency
 from src.shared.dependency.notification_dependency import NotificationDependency
 from src.shared.dependency.statistics_dependency import StatisticsDependency
@@ -35,9 +36,13 @@ from .account_dto import DTO, ReturnDTO
 from .account_model import (
     AccountChangePassword,
     AccountLogin,
+    AccountRefresh,
     AccountResetPassword,
     AccountSignup,
 )
+
+# NOTE: same cost as the password of a real account, compared when the account doesn't exist.
+UNKNOWN_ACCOUNT_PASSWORD = hashpw(secrets.token_bytes(32), gensalt())
 
 
 class AccountController(Controller):
@@ -70,7 +75,7 @@ class AccountController(Controller):
         if is_account_id_exists:
             raise ConflictException(detail="ACCOUNT_ID_EXISTS")
 
-        hashed_password = await asyncio.to_thread(hashpw, data.password.encode("utf-8"), gensalt())
+        hashed_password = await asyncio.to_thread(hashpw, encode_password(data.password), gensalt())
         await account_dependency.signup(data, hashed_password)
 
         # NOTE: drop any cached entry for this account id.
@@ -92,11 +97,11 @@ class AccountController(Controller):
     async def login(self, account_dependency: AccountDependency, data: AccountLogin) -> EncodedTokens:
         account = await account_dependency.retrieve_unsecured_account(data)
 
-        if not account:
-            raise NotFoundException()
+        # NOTE: We don't want the "hacker" to know if the name exists or not, neither by the response nor by its duration.
+        hashed_password = account.password if account else UNKNOWN_ACCOUNT_PASSWORD
+        is_password_valid = await asyncio.to_thread(checkpw, encode_password(data.password), hashed_password)
 
-        if not await asyncio.to_thread(checkpw, data.password.encode("utf-8"), account.password):
-            # NOTE: We don't want the "hacker" to know if the name exists or not.
+        if not account or not is_password_valid:
             raise NotFoundException()
 
         return self.generate_tokens(Subject(account_id=account.id, username=account.username, role=account.role))
@@ -107,8 +112,14 @@ class AccountController(Controller):
         return None
 
     @post(path="/refresh", dto=None)
-    async def refresh(self, refresh_token: str) -> EncodedTokens:
-        token = decode_jwt_token(refresh_token)
+    async def refresh(self, data: AccountRefresh | None = None, refresh_token: str | None = None) -> EncodedTokens:
+        # TODO: remove the query parameter after one release, it is only kept for the frontends already loaded.
+        encoded_token = data.refresh_token if data else refresh_token
+
+        if encoded_token is None:
+            raise ValidationException(detail="MISSING_REFRESH_TOKEN")
+
+        token = decode_jwt_token(encoded_token)
 
         if token.typ is not TokenType.REFRESH:
             raise ConflictException(detail="WRONG_TOKEN_TYPE")
@@ -213,7 +224,7 @@ class AccountController(Controller):
         ):
             raise NotFoundException()
 
-        hashed_password = await asyncio.to_thread(hashpw, data.password.encode("utf-8"), gensalt())
+        hashed_password = await asyncio.to_thread(hashpw, encode_password(data.password), gensalt())
 
         is_consumed = await account_dependency.consume_account_reset_password(
             maybe_account_reset_password.id, hashed_password

@@ -6,7 +6,8 @@ import { toast } from "react-toastify";
 import { resetPassword } from "../../api/pokinder";
 
 import Button, { VARIANT_FILLED_BACKGROUND } from "../../component/atom/Button/Button";
-import Input, { InputValidator, validateEmail } from "../../component/atom/Input/Input";
+import Form from "../../component/atom/Form/Form";
+import Input, { InputType, InputValidator, validateEmail } from "../../component/atom/Input/Input";
 
 import SettingsPanel from "./SettingsPanel";
 
@@ -18,7 +19,7 @@ function SettingsPanelPassword() {
   const [isEmailValid, setIsEmailValid] = useState(false);
   const [email, setEmail] = useState();
 
-  const { mutate: submit } = useMutation(
+  const { mutate: submit, isLoading } = useMutation(
     async () => {
       await resetPassword(email);
     },
@@ -36,9 +37,11 @@ function SettingsPanelPassword() {
       subtitleOpen={t("Receive by email the instruction to reset your password.")}
       action={t("Edit")}
     >
-      <div>
+      <Form onSubmit={submit}>
         <Input
           title={t("Email")}
+          type={InputType.Email}
+          autoComplete="email"
           onChange={setEmail}
           validators={[new InputValidator(validateEmail, t("Email is invalid"))]}
           setIsValid={setIsEmailValid}
@@ -47,10 +50,10 @@ function SettingsPanelPassword() {
         <Button
           title={t("Change password")}
           variant={VARIANT_FILLED_BACKGROUND}
-          disabled={!isEmailValid}
-          onClick={submit}
+          disabled={!isEmailValid || isLoading}
+          type="submit"
         />
-      </div>
+      </Form>
     </SettingsPanel>
   );
 }
