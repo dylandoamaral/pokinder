@@ -69,7 +69,9 @@ function AdminRefuseReferenceProposalModal({
 
   return (
     <Modal className={styles.container} isVisible={isVisible} onClose={onClose}>
-      <Heading align="left">{t("Reference cancellation title")}</Heading>
+      <Heading align="left" level={2}>
+        {t("Reference cancellation title")}
+      </Heading>
       <Panel title={t("Fusion")}>
         <Sprite
           className={styles.sprite}

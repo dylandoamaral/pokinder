@@ -1,10 +1,17 @@
 import styles from "./Heading.module.css";
 
-function Heading({ children, align = "center" }) {
+// NOTE: a page must have a single heading of level 1. When its design has no visible title, use
+// `visuallyHidden` to keep one for screen readers and search engines.
+function Heading({ children, align = "center", level = 1, visuallyHidden = false }) {
+  const Tag = `h${level}`;
+
   return (
-    <h1 className={styles.heading} style={{ textAlign: align }}>
+    <Tag
+      className={visuallyHidden ? styles.visuallyHidden : styles.heading}
+      style={{ textAlign: align }}
+    >
       {children}
-    </h1>
+    </Tag>
   );
 }
 
