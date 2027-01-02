@@ -1,23 +1,26 @@
 import { useEffect, useState } from "react";
 
+import useIsMobile from "../../hook/useIsMobile";
+
 import styles from "./LoadingVoteCard.module.css";
+import getBackgroundHeight from "./getBackgroundHeight";
 import useVoteCardRatio from "./useVoteCardRatio";
 
 function LoadingVoteCard({ hasFocus = false, hidden = false }) {
+  const [isMobile] = useIsMobile();
   const ratio = useVoteCardRatio();
-  const isCompact = ratio < 1;
 
   const defaultOpacity = hasFocus ? 1 : hidden ? 0 : 0.3;
   // The compact moving part is images taking 432px.
   const defaultHeight = 617 - 432 + 432 * ratio;
 
   const defaultBackgroundWidthDesktop = hasFocus ? 380 : 290;
-  const defaultBackgroundWidthCompact = defaultBackgroundWidthDesktop - 40;
-  const defaultBackgroundWidth = isCompact
-    ? defaultBackgroundWidthCompact
+  const defaultBackgroundWidthMobile = defaultBackgroundWidthDesktop - 40;
+  const defaultBackgroundWidth = isMobile
+    ? defaultBackgroundWidthMobile
     : defaultBackgroundWidthDesktop;
 
-  const defaultBackgroundHeight = (hasFocus ? 490 : 370) * ratio;
+  const defaultBackgroundHeight = getBackgroundHeight(hasFocus ? 490 : 370, ratio, isMobile);
   const defaultFusionSize = (hasFocus ? 288 : 216) * ratio;
   const defaultPokemonSize = (hasFocus ? 144 : 72) * ratio;
 

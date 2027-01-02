@@ -15,6 +15,7 @@ import Type from "../../component/atom/Type/Type";
 
 import styles from "./VoteCard.module.css";
 import VoteCardReference from "./VoteCardReference";
+import getBackgroundHeight from "./getBackgroundHeight";
 import useVoteCardRatio from "./useVoteCardRatio";
 
 function VoteCard({ fusion, transition, onReferenceButtonClick, hasFocus = false }) {
@@ -23,25 +24,25 @@ function VoteCard({ fusion, transition, onReferenceButtonClick, hasFocus = false
 
   const [isMobile] = useIsMobile();
   const ratio = useVoteCardRatio();
-  const isCompact = ratio < 1;
 
   const defaultOpacity = hasFocus ? 1 : 0.3;
   // NOTE: The compact moving part is images taking 432px.
   const defaultHeight = 617 - 432 + 432 * ratio;
 
   const defaultBackgroundWidthDesktop = hasFocus ? 380 : 290;
-  const defaultBackgroundWidthCompact = defaultBackgroundWidthDesktop - 40;
-  const defaultBackgroundWidth = isCompact
-    ? defaultBackgroundWidthCompact
+  const defaultBackgroundWidthMobile = defaultBackgroundWidthDesktop - 40;
+  const defaultBackgroundWidth = isMobile
+    ? defaultBackgroundWidthMobile
     : defaultBackgroundWidthDesktop;
 
-  const defaultBackgroundHeight = (hasFocus ? 490 : 370) * ratio;
+  const defaultBackgroundHeight = getBackgroundHeight(hasFocus ? 490 : 370, ratio, isMobile);
   const defaultFusionSize = (hasFocus ? 288 : 216) * ratio;
   const defaultPokemonSize = (hasFocus ? 144 : 72) * ratio;
 
-  const defaultReferenceTopPosition = isCompact ? 150 : 144;
-  const defaultReferenceLeftPosition = isCompact
-    ? defaultBackgroundWidthCompact - 24
+  // NOTE: Follow the top of the background, which is 127px below the top of the full card.
+  const defaultReferenceTopPosition = isMobile ? 150 : 127 * ratio + 17;
+  const defaultReferenceLeftPosition = isMobile
+    ? defaultBackgroundWidthMobile - 24
     : defaultBackgroundWidthDesktop - 16;
 
   const fetchPriority = hasFocus ? "high" : "auto";
