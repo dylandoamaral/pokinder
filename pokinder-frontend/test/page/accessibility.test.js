@@ -86,6 +86,7 @@ const ROUTES = {
   "GET /explore/pokedex": () => ({ data: [{ fusion_id: "fusion-1", fusion_information: CARD }] }),
   "GET /explore/ranking": () => ({ data: [CARD] }),
   "GET /explore/reference": () => ({ data: [CARD] }),
+  "GET /explore/reference/card": () => ({ data: [CARD] }),
   "GET /explore/reference/count": () => ({
     data: [{ reference_family_name: "Nintendo", count: 1 }],
   }),
