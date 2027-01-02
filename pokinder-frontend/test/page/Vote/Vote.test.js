@@ -13,6 +13,7 @@ import { initInternationalization } from "../../../src/context/internationalizat
 const UPVOTE = 0;
 const DOWNVOTE = 1;
 const FAVORITE = 2;
+const GUEST_TOKEN = "1b4e28ba-2fa1-4d3b-a3f5-ef19b5a7633b";
 
 function buildFusion(index) {
   return {
@@ -34,16 +35,27 @@ function buildFusion(index) {
   };
 }
 
-async function renderVote({ postVote = () => ({ status: 201 }), reducedMotion = "never" } = {}) {
+function buildFusions(length) {
+  return Array.from({ length }, (_, i) => buildFusion(i + 1));
+}
+
+async function renderVote({
+  draw = () => ({ data: buildFusions(30) }),
+  postVote = () => ({ status: 201 }),
+  firstText = "#1.1",
+  reducedMotion = "never",
+} = {}) {
   const requests = mockBackend({
-    "GET /fusion/draw": () => ({ data: Array.from({ length: 30 }, (_, i) => buildFusion(i + 1)) }),
+    "GET /fusion/draw": draw,
     "GET /account/check": () => ({}),
     "POST /vote": postVote,
   });
 
   const view = render(
     <AuthenticationProvider>
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
         <MotionConfig reducedMotion={reducedMotion}>
           <MemoryRouter>
             <Vote />
@@ -52,12 +64,17 @@ async function renderVote({ postVote = () => ({ status: 201 }), reducedMotion = 
       </QueryClientProvider>
     </AuthenticationProvider>,
   );
-  await screen.findByText("#1.1");
+  await screen.findByText(firstText);
 
   const getVotes = () =>
     requests.filter(({ route }) => route === "POST /vote").map(({ body }) => body);
 
   return { ...view, requests, getVotes };
+}
+
+// Build a draw answering with each of the given responses, then with the last one.
+function drawInOrder(...responses) {
+  return () => (responses.length > 1 ? responses.shift() : responses[0]);
 }
 
 // NOTE: votes are ignored during a short delay after the previous one.
@@ -133,6 +150,66 @@ describe("Test cases for Vote page", () => {
 
     expect(getVotesAfterReload()).toEqual([{ fusion_id: "fusion-2", vote_type: UPVOTE }]);
     expect(requests.map(({ route }) => route)).not.toContain("GET /fusion/draw");
+  });
+
+  it("Last fusion should be voted then replaced by a message until new ones are found", async () => {
+    const nothing = { data: [] };
+    const { getVotes } = await renderVote({
+      draw: drawInOrder({ data: buildFusions(2) }, nothing, nothing, { data: [buildFusion(3)] }),
+    });
+
+    await waitBetweenVotes();
+    fireEvent.click(screen.getByLabelText("Upvote"));
+    await waitFor(() => expect(getVotes()).toHaveLength(1));
+    await waitBetweenVotes();
+    fireEvent.click(screen.getByLabelText("Downvote"));
+    await screen.findByText(/all caught up/);
+
+    fireEvent.click(screen.getByText("Try again"));
+    await screen.findByText("#3.1");
+    await waitBetweenVotes();
+    fireEvent.click(screen.getByLabelText("Favorite"));
+    await waitFor(() => expect(getVotes()).toHaveLength(3));
+
+    expect(getVotes()).toEqual([
+      { fusion_id: "fusion-1", vote_type: UPVOTE },
+      { fusion_id: "fusion-2", vote_type: DOWNVOTE },
+      { fusion_id: "fusion-3", vote_type: FAVORITE },
+    ]);
+  });
+
+  it("Remaining fusions should stay votable when the next draw fails", async () => {
+    const { getVotes } = await renderVote({
+      draw: drawInOrder({ data: buildFusions(2) }, { status: 500 }),
+    });
+
+    await waitBetweenVotes();
+    fireEvent.click(screen.getByLabelText("Upvote"));
+    await waitFor(() => expect(getVotes()).toHaveLength(1));
+    await waitBetweenVotes();
+
+    fireEvent.click(screen.getByLabelText("Upvote"));
+    await screen.findByText(/API is down/);
+    expect(getVotes()).toHaveLength(2);
+  });
+
+  it("Account without any fusion left should see a message", async () => {
+    await renderVote({ draw: () => ({ data: [] }), firstText: /all caught up/ });
+  });
+
+  it.each([
+    { name: "missing fusions", carousel: JSON.stringify([...buildFusions(10), null]), queue: "[]" },
+    { name: "an invalid queue", carousel: JSON.stringify(buildFusions(11)), queue: "[null]" },
+    { name: "an invalid JSON", carousel: "[", queue: "[]" },
+  ])("Saved carousel with $name should be ignored", async ({ carousel, queue }) => {
+    localStorage.setItem("pokinderGuestToken", GUEST_TOKEN);
+    localStorage.setItem(`pokinderVoteDate=>${GUEST_TOKEN}`, Date.now());
+    localStorage.setItem(`pokinderVoteCarousselFusions=>${GUEST_TOKEN}`, carousel);
+    localStorage.setItem(`pokinderVoteFusions=>${GUEST_TOKEN}`, queue);
+
+    const { requests } = await renderVote();
+
+    expect(requests.map(({ route }) => route)).toContain("GET /fusion/draw");
   });
 
   it.each([

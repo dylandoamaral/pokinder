@@ -2,7 +2,6 @@ import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "react-query";
-import { Navigate } from "react-router-dom";
 
 import { useAddVote } from "../../hook/useAddVote";
 import { useAfterEffect } from "../../hook/useAfterEffect";
@@ -13,20 +12,20 @@ import { check, drawFusions } from "../../api/pokinder";
 
 import Heading from "../../component/atom/Heading/Heading";
 import VoteButton from "../../component/atom/VoteButton/VoteButton";
+import ActionMessage from "../../component/molecule/ActionMessage/ActionMessage";
 import Page from "../../component/organism/Page/Page";
 import ReferenceProposalModal from "../../component/organism/ReferenceProposalModal/ReferenceProposalModal";
 
 import LoadingVoteCard from "./LoadingVoteCard";
 import styles from "./Vote.module.css";
 import VoteCard from "./VoteCard";
+import { CACHED_FUSIONS, FOCUSED_INDEX, fillCarousel, isCarouselValid, isFusion } from "./carousel";
 
 function Vote() {
   // The number of fusions fetched from the API.
   const AMOUNT_FETCH_NEW_FUSIONS = 30;
   // The number of fusions left before triggering the API.
   const TRIGGER_FETCH_NEW_FUSIONS = 20;
-  // The number of fusions rendered.
-  const CACHED_FUSIONS = 6;
   // The duration of the swipe animation.
   const SWIPE_DURATION = 0.2;
   // The space between two cards.
@@ -46,33 +45,16 @@ function Vote() {
 
   const [lastVoteTime, setLastVoteTime] = useState(new Date().getTime());
   const [voteType, setVoteType] = useState(0);
-  const [absoluteIndex, setAbsoluteIndex] = useState(CACHED_FUSIONS - 1);
+  const [absoluteIndex, setAbsoluteIndex] = useState(FOCUSED_INDEX);
   const [relativeIndex, setRelativeIndex] = useState(0);
 
-  function computeShouldUsePersistedFusions() {
-    const maybeRefreshDate = localStorage.getItem(persistKeyDate);
+  const [persistedFusions] = useState(getPersistedFusions);
+  const shouldUsePersistedFusions = persistedFusions !== null;
 
-    if (maybeRefreshDate === null) return false;
-
-    var tenMinutesInMilliseconds = 1 * 10 * 60 * 1000;
-    var currentTimestamp = Date.now();
-
-    const dataIsOutdated = currentTimestamp - maybeRefreshDate > tenMinutesInMilliseconds;
-    const persistedFusionsExists = localStorage.getItem(persistKeyFusions) !== null;
-    const persistedCarousselFusionsExists =
-      localStorage.getItem(persistKeyCarouselFusions) !== null;
-
-    return !dataIsOutdated && persistedFusionsExists && persistedCarousselFusionsExists;
-  }
-
-  const shouldUsePersistedFusions = computeShouldUsePersistedFusions();
-
-  const [carouselFusions, setCarouselFusions] = useState(
-    getPersistedValue({ key: persistKeyCarouselFusions, enabled: shouldUsePersistedFusions }),
-  );
-  const fusions = useRef(
-    getPersistedValue({ key: persistKeyFusions, enabled: shouldUsePersistedFusions }),
-  );
+  const [carouselFusions, setCarouselFusions] = useState(persistedFusions?.carousel || []);
+  // NOTE: The fusions are drawn asynchronously, so they need the latest carousel and not the rendered one.
+  const latestCarouselFusions = useRef(carouselFusions);
+  const fusions = useRef(persistedFusions?.queue || []);
 
   // NOTE: Ensure when using caching that the user is still connected.
   useQuery(["check"], check, { enabled: shouldUsePersistedFusions });
@@ -82,11 +64,19 @@ function Vote() {
     window.location.reload();
   }, [accountId]);
 
-  function getPersistedValue({ key, enabled }) {
-    if (enabled) {
-      return JSON.parse(localStorage.getItem(key)) || [];
-    } else {
-      return [];
+  function getPersistedFusions() {
+    const tenMinutesInMilliseconds = 10 * 60 * 1000;
+    const isOutdated = Date.now() - localStorage.getItem(persistKeyDate) > tenMinutesInMilliseconds;
+
+    if (isOutdated) return null;
+
+    try {
+      const carousel = JSON.parse(localStorage.getItem(persistKeyCarouselFusions));
+      const queue = JSON.parse(localStorage.getItem(persistKeyFusions));
+
+      return isCarouselValid(carousel, queue) ? { carousel, queue } : null;
+    } catch (error) {
+      return null;
     }
   }
 
@@ -97,19 +87,16 @@ function Vote() {
   }
 
   function setAndPersistCarouselFusions(newCarouselFusions) {
+    latestCarouselFusions.current = newCarouselFusions;
     setCarouselFusions(newCarouselFusions);
     localStorage.setItem(persistKeyCarouselFusions, JSON.stringify(newCarouselFusions));
   }
 
-  // Init the carousel when the component is first rendered.
-  function initCarouselFusions(fusions) {
-    var queue = new Array(CACHED_FUSIONS - 1).fill({});
+  function fillAndPersistCarouselFusions(carousel, queue) {
+    const filled = fillCarousel(carousel, queue);
 
-    for (const fusion of fusions.slice(0, CACHED_FUSIONS)) {
-      queue.push(fusion);
-    }
-
-    return queue;
+    setAndPersistCarouselFusions(filled.carousel);
+    setAndPersistFusions(filled.queue);
   }
 
   async function drawNewFusions() {
@@ -118,31 +105,22 @@ function Vote() {
     const newFusions = data || [];
 
     if (newFusions.length > 0) {
-      // First time, we fill the carousel with both data and empty objects.
-      if (carouselFusions.length === 0) {
-        const newCarouselFusions = initCarouselFusions(newFusions);
-
-        setAndPersistCarouselFusions(newCarouselFusions);
-        setAndPersistFusions(newFusions.slice(CACHED_FUSIONS, newFusions.length));
-      }
-      // We fetched new sprite, should fill the fusions but not the carousel.
-      else {
-        // We need to slice the first fusion moved to the carousel in onVote.
-        setAndPersistFusions([...fusions.current, ...newFusions]);
-      }
+      fillAndPersistCarouselFusions(latestCarouselFusions.current, [
+        ...fusions.current,
+        ...newFusions,
+      ]);
     }
   }
 
   // Apply vote when animation is complete.
   async function onVote() {
-    const previousFusion = carouselFusions[CACHED_FUSIONS - 1];
+    const previousFusion = latestCarouselFusions.current[FOCUSED_INDEX];
 
     if (fusions.current.length < TRIGGER_FETCH_NEW_FUSIONS && !isFetching) {
       refetchFusions();
     }
 
-    setAndPersistFusions(fusions.current.slice(1));
-    setAndPersistCarouselFusions([...carouselFusions.slice(1), fusions.current[0]]);
+    fillAndPersistCarouselFusions(latestCarouselFusions.current.slice(1), fusions.current);
     setRelativeIndex(relativeIndex + 1);
 
     storeVote({ fusionId: previousFusion.id, voteType: voteType });
@@ -150,6 +128,8 @@ function Vote() {
 
   // Swipe the card and select the correct vote type.
   function vote(newVoteType) {
+    if (!isFusion(focusedFusion)) return false;
+
     const now = new Date().getTime();
     if (now - lastVoteTime > MILLISECONDS_BETWEEN_VOTES) {
       setLastVoteTime(new Date().getTime());
@@ -164,7 +144,6 @@ function Vote() {
   const {
     refetch: refetchFusions,
     isFetching,
-    isLoading,
     isError,
   } = useQuery(["fusions"], drawNewFusions, {
     staleTime: 60 * 60 * 1000,
@@ -180,16 +159,18 @@ function Vote() {
   };
 
   // Animated offset to move cards.
-  const absoluteOffset = (absoluteIndex - CACHED_FUSIONS + 1) * CARD_SPACE;
+  const absoluteOffset = (absoluteIndex - FOCUSED_INDEX) * CARD_SPACE;
   // Non animated offset to move cards back during unstacking.
   const relativeOffset = -1 * relativeIndex * CARD_SPACE;
 
-  function renderContent() {
-    if (isError) {
-      return <p>{t("The API is down for the moment, sorry for the inconvenience.")}</p>;
-    }
+  const focusedIndex = absoluteIndex - relativeIndex;
+  const focusedFusion = carouselFusions[focusedIndex];
 
-    if (isLoading && fusions.current.length === 0) {
+  function renderContent() {
+    // NOTE: Don't use the focused fusion, the last vote is stored when its animation is complete.
+    const hasFusion = isFusion(carouselFusions[FOCUSED_INDEX]);
+
+    if (!hasFusion && isFetching) {
       return (
         <div className={`${styles.container} loading`}>
           <div className={styles.votes}>
@@ -210,10 +191,18 @@ function Vote() {
       );
     }
 
-    const focusedFusion = carouselFusions[absoluteIndex - relativeIndex];
-
-    if (carouselFusions.length === 0) {
-      return <Navigate to="explore?mode=ranking" relative="path"></Navigate>;
+    if (!hasFusion) {
+      return (
+        <ActionMessage
+          message={t(
+            isError
+              ? "The API is down for the moment, sorry for the inconvenience."
+              : "You are all caught up, there is no new fusion to vote for at the moment.",
+          )}
+          action={t("Try again")}
+          onClick={() => refetchFusions()}
+        />
+      );
     }
 
     return (
@@ -232,7 +221,7 @@ function Vote() {
                   key={fusion.path || key}
                   fusion={fusion}
                   transition={transition}
-                  hasFocus={fusion.path === focusedFusion.path}
+                  hasFocus={key === focusedIndex}
                   onReferenceButtonClick={toggleReferenceProposalModal}
                 />
               ))}

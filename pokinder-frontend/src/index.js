@@ -11,6 +11,8 @@ import "./index.css";
 
 import { shouldRetryQuery } from "./api/retry";
 
+import UnexpectedError from "./page/UnexpectedError/UnexpectedError";
+
 import Layout from "./component/organism/Layout/Layout";
 
 import { AuthenticationProvider } from "./context/authentication";
@@ -42,17 +44,23 @@ const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { path: "/", element: <Vote /> },
-      { path: "/explore", element: <Explore /> },
-      { path: "/analytics", element: <Analytics /> },
-      { path: "/admin", element: <Admin /> },
-      { path: "/login", element: <LogIn /> },
-      { path: "/signup", element: <Signup /> },
-      { path: "/forgotpassword", element: <ForgotPassword /> },
-      { path: "/newpassword", element: <NewPassword /> },
-      { path: "/settings", element: <Settings /> },
-      { path: "/proposals", element: <Proposals /> },
-      { path: "*", element: <NotFound /> },
+      {
+        // NOTE: Inside the layout to keep the navigation. Not lazy, as a page failing to load ends up here too.
+        errorElement: <UnexpectedError />,
+        children: [
+          { path: "/", element: <Vote /> },
+          { path: "/explore", element: <Explore /> },
+          { path: "/analytics", element: <Analytics /> },
+          { path: "/admin", element: <Admin /> },
+          { path: "/login", element: <LogIn /> },
+          { path: "/signup", element: <Signup /> },
+          { path: "/forgotpassword", element: <ForgotPassword /> },
+          { path: "/newpassword", element: <NewPassword /> },
+          { path: "/settings", element: <Settings /> },
+          { path: "/proposals", element: <Proposals /> },
+          { path: "*", element: <NotFound /> },
+        ],
+      },
     ],
   },
 ]);
