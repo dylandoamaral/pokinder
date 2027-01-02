@@ -13,5 +13,8 @@ class ReferenceFamilyDependency(Protocol):
     async def list(self) -> list[ReferenceFamilyRecord]:
         pass
 
-    async def insert(self, data: ReferenceFamilyInsert) -> ReferenceFamily:
+    async def insert(self, data: ReferenceFamilyInsert, auto_commit: bool = True) -> ReferenceFamily:
+        """Without auto_commit, the caller commits the session then invalidates the cache."""
+
+    async def invalidate_cache(self) -> None:
         pass

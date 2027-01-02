@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import { useAuthentication } from "../../../hook/useAuthentication";
 
@@ -16,7 +16,6 @@ import styles from "./Header.module.css";
 function Header() {
   const { t } = useTranslation();
   const { isUser, isAdmin } = useAuthentication();
-  const navigate = useNavigate();
   const { pathname } = useLocation();
 
   const menuRef = useRef();
@@ -53,16 +52,8 @@ function Header() {
     else
       return (
         <div className={styles.guest}>
-          <Button
-            title={t("Log In")}
-            variant={VARIANT_FILLED_HEADER}
-            onClick={() => navigate("/login")}
-          />
-          <Button
-            title={t("Sign Up")}
-            variant={VARIANT_CALL_TO_ACTION}
-            onClick={() => navigate("/signup")}
-          />
+          <Button title={t("Log In")} variant={VARIANT_FILLED_HEADER} to="/login" />
+          <Button title={t("Sign Up")} variant={VARIANT_CALL_TO_ACTION} to="/signup" />
           {renderAvatar()}
         </div>
       );

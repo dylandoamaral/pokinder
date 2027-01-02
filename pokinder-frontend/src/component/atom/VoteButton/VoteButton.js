@@ -1,4 +1,5 @@
-import { motion, useAnimate } from "motion/react";
+import { useAnimate } from "motion/react";
+import * as motion from "motion/react-m";
 import { useTranslation } from "react-i18next";
 import { FaCheck, FaTimes, FaUndo } from "react-icons/fa";
 import {

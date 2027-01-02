@@ -4,6 +4,8 @@
   justify-content: space-between;
   align-items: center;
 
+  color: inherit;
+  text-decoration: none;
   cursor: pointer;
 
   opacity: 0.8;

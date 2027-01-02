@@ -13,6 +13,7 @@
   font-size: var(--font-size-local);
   color: var(--font-foreground-color);
   text-align: center;
+  text-decoration: none;
 }
 
 .reference:hover {
