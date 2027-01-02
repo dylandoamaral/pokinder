@@ -40,7 +40,7 @@ class ReferenceDependencyPostgres(ReferenceDependency):
         # NOTE: repr distinguishes a missing name from a family named "None".
         return await self.cache.get_or_set(f"{reference_family_id}:{reference_family_name!r}", load)
 
-    async def insert(self, data: ReferenceInsert) -> Reference:
+    async def insert(self, data: ReferenceInsert, auto_commit: bool = True) -> Reference:
         await self.session.execute(
             insert(Reference).values(
                 name=data.reference_name,
@@ -49,9 +49,9 @@ class ReferenceDependencyPostgres(ReferenceDependency):
             )
         )
 
-        await self.session.flush()
-        await self.session.commit()
-        await self.cache.invalidate()
+        if auto_commit:
+            await self.session.commit()
+            await self.invalidate_cache()
 
         query = (
             select(Reference)
@@ -64,6 +64,9 @@ class ReferenceDependencyPostgres(ReferenceDependency):
 
         result = await self.session.scalars(query)
         return result.one()
+
+    async def invalidate_cache(self) -> None:
+        await self.cache.invalidate()
 
 
 def use_reference_dependency_postgres(db_session: AsyncSession, request: Request) -> ReferenceDependency:

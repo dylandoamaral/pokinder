@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import * as motion from "motion/react-m";
 import { useTranslation } from "react-i18next";
 import { FaPlus, FaTimes } from "react-icons/fa";
 import { Link, createSearchParams } from "react-router-dom";
@@ -92,8 +92,10 @@ export default function ExploreMenu({
         to={{ search: createSearchParams({ ...parameters, mode }).toString() }}
         aria-current={isCurrent ? "page" : undefined}
         onClick={(e) => {
-          // NOTE: don't load the same cards again.
-          if (isCurrent) e.preventDefault();
+          const isModified = e.ctrlKey || e.metaKey || e.shiftKey || e.altKey;
+
+          // NOTE: don't load the same cards again, but let the browser open a new tab or window.
+          if (isCurrent && !isModified) e.preventDefault();
         }}
       >
         {t(name)}

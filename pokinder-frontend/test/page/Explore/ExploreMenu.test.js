@@ -54,4 +54,16 @@ describe("Test cases for ExploreMenu", () => {
     expect(link.textContent).toBe("Ranking");
     expect(screen.getByRole("status").textContent).toBe("");
   });
+
+  it.each(["ctrlKey", "metaKey", "shiftKey"])(
+    "Current mode should be handled by the browser with %s",
+    (key) => {
+      renderExploreMenu();
+
+      // NOTE: fireEvent returns false when the default action is prevented.
+      expect(fireEvent.click(screen.getByRole("link", { current: "page" }), { [key]: true })).toBe(
+        true,
+      );
+    },
+  );
 });

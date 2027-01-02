@@ -195,6 +195,41 @@ describe("Test cases for Vote page", () => {
     ]);
   });
 
+  it("Fusions drawn again should be displayed once", async () => {
+    const { getVotes } = await renderVote({
+      draw: drawInOrder({ data: buildFusions(2) }, { data: buildFusions(3) }),
+    });
+
+    for (const amount of [1, 2, 3]) {
+      await waitBetweenVotes();
+      fireEvent.click(screen.getByLabelText("Upvote"));
+      await waitFor(() => expect(getVotes()).toHaveLength(amount));
+    }
+
+    expect(getVotes().map(({ fusion_id }) => fusion_id)).toEqual([
+      "fusion-1",
+      "fusion-2",
+      "fusion-3",
+    ]);
+  });
+
+  it("Drawing only known fusions should not stop the votes nor draw in a loop", async () => {
+    const { getVotes, requests } = await renderVote({ draw: () => ({ data: buildFusions(2) }) });
+    const countDraws = () => requests.filter(({ route }) => route === "GET /fusion/draw").length;
+
+    await waitBetweenVotes();
+    fireEvent.click(screen.getByLabelText("Upvote"));
+    await waitFor(() => expect(getVotes()).toHaveLength(1));
+    await waitBetweenVotes();
+    fireEvent.click(screen.getByLabelText("Upvote"));
+    await screen.findByText(/all caught up/);
+    await waitBetweenVotes();
+
+    expect(getVotes()).toHaveLength(2);
+    // NOTE: the first draw, then one for each vote.
+    expect(countDraws()).toBe(3);
+  });
+
   it("Remaining fusions should stay votable when the next draw fails", async () => {
     const { getVotes } = await renderVote({
       draw: drawInOrder({ data: buildFusions(2) }, { status: 500 }),
