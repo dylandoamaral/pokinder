@@ -38,3 +38,12 @@ export function fillCarousel(carousel, queue) {
     queue: upcoming.slice(CACHED_FUSIONS),
   };
 }
+
+/**
+ * Remove the drawn fusions that are already known. The API can return a fusion again until its vote is stored.
+ */
+export function removeKnownFusions(drawnFusions, knownFusions) {
+  const knownIds = new Set(knownFusions.map(({ id }) => id));
+
+  return drawnFusions.filter(({ id }) => !knownIds.has(id));
+}
