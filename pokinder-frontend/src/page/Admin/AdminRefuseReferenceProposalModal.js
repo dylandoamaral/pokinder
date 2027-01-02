@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 
 import { refuseReferenceProposal } from "../../api/pokinder";
 
+import { formatReference } from "../../utils/reference";
 import { getDaenaLink } from "../../utils/website";
 
 import Button, {
@@ -56,7 +57,7 @@ function AdminRefuseReferenceProposalModal({
       <Panel title={t("Existing references")}>
         <ul>
           {referenceProposal.fusion.references.map((reference, key) => (
-            <li key={key}>{`${reference.family.name} - ${reference.name}`}</li>
+            <li key={key}>{formatReference(reference.name, reference.family.name)}</li>
           ))}
         </ul>
       </Panel>

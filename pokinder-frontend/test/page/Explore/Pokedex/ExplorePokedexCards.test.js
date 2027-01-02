@@ -43,7 +43,7 @@ function renderPokedex(fusion, filters = {}) {
     "GET /explore/fusion/count": () => ({ data: 1 }),
     "GET /explore/pokedex/count": () => ({ data: 1 }),
     "GET /explore/pokedex": () => ({ data: [fusion] }),
-    "GET /reference_family": () => ({ data: [] }),
+    "GET /reference": () => ({ data: [] }),
   });
 
   render(
@@ -83,7 +83,7 @@ describe("Test cases for ExplorePokedexCards", () => {
 
     fireEvent.click(await screen.findByText("Propose reference"));
 
-    expect(await screen.findByText("Zelda - Link")).toBeTruthy();
+    expect(await screen.findByText("Link (Zelda)")).toBeTruthy();
   });
 
   it.each([

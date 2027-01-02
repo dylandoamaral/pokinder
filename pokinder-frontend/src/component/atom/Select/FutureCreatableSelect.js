@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import AsyncCreatableSelect from "react-select/async-creatable";
 
 import useSelectPortal from "../../../hook/useSelectPortal";
+
+import { normalize } from "../../../utils/string";
 
 import styles from "./Select.module.css";
 
@@ -14,9 +16,20 @@ function FutureCreatableSelect({
   defaultLabel,
   updateKey,
   allOption = false,
+  placeholder,
+  emptyText,
+  isFocused = false,
+  creationText = "Create value", // NOTE: key of the translation.
+  searchOptions, // NOTE: replace the default filter on the label.
 }) {
   const { t } = useTranslation();
   const portal = useSelectPortal();
+  const selectRef = useRef();
+
+  // NOTE: the autoFocus property would be overridden by the modal, which takes the focus when it opens.
+  useEffect(() => {
+    if (isFocused) selectRef.current.focus();
+  }, [isFocused]);
 
   const [state, setState] = useState({
     options: [],
@@ -25,7 +38,9 @@ function FutureCreatableSelect({
   });
 
   function filterOptions(inputValue, options) {
-    return options.filter((i) => i.label.toLowerCase().includes(inputValue.toLowerCase()));
+    if (searchOptions !== undefined) return searchOptions(inputValue, options);
+
+    return options.filter((i) => normalize(i.label).includes(normalize(inputValue)));
   }
 
   function loadOptions(inputValue, callback) {
@@ -35,7 +50,8 @@ function FutureCreatableSelect({
 
         if (allOption) newOptions.unshift({ value: "All", label: t("All") });
 
-        let defaultValue = state.currentValue;
+        // NOTE: the value picked among the previous options is not relevant anymore.
+        let defaultValue = state.oldUpdateKey === updateKey ? state.currentValue : null;
 
         if (defaultLabel && !defaultValue) {
           const match = newOptions.find((opt) => opt.label === defaultLabel);
@@ -65,6 +81,7 @@ function FutureCreatableSelect({
 
   return (
     <AsyncCreatableSelect
+      ref={selectRef}
       className={styles.container}
       loadOptions={loadOptions}
       defaultOptions={true}
@@ -72,6 +89,9 @@ function FutureCreatableSelect({
       value={state.currentValue}
       classNamePrefix="select"
       aria-label={label}
+      placeholder={placeholder}
+      noOptionsMessage={() => emptyText ?? t("No options")}
+      formatCreateLabel={(value) => t(creationText, { value })}
       {...portal}
       key={JSON.stringify(updateKey)}
     />

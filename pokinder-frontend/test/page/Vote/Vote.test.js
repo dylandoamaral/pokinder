@@ -50,7 +50,7 @@ async function renderVote({
     "GET /fusion/draw": draw,
     "GET /account/check": () => ({}),
     "POST /vote": postVote,
-    "GET /reference_family": () => ({ data: [] }),
+    "GET /reference": () => ({ data: [] }),
   });
 
   const view = render(
@@ -287,7 +287,7 @@ describe("Test cases for Vote page", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Propose reference" }));
 
-    expect(await screen.findByText("Family")).not.toBeNull();
+    expect(await screen.findByText("Reference")).not.toBeNull();
   });
 
   it("Guest should not be able to propose a reference", async () => {

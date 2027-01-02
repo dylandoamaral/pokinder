@@ -12,7 +12,7 @@ import { initInternationalization } from "../../../src/context/internationalizat
 const LOCKED_TEXT = "Connect to propose a reference";
 
 function renderExploreCard(properties = {}) {
-  mockBackend({ "GET /reference_family": () => ({ data: [] }) });
+  mockBackend({ "GET /reference": () => ({ data: [] }) });
 
   render(
     <AuthenticationProvider>
@@ -43,7 +43,7 @@ describe("Test cases for ExploreCard component", () => {
     expect(screen.queryByText(LOCKED_TEXT)).toBeNull();
     fireEvent.click(button);
 
-    expect(await screen.findByText("Family")).not.toBeNull();
+    expect(await screen.findByText("Reference")).not.toBeNull();
   });
 
   it.each([
