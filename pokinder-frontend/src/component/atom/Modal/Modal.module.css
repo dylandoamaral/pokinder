@@ -1,16 +1,24 @@
 .container {
-  position: fixed;
-  cursor: pointer;
-  top: 0;
-  left: 0;
+  box-sizing: border-box;
   width: 100vw;
+  max-width: none;
   height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: none;
+  outline: none;
+  color: inherit;
   background-color: rgba(0, 0, 0, 0.75);
-  z-index: 999;
+  cursor: pointer;
 
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* NOTE: the dialog covers the page and draws the backdrop itself, to handle its clicks. */
+.container::backdrop {
+  display: none;
 }
 
 .modal {

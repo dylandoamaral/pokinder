@@ -2,9 +2,12 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import AsyncCreatableSelect from "react-select/async-creatable";
 
+import useSelectPortal from "../../../hook/useSelectPortal";
+
 import styles from "./Select.module.css";
 
 function FutureCreatableSelect({
+  label,
   onChange,
   futureValues,
   valueToOption,
@@ -13,6 +16,7 @@ function FutureCreatableSelect({
   allOption = false,
 }) {
   const { t } = useTranslation();
+  const portal = useSelectPortal();
 
   const [state, setState] = useState({
     options: [],
@@ -67,12 +71,8 @@ function FutureCreatableSelect({
       onChange={handleItemSelectChange}
       value={state.currentValue}
       classNamePrefix="select"
-      // NOTE: allow the select to overflow from modal.
-      menuPortalTarget={document.body}
-      styles={{
-        menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-      }}
-      // END
+      aria-label={label}
+      {...portal}
       key={JSON.stringify(updateKey)}
     />
   );

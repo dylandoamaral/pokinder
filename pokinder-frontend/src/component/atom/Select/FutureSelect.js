@@ -2,9 +2,12 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import AsyncSelect from "react-select/async";
 
+import useSelectPortal from "../../../hook/useSelectPortal";
+
 import styles from "./Select.module.css";
 
 function FutureSelect({
+  label,
   onChange,
   futureValues,
   valueToOption,
@@ -13,6 +16,7 @@ function FutureSelect({
   allOption = false,
 }) {
   const { t } = useTranslation();
+  const portal = useSelectPortal();
 
   const [options, setOptions] = useState([]);
   const [oldUpdateKey, setOldUpdateKey] = useState(updateKey);
@@ -44,12 +48,8 @@ function FutureSelect({
       defaultOptions={true}
       defaultValue={defaultValue}
       classNamePrefix="select"
-      // NOTE: allow the select to overflow from modal.
-      menuPortalTarget={document.body}
-      styles={{
-        menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-      }}
-      // END
+      aria-label={label}
+      {...portal}
       key={JSON.stringify(updateKey)}
     />
   );

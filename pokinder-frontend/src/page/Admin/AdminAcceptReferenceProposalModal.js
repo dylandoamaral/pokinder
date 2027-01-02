@@ -133,7 +133,12 @@ function AdminAcceptReferenceProposalModal({
   if (referenceProposal === undefined) return <></>;
 
   return (
-    <Modal className={styles.container} isVisible={isVisible} onClose={close}>
+    <Modal
+      title={t("Reference validation title")}
+      className={styles.container}
+      isVisible={isVisible}
+      onClose={close}
+    >
       <Heading align="left" level={2}>
         {t("Reference validation title")}
       </Heading>
@@ -156,6 +161,7 @@ function AdminAcceptReferenceProposalModal({
       {renderExistingReferences()}
       <Panel title={t("Matching reference family")}>
         <FutureCreatableSelect
+          label={t("Matching reference family")}
           futureValues={listReferenceFamilies}
           valueToOption={optionify}
           onChange={setFamily}
@@ -164,6 +170,7 @@ function AdminAcceptReferenceProposalModal({
       </Panel>
       <Panel title={t("Matching reference")}>
         <FutureCreatableSelect
+          label={t("Matching reference")}
           futureValues={fetchReferences}
           valueToOption={optionify}
           onChange={setReference}

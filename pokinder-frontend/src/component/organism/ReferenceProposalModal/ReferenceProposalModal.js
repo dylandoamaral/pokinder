@@ -104,7 +104,12 @@ function ReferenceProposalModal({
   const proposeButtonDisabled = isActionDisabled();
 
   return (
-    <Modal className={styles.container} isVisible={isVisible} onClose={onClose}>
+    <Modal
+      title={t("Reference proposal title")}
+      className={styles.container}
+      isVisible={isVisible}
+      onClose={onClose}
+    >
       <div>
         <Heading align="left" level={2}>
           {t("Reference proposal title")}
@@ -124,6 +129,7 @@ function ReferenceProposalModal({
       {renderExistingReferences()}
       <Panel title={t("Family")}>
         <FutureCreatableSelect
+          label={t("Family")}
           futureValues={listReferenceFamilies}
           valueToOption={optionify}
           onChange={setFamily}
@@ -131,6 +137,7 @@ function ReferenceProposalModal({
       </Panel>
       <Panel title={t("Name")}>
         <FutureCreatableSelect
+          label={t("Name")}
           futureValues={fetchReferences}
           valueToOption={optionify}
           onChange={setName}

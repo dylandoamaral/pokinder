@@ -1,7 +1,7 @@
 import useEventListener from "./useEventListener";
 
 const FIELDS = "input, textarea, select, [contenteditable]";
-// NOTE: Menus and modals don't take the focus, so they declare themselves with this attribute.
+// NOTE: Menus and modals declare themselves with this attribute, since they don't always have the focus.
 const OVERLAYS = "[data-blocks-shortcuts]";
 
 function isShortcut(event) {
