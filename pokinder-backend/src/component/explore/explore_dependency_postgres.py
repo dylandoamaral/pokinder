@@ -32,8 +32,6 @@ class ExploreDependencyPostgres(ExploreDependency):
         query: Select,
         head_name_or_category: str | None,
         body_name_or_category: str | None,
-        reference_family_name: str | None,
-        reference_name: str | None,
         creator_name: str | None,
     ) -> Select:
         if head_name_or_category is not None and head_name_or_category != "All":
@@ -47,17 +45,46 @@ class ExploreDependencyPostgres(ExploreDependency):
             else:
                 query = query.filter(FusionDenormalized.body_name == body_name_or_category)
 
-        if reference_family_name is not None and reference_family_name != "All":
-            query = query.filter(FusionDenormalized.references.contains([{"family_name": reference_family_name}]))
-
-        if reference_name is not None and reference_name != "All":
-            # TODO: also match the references whose name starts with the reference name followed by a space.
-            query = query.filter(FusionDenormalized.references.contains([{"name": reference_name}]))
-
         if creator_name is not None and creator_name != "All":
             query = query.filter(FusionDenormalized.creators.contains([{"name": creator_name}]))
 
         return query
+
+    def __filter_reference(
+        self,
+        query: Select,
+        reference_family_name: str | None,
+        reference_name: str | None,
+    ) -> Select:
+        if reference_family_name is not None and reference_family_name != "All":
+            query = query.filter(ReferenceFamily.name == reference_family_name)
+
+        if reference_name is not None and reference_name != "All":
+            # NOTE: "Mario" also matches its variants such as "Mario Kart", but not "Marionette".
+            is_variant = Reference.name.startswith(f"{reference_name} ", autoescape=True)
+            query = query.filter(or_(Reference.name == reference_name, is_variant))
+
+        return query
+
+    def __filter_fusion_by_reference(
+        self,
+        query: Select,
+        reference_family_name: str | None,
+        reference_name: str | None,
+    ) -> Select:
+        """Keep the fusions linked to at least one reference matching all the filters."""
+        if reference_family_name in (None, "All") and reference_name in (None, "All"):
+            return query
+
+        # NOTE: read the links rather than FusionDenormalized.references, like the reference mode, to always agree with it.
+        fusion_ids = (
+            select(FusionReference.c.fusion_id)
+            .join(Reference, FusionReference.c.reference_id == Reference.id)
+            .join(Reference.family)
+        )
+        fusion_ids = self.__filter_reference(fusion_ids, reference_family_name, reference_name)
+
+        return query.filter(FusionDenormalized.id.in_(fusion_ids))
 
     async def count_history(
         self,
@@ -78,14 +105,8 @@ class ExploreDependencyPostgres(ExploreDependency):
 
         query = query.filter(Vote.account_id == account_id)
 
-        query = self.__filter_fusion(
-            query,
-            head_name_or_category,
-            body_name_or_category,
-            reference_family_name,
-            reference_name,
-            creator_name,
-        )
+        query = self.__filter_fusion(query, head_name_or_category, body_name_or_category, creator_name)
+        query = self.__filter_fusion_by_reference(query, reference_family_name, reference_name)
 
         count = select(func.count()).select_from(query.subquery())
 
@@ -123,14 +144,8 @@ class ExploreDependencyPostgres(ExploreDependency):
 
         query = query.filter(Vote.account_id == account_id)
 
-        query = self.__filter_fusion(
-            query,
-            head_name_or_category,
-            body_name_or_category,
-            reference_family_name,
-            reference_name,
-            creator_name,
-        )
+        query = self.__filter_fusion(query, head_name_or_category, body_name_or_category, creator_name)
+        query = self.__filter_fusion_by_reference(query, reference_family_name, reference_name)
 
         query = (
             query.order_by(Vote.created_at.desc())
@@ -175,14 +190,8 @@ class ExploreDependencyPostgres(ExploreDependency):
     ) -> int:
         query = select(func.count()).select_from(FusionDenormalized)
 
-        query = self.__filter_fusion(
-            query,
-            head_name_or_category,
-            body_name_or_category,
-            reference_family_name,
-            reference_name,
-            creator_name,
-        )
+        query = self.__filter_fusion(query, head_name_or_category, body_name_or_category, creator_name)
+        query = self.__filter_fusion_by_reference(query, reference_family_name, reference_name)
 
         return await self.session.scalar(query)
 
@@ -210,14 +219,8 @@ class ExploreDependencyPostgres(ExploreDependency):
             FusionDenormalized.vote_count,
         ).order_by(FusionDenormalized.vote_rank)
 
-        query = self.__filter_fusion(
-            query,
-            head_name_or_category,
-            body_name_or_category,
-            reference_family_name,
-            reference_name,
-            creator_name,
-        )
+        query = self.__filter_fusion(query, head_name_or_category, body_name_or_category, creator_name)
+        query = self.__filter_fusion_by_reference(query, reference_family_name, reference_name)
 
         query = query.offset(offset).limit(limit)
 
@@ -285,14 +288,8 @@ class ExploreDependencyPostgres(ExploreDependency):
             )
         )
 
-        query = self.__filter_fusion(
-            query,
-            head_name_or_category,
-            body_name_or_category,
-            reference_family_name,
-            reference_name,
-            creator_name,
-        )
+        query = self.__filter_fusion(query, head_name_or_category, body_name_or_category, creator_name)
+        query = self.__filter_fusion_by_reference(query, reference_family_name, reference_name)
 
         query = query.offset(offset).limit(limit)
 
@@ -353,25 +350,8 @@ class ExploreDependencyPostgres(ExploreDependency):
             .group_by(FusionDenormalized, Reference, ReferenceFamily)
         )
 
-        if head_name_or_category is not None and head_name_or_category != "All":
-            if head_name_or_category in pokemon_families:
-                query = query.filter(FusionDenormalized.head_families.contains([{"name": head_name_or_category}]))
-            else:
-                query = query.filter(FusionDenormalized.head_name == head_name_or_category)
-        if body_name_or_category is not None and body_name_or_category != "All":
-            if body_name_or_category in pokemon_families:
-                query = query.filter(FusionDenormalized.body_families.contains([{"name": body_name_or_category}]))
-            else:
-                query = query.filter(FusionDenormalized.body_name == body_name_or_category)
-
-        if reference_family_name is not None and reference_family_name != "All":
-            query = query.filter(ReferenceFamily.name == reference_family_name)
-
-        if reference_name is not None and reference_name != "All":
-            query = query.filter(or_(Reference.name == reference_name, Reference.name.startswith(f"{reference_name} ")))
-
-        if creator_name is not None and creator_name != "All":
-            query = query.filter(FusionDenormalized.creators.contains([{"name": creator_name}]))
+        query = self.__filter_fusion(query, head_name_or_category, body_name_or_category, creator_name)
+        query = self.__filter_reference(query, reference_family_name, reference_name)
 
         query = query.subquery()
 
@@ -426,25 +406,8 @@ class ExploreDependencyPostgres(ExploreDependency):
             )
         )
 
-        if head_name_or_category is not None and head_name_or_category != "All":
-            if head_name_or_category in pokemon_families:
-                cte = cte.filter(FusionDenormalized.head_families.contains([{"name": head_name_or_category}]))
-            else:
-                cte = cte.filter(FusionDenormalized.head_name == head_name_or_category)
-        if body_name_or_category is not None and body_name_or_category != "All":
-            if body_name_or_category in pokemon_families:
-                cte = cte.filter(FusionDenormalized.body_families.contains([{"name": body_name_or_category}]))
-            else:
-                cte = cte.filter(FusionDenormalized.body_name == body_name_or_category)
-
-        if reference_family_name is not None and reference_family_name != "All":
-            cte = cte.filter(ReferenceFamily.name == reference_family_name)
-
-        if reference_name is not None and reference_name != "All":
-            cte = cte.filter(or_(Reference.name == reference_name, Reference.name.startswith(f"{reference_name} ")))
-
-        if creator_name is not None and creator_name != "All":
-            cte = cte.filter(FusionDenormalized.creators.contains([{"name": creator_name}]))
+        cte = self.__filter_fusion(cte, head_name_or_category, body_name_or_category, creator_name)
+        cte = self.__filter_reference(cte, reference_family_name, reference_name)
 
         cte = cte.cte()
 
