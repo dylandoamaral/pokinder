@@ -3,7 +3,7 @@ import { MotionConfig } from "motion/react";
 import { QueryClient, QueryClientProvider } from "react-query";
 import { MemoryRouter } from "react-router-dom";
 
-import { mockBackend } from "../../utils/backend";
+import { failWithNetworkError, mockBackend } from "../../utils/backend";
 
 import Vote from "../../../src/page/Vote/Vote";
 
@@ -34,11 +34,11 @@ function buildFusion(index) {
   };
 }
 
-async function renderVote({ reducedMotion = "never" } = {}) {
+async function renderVote({ postVote = () => ({ status: 201 }), reducedMotion = "never" } = {}) {
   const requests = mockBackend({
     "GET /fusion/draw": () => ({ data: Array.from({ length: 30 }, (_, i) => buildFusion(i + 1)) }),
     "GET /account/check": () => ({}),
-    "POST /vote": () => ({ status: 201 }),
+    "POST /vote": postVote,
   });
 
   const view = render(
@@ -133,5 +133,24 @@ describe("Test cases for Vote page", () => {
 
     expect(getVotesAfterReload()).toEqual([{ fusion_id: "fusion-2", vote_type: UPVOTE }]);
     expect(requests.map(({ route }) => route)).not.toContain("GET /fusion/draw");
+  });
+
+  it.each([
+    { name: "network error", fail: failWithNetworkError },
+    { name: "rate limit", fail: () => ({ status: 429, data: {} }) },
+  ])("Vote should be sent again after a $name", async ({ fail }) => {
+    let isFailing = true;
+    const { getVotes } = await renderVote({
+      postVote: () => (isFailing ? fail() : { status: 201 }),
+    });
+
+    await waitBetweenVotes();
+    fireEvent.click(screen.getByLabelText("Upvote"));
+    await waitFor(() => expect(getVotes()).toHaveLength(1));
+    isFailing = false;
+    await waitFor(() => expect(getVotes()).toHaveLength(2), { timeout: 2000 });
+
+    const vote = { fusion_id: "fusion-1", vote_type: UPVOTE };
+    expect(getVotes()).toEqual([vote, vote]);
   });
 });

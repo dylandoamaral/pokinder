@@ -1,14 +1,15 @@
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useMutation, useQuery } from "react-query";
+import { useQuery } from "react-query";
 import { Navigate } from "react-router-dom";
 
+import { useAddVote } from "../../hook/useAddVote";
 import { useAfterEffect } from "../../hook/useAfterEffect";
 import { useAuthentication } from "../../hook/useAuthentication";
 import useToggle from "../../hook/useToggle";
 
-import { addVote, check, drawFusions } from "../../api/pokinder";
+import { check, drawFusions } from "../../api/pokinder";
 
 import Heading from "../../component/atom/Heading/Heading";
 import VoteButton from "../../component/atom/VoteButton/VoteButton";
@@ -171,9 +172,7 @@ function Vote() {
     enabled: !shouldUsePersistedFusions,
   });
 
-  const { mutate: storeVote } = useMutation(async ({ fusionId, voteType }) => {
-    addVote(fusionId, voteType);
-  });
+  const { mutate: storeVote } = useAddVote();
 
   const transition = {
     duration: SWIPE_DURATION,
