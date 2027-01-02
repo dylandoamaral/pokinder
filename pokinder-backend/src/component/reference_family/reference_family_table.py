@@ -7,7 +7,7 @@ from src.utils.sqlalchemy import BaseTable, UUIDPrimaryKey, build_created_at_col
 
 
 class ReferenceFamily(BaseTable, UUIDPrimaryKey):
-    __tablename__ = "reference_family"  #  type: ignore[assignment]
+    __tablename__ = "reference_family"  # type: ignore[assignment]
 
     __table_args__ = (
         UniqueConstraint("name", name="reference_family_name_should_be_unique"),

@@ -1,4 +1,15 @@
+from datetime import datetime
+from uuid import UUID
+
 from pydantic import BaseModel, field_validator
+
+from src.utils.pydantic import BaseModel as AttributesBaseModel
+
+
+class ReferenceFamilyRecord(AttributesBaseModel):
+    id: UUID
+    name: str
+    created_at: datetime
 
 
 class ReferenceFamilyInsert(BaseModel):

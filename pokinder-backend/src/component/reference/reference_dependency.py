@@ -1,7 +1,7 @@
 from typing import Protocol, runtime_checkable
 from uuid import UUID
 
-from src.component.reference.reference_model import ReferenceInsert
+from src.component.reference.reference_model import ReferenceInsert, ReferenceRecord
 
 from .reference_table import Reference
 
@@ -12,7 +12,7 @@ class ReferenceDependency(Protocol):
         self,
         reference_family_id: UUID | None = None,
         reference_family_name: str | None = None,
-    ) -> list[Reference]:
+    ) -> list[ReferenceRecord]:
         pass
 
     async def insert(self, data: ReferenceInsert) -> Reference:

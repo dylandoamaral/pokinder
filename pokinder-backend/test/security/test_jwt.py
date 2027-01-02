@@ -1,15 +1,18 @@
+import time
 from datetime import datetime, timedelta
 from uuid import uuid4
 
 import pytest
 from joserfc import jwt
+from joserfc.jwk import OctKey
 from litestar.exceptions import NotAuthorizedException
 
 from src.component.account.account_table import AccountRole
 from src.security.jwt import (
     ALGORITHM,
-    JWT_SECRET,
+    JWT_KEY,
     Subject,
+    Token,
     TokenType,
     decode_jwt_token,
     encode_jwt_token,
@@ -37,16 +40,43 @@ def test_decode_rejects_expired_token() -> None:
 
 
 def test_decode_rejects_token_signed_with_another_secret() -> None:
-    claims = jwt.decode(encode_jwt_token(SUBJECT, TokenType.ACCESS), JWT_SECRET).claims
-    forged_token = jwt.encode({"alg": ALGORITHM}, claims, "another-secret")
+    claims = jwt.decode(encode_jwt_token(SUBJECT, TokenType.ACCESS), JWT_KEY).claims
+    forged_token = jwt.encode({"alg": ALGORITHM}, claims, OctKey.import_key("another-secret"))
 
-    with pytest.raises(NotAuthorizedException):
+    with pytest.raises(NotAuthorizedException) as exception:
         decode_jwt_token(forged_token)
 
+    assert exception.value.detail == "INVALID_TOKEN"
 
-def test_decode_rejects_malformed_token() -> None:
-    with pytest.raises(NotAuthorizedException):
-        decode_jwt_token("not-a-token")
+
+@pytest.mark.parametrize(
+    "encoded_token",
+    ["not-a-token", "not.a.token", jwt.encode({"alg": ALGORITHM}, {"sub": "Red"}, JWT_KEY)],
+)
+def test_decode_rejects_malformed_token(encoded_token: str) -> None:
+    with pytest.raises(NotAuthorizedException) as exception:
+        decode_jwt_token(encoded_token)
+
+    assert exception.value.detail == "INVALID_TOKEN"
+
+
+@pytest.mark.parametrize("timezone", ["UTC", "America/New_York", "Asia/Tokyo"])
+def test_decode_handles_tokens_issued_with_naive_datetimes(monkeypatch: pytest.MonkeyPatch, timezone: str) -> None:
+    def build_naive_token(expiration: timedelta) -> str:
+        now = datetime.now()  # noqa: DTZ005
+        token = Token(exp=now + expiration, iat=now, sub=SUBJECT, typ=TokenType.ACCESS)
+        return jwt.encode({"alg": ALGORITHM}, token.model_dump(mode="json"), JWT_KEY)
+
+    with monkeypatch.context() as context:
+        context.setenv("TZ", timezone)
+        time.tzset()
+
+        assert decode_jwt_token(build_naive_token(timedelta(minutes=1))).sub == SUBJECT
+        with pytest.raises(NotAuthorizedException) as exception:
+            decode_jwt_token(build_naive_token(timedelta(minutes=-1)))
+
+    time.tzset()
+    assert exception.value.detail == "EXPIRED_TOKEN"
 
 
 def test_decode_never_gives_privileges_to_token_without_role() -> None:
@@ -57,6 +87,6 @@ def test_decode_never_gives_privileges_to_token_without_role() -> None:
         "typ": TokenType.ACCESS.value,
     }
 
-    token = decode_jwt_token(jwt.encode({"alg": ALGORITHM}, claims, JWT_SECRET))
+    token = decode_jwt_token(jwt.encode({"alg": ALGORITHM}, claims, JWT_KEY))
 
     assert token.sub.role is AccountRole.USER

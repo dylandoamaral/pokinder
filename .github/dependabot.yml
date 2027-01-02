@@ -1,0 +1,73 @@
+version: 2
+
+# NOTE: to limit the noise, the minor and patch updates of each ecosystem share a single monthly pull request. The major
+# ones stay separate because they need more attention.
+updates:
+  - package-ecosystem: uv
+    directory: /pokinder-backend
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: chore
+    groups:
+      backend:
+        update-types: [minor, patch]
+      # NOTE: their versions depend on each other, a major one can't be updated alone.
+      pytest:
+        patterns: [pytest, pytest-asyncio]
+        update-types: [major]
+
+  - package-ecosystem: npm
+    directory: /pokinder-frontend
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: chore
+    groups:
+      frontend:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directories:
+      - /
+      - /pokinder-backend
+      - /pokinder-frontend
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: chore
+    groups:
+      docker:
+        update-types: [minor, patch]
+    ignore:
+      # NOTE: a major version can't read the existing data without a migration.
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
+      # NOTE: these versions are shared with the CI and must be changed together.
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: node
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: chore
+    groups:
+      docker-compose:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+    groups:
+      github-actions:
+        patterns: ["*"]

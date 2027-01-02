@@ -19,9 +19,13 @@ export const convertResponseToMessage = (response) => {
           return "The email already exists";
         case "ACCOUNT_ID_EXISTS":
           return "The account ID already exists";
+        case "PROPOSAL_ALREADY_JUDGED":
+          return "The proposal is already judged";
         default:
           return "An unexpected error happened";
       }
+    case 429:
+      return "Too many requests, wait a moment before trying again";
     default:
       return "An unexpected error happened";
   }

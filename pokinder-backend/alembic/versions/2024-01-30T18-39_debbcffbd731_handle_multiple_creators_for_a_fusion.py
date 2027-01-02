@@ -5,6 +5,7 @@ Revises: 088d3e1f3ad7
 Create Date: 2024-01-30 18:39:17.939943
 
 """
+
 from typing import Sequence, Union
 from uuid import uuid4
 

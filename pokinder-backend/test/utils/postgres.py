@@ -16,8 +16,8 @@ POSTGRES_IMAGE = "pokinder-postgres-test"
 
 def _build_image() -> None:
     # NOTE: the Dockerfile is sent without any context because it doesn't copy files.
-    subprocess.run(
-        ["docker", "build", "--quiet", "--tag", POSTGRES_IMAGE, "-"],  # noqa: S603, S607
+    subprocess.run(  # noqa: S603
+        ["docker", "build", "--quiet", "--tag", POSTGRES_IMAGE, "-"],  # noqa: S607
         input=POSTGRES_DOCKERFILE_PATH.read_bytes(),
         check=True,
     )

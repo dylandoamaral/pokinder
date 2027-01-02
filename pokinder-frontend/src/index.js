@@ -1,3 +1,4 @@
+import { MotionConfig } from "motion/react";
 import React, { lazy } from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "react-query";
@@ -7,6 +8,8 @@ import { ToastContainer } from "react-toastify";
 
 import "react-toastify/dist/ReactToastify.css";
 import "./index.css";
+
+import { shouldRetryQuery } from "./api/retry";
 
 import Layout from "./component/organism/Layout/Layout";
 
@@ -31,7 +34,9 @@ const root = ReactDOM.createRoot(document.getElementById("root"));
 
 initInternationalization();
 
-export const queryClient = new QueryClient();
+export const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: shouldRetryQuery } },
+});
 
 const router = createBrowserRouter([
   {
@@ -57,7 +62,9 @@ root.render(
     <ThemeProvider>
       <AxiosErrorHandler>
         <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router}></RouterProvider>
+          <MotionConfig reducedMotion="user">
+            <RouterProvider router={router}></RouterProvider>
+          </MotionConfig>
           <ToastContainer
             position="bottom-right"
             autoClose={1500}

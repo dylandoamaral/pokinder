@@ -158,26 +158,27 @@ function List({ width, height, items, state, count, filters, loadItems, renderCa
       items[index + offset] = "WAITING";
     }
 
-    const delayQuery = new Promise((resolve) => {
-      return setTimeout(resolve, queryData["startDate"] - now);
-    });
+    await new Promise((resolve) => setTimeout(resolve, queryData["startDate"] - now));
 
-    const runQuery = () =>
-      new Promise((resolve) => {
-        loadItems(filters, limit, offset).then((data) => {
-          for (let index = 0; index < limit; index++) {
-            if (data[index]) items[index + offset] = data[index];
-            else items[index + offset] = "UNAVAILABLE";
-          }
+    try {
+      const data = await loadItems(filters, limit, offset);
 
-          queries.current[queryId]["status"] = { status: "DONE" };
-          resolve();
-        });
-      });
+      for (let index = 0; index < limit; index++) {
+        if (data[index]) items[index + offset] = data[index];
+        else items[index + offset] = "UNAVAILABLE";
+      }
 
-    return delayQuery
-      .then(() => runQuery())
-      .catch((error) => console.error("Error in chain:", error));
+      queries.current[queryId]["status"] = { status: "DONE" };
+    } catch (error) {
+      console.error("Error while loading cards:", error);
+
+      for (let index = 0; index < limit; index++) {
+        delete items[index + offset];
+      }
+
+      // NOTE: the loader ignores a range already requested, forget it to try again on the next scroll.
+      infiniteLoaderRef.current?.resetloadMoreItemsCache();
+    }
   }
 
   function isItemLoaded(index) {

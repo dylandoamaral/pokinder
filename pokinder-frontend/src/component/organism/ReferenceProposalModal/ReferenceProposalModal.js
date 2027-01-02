@@ -106,7 +106,9 @@ function ReferenceProposalModal({
   return (
     <Modal className={styles.container} isVisible={isVisible} onClose={onClose}>
       <div>
-        <Heading align="left">{t("Reference proposal title")}</Heading>
+        <Heading align="left" level={2}>
+          {t("Reference proposal title")}
+        </Heading>
         <p>{t("Reference proposal description")}</p>
       </div>
       <Panel title={t("Fusion")}>

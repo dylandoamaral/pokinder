@@ -14,6 +14,7 @@ import useReferenceProposals from "../../hook/useReferenceProposals";
 import { getDaenaLink } from "../../utils/website";
 
 import Button, { VARIANT_FILLED_FOREGROUND } from "../../component/atom/Button/Button";
+import Heading from "../../component/atom/Heading/Heading";
 import Loader from "../../component/atom/Loader/Loader";
 import Sprite from "../../component/atom/Sprite/Sprite";
 import Page from "../../component/organism/Page/Page";
@@ -89,7 +90,7 @@ function Proposals() {
 
                 const body =
                   `Important information about the contested proposals (please don't delete the following information from the email):\n` +
-                  ` - proposer id: ${proposal.proposer.id}\n` +
+                  ` - proposer id: ${accountId}\n` +
                   ` - proposal id: ${proposal.id}\n` +
                   ` - proposal status: ${STATUS_LABELS[proposal.status]}\n` +
                   refusedReasonLine +
@@ -106,7 +107,7 @@ function Proposals() {
         ),
       }),
     ];
-  }, [t]);
+  }, [t, accountId]);
 
   const { proposals, isFetching, onScrollFinish } = useReferenceProposals({
     limit: REFERENCE_PROPOSAL_LIMIT,
@@ -129,6 +130,7 @@ function Proposals() {
       onScrollFinish={onScrollFinish}
     >
       {!isUser && <Navigate to=".." relative="path"></Navigate>}
+      <Heading visuallyHidden>{t("Proposals")}</Heading>
       <div className={styles.container}>
         <div className={styles.tableContainer}>
           <table className={styles.table}>

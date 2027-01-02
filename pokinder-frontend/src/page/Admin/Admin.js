@@ -14,6 +14,7 @@ import useToggle from "../../hook/useToggle";
 import { getDaenaLink } from "../../utils/website";
 
 import Button, { VARIANT_FILLED_BACKGROUND } from "../../component/atom/Button/Button";
+import Heading from "../../component/atom/Heading/Heading";
 import Loader from "../../component/atom/Loader/Loader";
 import Sprite from "../../component/atom/Sprite/Sprite";
 import Page from "../../component/organism/Page/Page";
@@ -117,6 +118,7 @@ function Admin() {
         overflow={"scroll"}
         onScrollFinish={onScrollFinish}
       >
+        <Heading visuallyHidden>{t("Admin")}</Heading>
         <div className={styles.container}>
           <div className={styles.tableContainer}>
             <table className={styles.table}>

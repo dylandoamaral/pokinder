@@ -9,6 +9,7 @@ from sqlalchemy.orm import joinedload
 from src.component.fusion.fusion_table import Fusion
 from src.component.fusion_reference.fusion_reference_table import FusionReference
 from src.component.reference.reference_table import Reference
+from src.utils.exceptions import ConflictException
 
 from .reference_proposal_dependency import ReferenceProposalDependency
 from .reference_proposal_model import (
@@ -70,21 +71,24 @@ class ReferenceProposalDependencyPostgres(ReferenceProposalDependency):
 
         return await self.repository.upsert(proposal, auto_commit=True)
 
-    async def check_proposal_exists(self, proposal_id: UUID) -> ReferenceProposal:
-        result = await self.session.scalars(select(ReferenceProposal).where(ReferenceProposal.id == proposal_id))
-        proposal = result.one_or_none()
+    async def check_proposal_pending(self, proposal_id: UUID) -> None:
+        # NOTE: the row is locked until the next commit, so that two judgements can't both see it as pending.
+        status = await self.session.scalar(
+            select(ReferenceProposal.status).where(ReferenceProposal.id == proposal_id).with_for_update()
+        )
 
-        if not proposal:
+        if status is None:
             raise NotFoundException()
 
-        return proposal
+        if status != ReferenceProposalStatus.PENDING:
+            raise ConflictException(detail="PROPOSAL_ALREADY_JUDGED")
 
     async def refuse(
         self,
         judge_id: UUID,
         data: ReferenceProposalRefuse,
     ) -> None:
-        await self.check_proposal_exists(data.reference_proposal_id)
+        await self.check_proposal_pending(data.reference_proposal_id)
 
         await self.session.execute(
             update(ReferenceProposal)
@@ -105,7 +109,7 @@ class ReferenceProposalDependencyPostgres(ReferenceProposalDependency):
         judge_id: UUID,
         data: ReferenceProposalAccept,
     ) -> None:
-        await self.check_proposal_exists(data.reference_proposal_id)
+        await self.check_proposal_pending(data.reference_proposal_id)
 
         await self.session.execute(
             update(ReferenceProposal)

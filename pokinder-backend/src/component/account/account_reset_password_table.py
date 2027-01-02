@@ -22,7 +22,7 @@ class AccountResetPasswordStatus(Enum):
 
 
 class AccountResetPassword(BaseTable, UUIDPrimaryKey):
-    __tablename__ = "account_reset_password"  #  type: ignore[assignment]
+    __tablename__ = "account_reset_password"  # type: ignore[assignment]
 
     account_id: Mapped[UUID] = mapped_column(ForeignKey("account.id"), nullable=False, info=write_only)
     token: Mapped[bytes] = mapped_column(nullable=False, info=private)
