@@ -19,7 +19,14 @@ import ReferenceProposalModal from "../../component/organism/ReferenceProposalMo
 import LoadingVoteCard from "./LoadingVoteCard";
 import styles from "./Vote.module.css";
 import VoteCard from "./VoteCard";
-import { CACHED_FUSIONS, FOCUSED_INDEX, fillCarousel, isCarouselValid, isFusion } from "./carousel";
+import {
+  CACHED_FUSIONS,
+  FOCUSED_INDEX,
+  fillCarousel,
+  isCarouselValid,
+  isFusion,
+  removeKnownFusions,
+} from "./carousel";
 
 function Vote() {
   // The number of fusions fetched from the API.
@@ -100,9 +107,11 @@ function Vote() {
   }
 
   async function drawNewFusions() {
+    // NOTE: Listed before the call, as the fusions voted meanwhile leave the carousel.
+    const knownFusions = [...latestCarouselFusions.current, ...fusions.current];
     // Call the Pokinder API to fecth more fusions.
     const data = await drawFusions(AMOUNT_FETCH_NEW_FUSIONS);
-    const newFusions = data || [];
+    const newFusions = removeKnownFusions(data || [], knownFusions);
 
     if (newFusions.length > 0) {
       fillAndPersistCarouselFusions(latestCarouselFusions.current, [
