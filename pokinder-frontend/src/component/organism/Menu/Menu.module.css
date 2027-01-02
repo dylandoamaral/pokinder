@@ -27,14 +27,16 @@
   border-radius: var(--border-radius-M);
   padding: var(--menu-padding);
 
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-M);
-
   position: absolute;
   left: calc(100% - var(--menu-width) - var(--menu-padding) * 2);
   top: calc(100% + 16px);
   width: var(--menu-width);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-M);
 }
 
 .header {
@@ -70,7 +72,6 @@
 
   .container {
     --menu-padding: var(--spacing-XL);
-    gap: var(--spacing-XL);
 
     position: relative;
     top: auto;
@@ -81,5 +82,9 @@
     border-top-right-radius: var(--border-radius-L);
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
+  }
+
+  .items {
+    gap: var(--spacing-XL);
   }
 }

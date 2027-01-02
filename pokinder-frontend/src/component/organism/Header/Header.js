@@ -19,6 +19,7 @@ function Header() {
   const { pathname } = useLocation();
 
   const menuRef = useRef();
+  const menuButtonRef = useRef();
   const [showMenu, setShowMenu] = useState(false);
 
   useEffect(() => {
@@ -38,10 +39,25 @@ function Header() {
     return () => document.removeEventListener("mousedown", handler);
   });
 
+  function onKeyDown(e) {
+    if (e.key === "Escape" && showMenu) {
+      setShowMenu(false);
+      menuButtonRef.current.focus();
+    }
+  }
+
   function renderAvatar() {
     return (
-      <div className={styles.avatar}>
-        <Avatar onClick={() => setShowMenu(true)} />
+      <div className={styles.avatar} onKeyDown={onKeyDown}>
+        <button
+          ref={menuButtonRef}
+          className={styles.menuButton}
+          onClick={() => setShowMenu(!showMenu)}
+          aria-label={t("Menu")}
+          aria-expanded={showMenu}
+        >
+          <Avatar />
+        </button>
         {showMenu && <Menu ref={menuRef} onClose={() => setShowMenu(false)} />}
       </div>
     );

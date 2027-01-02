@@ -27,6 +27,12 @@
   align-items: center;
   gap: var(--spacing-S);
 
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+
   overflow: hidden;
 
   cursor: pointer;

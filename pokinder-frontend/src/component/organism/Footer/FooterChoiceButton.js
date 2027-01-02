@@ -16,13 +16,14 @@ function FooterChoiceButton({ children, name, choices, current, onClick, show = 
     >
       <div className={styles.menu} data-blocks-shortcuts>
         {choices.map((choice, index) => (
-          <div
+          <button
             key={index}
             className={`${styles.item} ${choice === current ? styles.selected : ""}`}
             onClick={() => onClick(choice)}
+            aria-pressed={choice === current}
           >
             {choice}
-          </div>
+          </button>
         ))}
       </div>
     </Popup>
