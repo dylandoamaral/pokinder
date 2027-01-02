@@ -47,6 +47,7 @@
     "@testing-library/react": "^16.3.0",
     "@trivago/prettier-plugin-sort-imports": "^7.0.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "axe-core": "^4.14.1",
     "jsdom": "^26.1.0",
     "prettier": "3.10.3",
     "vite": "^8.4.6",

@@ -161,6 +161,7 @@ function AdminAcceptReferenceProposalModal({
       {renderExistingReferences()}
       <Panel title={t("Matching reference family")}>
         <FutureCreatableSelect
+          label={t("Matching reference family")}
           futureValues={listReferenceFamilies}
           valueToOption={optionify}
           onChange={setFamily}
@@ -169,6 +170,7 @@ function AdminAcceptReferenceProposalModal({
       </Panel>
       <Panel title={t("Matching reference")}>
         <FutureCreatableSelect
+          label={t("Matching reference")}
           futureValues={fetchReferences}
           valueToOption={optionify}
           onChange={setReference}

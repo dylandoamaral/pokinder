@@ -49,6 +49,7 @@ function ExploreMenuFiltersModal({ defaultFilters, filters, setFilters, isVisibl
       <div className={styles.pokemons}>
         <Panel title={t("Pokemon head")}>
           <Select
+            label={t("Pokemon head")}
             options={groupOptions}
             onChange={setPokemonHeads}
             defaultValue={findOptionByValue(updatedFilters.headNameOrCategory)}
@@ -56,6 +57,7 @@ function ExploreMenuFiltersModal({ defaultFilters, filters, setFilters, isVisibl
         </Panel>
         <Panel title={t("Pokemon body")}>
           <Select
+            label={t("Pokemon body")}
             options={groupOptions}
             onChange={setPokemonBodies}
             defaultValue={findOptionByValue(updatedFilters.bodyNameOrCategory)}
@@ -94,6 +96,7 @@ function ExploreMenuFiltersModal({ defaultFilters, filters, setFilters, isVisibl
       <div className={styles.pokemons}>
         <Panel title={t("Reference family")}>
           <FutureSelect
+            label={t("Reference family")}
             futureValues={listReferenceFamilies}
             valueToOption={valueToOption}
             onChange={(option) => {
@@ -108,6 +111,7 @@ function ExploreMenuFiltersModal({ defaultFilters, filters, setFilters, isVisibl
         </Panel>
         <Panel title={t("Reference")}>
           <FutureSelect
+            label={t("Reference")}
             futureValues={listReferencesByCurrentReferenceFamily}
             valueToOption={valueToOption}
             onChange={setReference}
@@ -141,6 +145,7 @@ function ExploreMenuFiltersModal({ defaultFilters, filters, setFilters, isVisibl
       <div className={styles.pokemons}>
         <Panel title={t("Creator")}>
           <FutureSelect
+            label={t("Creator")}
             futureValues={listCreatorNames}
             valueToOption={nameToOption}
             onChange={setCreator}

@@ -129,6 +129,7 @@ function ReferenceProposalModal({
       {renderExistingReferences()}
       <Panel title={t("Family")}>
         <FutureCreatableSelect
+          label={t("Family")}
           futureValues={listReferenceFamilies}
           valueToOption={optionify}
           onChange={setFamily}
@@ -136,6 +137,7 @@ function ReferenceProposalModal({
       </Panel>
       <Panel title={t("Name")}>
         <FutureCreatableSelect
+          label={t("Name")}
           futureValues={fetchReferences}
           valueToOption={optionify}
           onChange={setName}

@@ -5,7 +5,7 @@ import useSelectPortal from "../../../hook/useSelectPortal";
 
 import styles from "./Select.module.css";
 
-function Select({ options, onChange, defaultValue }) {
+function Select({ label, options, onChange, defaultValue }) {
   const { t } = useTranslation();
   const portal = useSelectPortal();
 
@@ -30,6 +30,7 @@ function Select({ options, onChange, defaultValue }) {
       options={translatedOptions}
       onChange={onChange}
       defaultValue={translatedDefaultValue}
+      aria-label={label}
       {...portal}
       classNamePrefix="select"
     />
