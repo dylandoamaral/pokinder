@@ -15,7 +15,7 @@ MEWTWO_PIKACHU = "2.1"
 PIKACHU_PIKACHU = "1.1"
 ALL_PATHS = {PIKACHU_MEWTWO, MEWTWO_PIKACHU, PIKACHU_PIKACHU}
 
-# NOTE: the filters are implemented by each query, so the same cases are used to keep them consistent.
+# NOTE: the modes have their own queries, so the same cases are used to keep them consistent.
 filter_cases = pytest.mark.parametrize(
     ("filters", "expected_paths"),
     [
@@ -26,7 +26,12 @@ filter_cases = pytest.mark.parametrize(
         ({"head_name_or_category": "Legendary"}, {MEWTWO_PIKACHU}),
         ({"body_name_or_category": "Legendary"}, {PIKACHU_MEWTWO}),
         ({"reference_family_name": "Nintendo"}, {PIKACHU_MEWTWO, MEWTWO_PIKACHU}),
-        ({"reference_name": "Mario"}, {PIKACHU_MEWTWO}),
+        ({"reference_name": "Mario"}, {PIKACHU_MEWTWO, MEWTWO_PIKACHU}),
+        ({"reference_name": "Mario Kart"}, {MEWTWO_PIKACHU}),
+        ({"reference_name": "Mari_"}, set()),
+        ({"reference_family_name": "Sega", "reference_name": "Sonic"}, {MEWTWO_PIKACHU}),
+        # NOTE: a fusion has a reference from Sega and another one named Mario Kart, but it isn't the same reference.
+        ({"reference_family_name": "Sega", "reference_name": "Mario"}, set()),
         ({"creator_name": "Sugimori"}, {PIKACHU_PIKACHU}),
         ({"head_name_or_category": "Pikachu", "reference_family_name": "Nintendo"}, {PIKACHU_MEWTWO}),
     ],
@@ -45,8 +50,14 @@ async def account_id(factory: Factory) -> UUID:
     pikachu_pikachu = await factory.create_fusion(pikachu, pikachu, creators=[Creator(name="Sugimori")])
 
     nintendo = await factory.create_reference_family("Nintendo")
-    await factory.link_reference(pikachu_mewtwo, await factory.create_reference(nintendo, "Mario"), account)
-    await factory.link_reference(mewtwo_pikachu, await factory.create_reference(nintendo, "Zelda"), account)
+    sega = await factory.create_reference_family("Sega")
+    for fusion, family, name in (
+        (pikachu_mewtwo, nintendo, "Mario"),
+        (mewtwo_pikachu, nintendo, "Mario Kart"),
+        (mewtwo_pikachu, sega, "Sonic"),
+        (pikachu_pikachu, sega, "Marionette"),
+    ):
+        await factory.link_reference(fusion, await factory.create_reference(family, name), account)
 
     for fusion in (pikachu_mewtwo, mewtwo_pikachu, pikachu_pikachu):
         await factory.create_vote(account.id, fusion)
@@ -87,6 +98,19 @@ async def test_history_filters(
 
     assert {vote.fusion_path for vote in history} == expected_paths
     assert await dependency.count_history(account_id, **filters) == len(expected_paths)
+
+
+@filter_cases
+async def test_reference_filters(
+    session: AsyncSession, account_id: UUID, filters: dict[str, str], expected_paths: set[str]
+) -> None:
+    dependency = ExploreDependencyPostgres(session)
+
+    references = await dependency.list_references(limit=10, **filters)
+    counts = await dependency.count_references(**filters)
+
+    assert {reference.fusion_path for reference in references} == expected_paths
+    assert sum(count.count for count in counts) == len(references)
 
 
 async def test_ranking_penalizes_fusions_with_less_than_five_votes(session: AsyncSession, factory: Factory) -> None:
