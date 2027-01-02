@@ -121,13 +121,7 @@ export const ExploreCard = memo(function ExploreCard({
               <Button
                 title={t("More information")}
                 variant={VARIANT_FILLED_FOREGROUND}
-                onClick={() =>
-                  window.open(
-                    getDaenaSpriteLink(fusionPath, fusionIsRemoved),
-                    "_blank",
-                    "noopener,noreferrer",
-                  )
-                }
+                href={getDaenaSpriteLink(fusionPath, fusionIsRemoved)}
                 noPadding
                 fullWidth
               />

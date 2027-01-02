@@ -23,10 +23,6 @@ export default function Explore() {
   const [parameters, setParameters] = useQueryParameters();
   const currentMode = parameters.mode || MODE_RANKING;
 
-  function setCurrentMode(mode) {
-    setParameters({ ...parameters, mode: mode });
-  }
-
   function getDefaultFilters() {
     const sharedDefaultFilters = {
       headNameOrCategory: "All",
@@ -97,7 +93,6 @@ export default function Explore() {
       <div className={styles.container}>
         <ExploreMenu
           currentMode={currentMode}
-          setCurrentMode={setCurrentMode}
           defaultFilters={defaultFilters}
           filters={filters}
           parameters={parameters}

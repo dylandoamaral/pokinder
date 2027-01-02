@@ -1,17 +1,32 @@
 import { TiChevronRight } from "react-icons/ti";
+import { Link } from "react-router-dom";
 
 import styles from "./MenuItem.module.css";
 
-function MenuItem({ name, icon, onClick, show = true, hasChevron = false }) {
+function MenuItem({ name, icon, to, onClick, show = true, hasChevron = false }) {
   if (!show) return <></>;
 
-  return (
-    <div className={styles.container} onClick={onClick}>
+  const content = (
+    <>
       <div className={styles.label}>
         {icon}
         {name}
       </div>
       {hasChevron && <TiChevronRight className={styles.chevron} />}
+    </>
+  );
+
+  if (to !== undefined) {
+    return (
+      <Link className={styles.container} to={to} onClick={onClick}>
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <div className={styles.container} onClick={onClick}>
+      {content}
     </div>
   );
 }

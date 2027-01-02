@@ -106,21 +106,13 @@ const Menu = forwardRef(function Menu({ onClose }, ref) {
   function renderNavigationItems() {
     return (
       <>
-        <MenuItem name={t("Vote")} icon={<MdOutlineViewCarousel />} onClick={() => navigate("/")} />
-        <MenuItem
-          name={t("Explore")}
-          icon={<MdOutlineStyle />}
-          onClick={() => navigate("/explore")}
-        />
-        <MenuItem
-          name={t("Analytics")}
-          icon={<MdOutlineAnalytics />}
-          onClick={() => navigate("/analytics")}
-        />
+        <MenuItem name={t("Vote")} icon={<MdOutlineViewCarousel />} to="/" />
+        <MenuItem name={t("Explore")} icon={<MdOutlineStyle />} to="/explore" />
+        <MenuItem name={t("Analytics")} icon={<MdOutlineAnalytics />} to="/analytics" />
         <MenuItem
           name={t("Admin")}
           icon={<MdOutlineAdminPanelSettings />}
-          onClick={() => navigate("/admin")}
+          to="/admin"
           show={isAdmin}
         />
         <Separator transparent />
@@ -135,7 +127,7 @@ const Menu = forwardRef(function Menu({ onClose }, ref) {
         <MenuItemLanguage />
         <MenuItemTheme />
         <Separator transparent />
-        <MenuItem name={t("Log In")} icon={<MdOutlineLogin />} onClick={() => navigate("/login")} />
+        <MenuItem name={t("Log In")} icon={<MdOutlineLogin />} to="/login" />
       </MenuContainer>
     );
   }
@@ -144,16 +136,8 @@ const Menu = forwardRef(function Menu({ onClose }, ref) {
     return (
       <MenuContainer>
         {renderNavigationItems()}
-        <MenuItem
-          name={t("Settings")}
-          icon={<MdOutlineSettings />}
-          onClick={() => navigate("/settings")}
-        />
-        <MenuItem
-          name={t("Proposals")}
-          icon={<MdOutlineHowToVote />}
-          onClick={() => navigate("/proposals")}
-        />
+        <MenuItem name={t("Settings")} icon={<MdOutlineSettings />} to="/settings" />
+        <MenuItem name={t("Proposals")} icon={<MdOutlineHowToVote />} to="/proposals" />
         <Separator transparent />
         <MenuItemLanguage />
         <MenuItemTheme />
