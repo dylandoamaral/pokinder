@@ -37,8 +37,6 @@ class Vote(BaseTable):
         Index("index_vote_vote_type", "vote_type"),
         # NOTE: Used for explore_dependency_postgres.list_history.
         Index("index_vote_account_id_created_at", "account_id", "created_at"),
-        # NOTE: Used when deleting a fusion.
-        Index("index_vote_fusion_id", "fusion_id"),
     )
 
     account_id: Mapped[UUID] = mapped_column(nullable=False)
