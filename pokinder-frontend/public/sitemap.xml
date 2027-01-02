@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NOTE: only list the canonical URL of the pages that can be indexed. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://pokinder.com/</loc></url>
+  <url><loc>https://pokinder.com/explore?mode=ranking</loc></url>
+  <url><loc>https://pokinder.com/explore?mode=reference</loc></url>
+  <url><loc>https://pokinder.com/analytics</loc></url>
+</urlset>

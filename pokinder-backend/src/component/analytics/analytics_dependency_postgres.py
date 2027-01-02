@@ -1,9 +1,23 @@
 from datetime import datetime
+from decimal import Decimal
 from uuid import UUID
 
 from litestar import Request
 from litestar.stores.base import Store
-from sqlalchemy import and_, case, desc, distinct, func, select
+from sqlalchemy import (
+    ColumnElement,
+    FromClause,
+    Row,
+    Subquery,
+    and_,
+    case,
+    desc,
+    func,
+    join,
+    literal,
+    select,
+    tuple_,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.component.account.account_ranking_table import AccountRanking
@@ -31,6 +45,8 @@ from .analytics_model import (
     UserAnalytics,
 )
 
+COMMUNITY_KEY = "community_analytics"
+
 
 class AnalyticsDependencyPostgres(AnalyticsDependency):
     def __init__(self, session: AsyncSession, store: Store, statistics_dependency: StatisticsDependency):
@@ -39,17 +55,31 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
         self.cache = Cache(store)
         self.statistics_dependency = statistics_dependency
 
-    async def __count(self, table) -> int:
-        query = select(func.count()).select_from(table)
+    async def __community_counts(self) -> Row:
+        validated_proposals = select(ReferenceProposal.proposer_id).where(
+            ReferenceProposal.status == ReferenceProposalStatus.VALIDATED
+        )
+        tables = {
+            "account_count": AccountRanking,
+            "fusion_count": FusionDenormalized,
+            "creator_count": Creator,
+            "reference_family_count": ReferenceFamily,
+            "reference_count": Reference,
+            "reference_proposer_count": validated_proposals.distinct().subquery(),
+        }
+        query = select(
+            *(select(func.count()).select_from(table).scalar_subquery().label(name) for name, table in tables.items())
+        )
         result = await self.session.execute(query)
-        return result.scalar()
+        return result.one()
 
-    async def __vote_type_count(self, maybe_account_id=None) -> dict:
+    async def __vote_type_count(self, maybe_account_id: UUID | None = None) -> dict[VoteType, int]:
         query = select(Vote.vote_type, func.count().label("count")).group_by(Vote.vote_type)
         if maybe_account_id:
             query = query.filter(Vote.account_id == maybe_account_id)
         result = await self.session.execute(query)
-        return {str(vote_type.value): count for vote_type, count in result}
+        counts = dict(result.all())
+        return {vote_type: counts.get(vote_type, 0) for vote_type in VoteType}
 
     async def __calculate_average_score(self, vote_score_column, vote_count_column):
         total_score = func.sum(vote_score_column * vote_count_column)
@@ -73,129 +103,80 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
         denominator = smoothing_factor + func.sum(vote_count_column)
         return numerator / denominator
 
-    async def __favorite_account_pokemon(self, is_head, account_id=None) -> PokemonAnalytics | None:
-        scores = (
-            select(
-                Vote.fusion_id,
-                func.count().label("count"),
-                func.round(
-                    func.sum(
-                        case(
-                            (Vote.vote_type == "LIKED", VoteType.LIKED.to_score()),
-                            (Vote.vote_type == "FAVORITE", VoteType.FAVORITE.to_score()),
-                            else_=VoteType.DISLIKED.to_score(),
-                        )
-                    )
-                    / func.count()
-                ).label("score"),
-            )
-            .filter(Vote.account_id == account_id)
-            .group_by(Vote.fusion_id)
-        )
-        scores = scores.subquery()
-
-        global_mean_score = await self.__calculate_average_score(
-            vote_score_column=scores.c.score,
-            vote_count_column=scores.c.count,
+    def __select_account_scores(self, account_id: UUID) -> Subquery:
+        """Score of each fusion for an account, which votes at most once for a fusion."""
+        score = case(*((Vote.vote_type == vote_type, vote_type.to_score()) for vote_type in VoteType))
+        return (
+            select(Vote.fusion_id, literal(1).label("count"), score.label("score"))
+            .where(Vote.account_id == account_id)
+            .subquery()
         )
 
-        pokemon_name = FusionDenormalized.head_name if is_head else FusionDenormalized.body_name
-        pokemon_pokedex_id = FusionDenormalized.head_pokedex_id if is_head else FusionDenormalized.body_pokedex_id
+    async def __favorite_pokemons(
+        self,
+        source: FromClause,
+        vote_score_column: ColumnElement[int],
+        vote_count_column: ColumnElement[int],
+        global_mean_score: Decimal,
+        smoothing_factor: int,
+    ) -> tuple[PokemonAnalytics | None, PokemonAnalytics | None]:
+        """Favorite head and favorite body, computed together to read the fusions only once."""
+        head = (FusionDenormalized.head_name, FusionDenormalized.head_pokedex_id)
+        body = (FusionDenormalized.body_name, FusionDenormalized.body_pokedex_id)
+        # NOTE: grouping is 0 for the rows grouped by head and 1 for the rows grouped by body.
+        is_body = func.grouping(FusionDenormalized.head_pokedex_id)
 
         query = (
             select(
-                pokemon_name,
-                pokemon_pokedex_id,
-                self.__select_average_score(
-                    vote_score_column=scores.c.score,
-                    vote_count_column=scores.c.count,
-                ),
-                self.__select_bayesian_average_score(
-                    vote_score_column=scores.c.score,
-                    vote_count_column=scores.c.count,
-                    global_mean_score=global_mean_score,
-                    smoothing_factor=20,
-                ).label("scores"),
+                is_body,
+                func.coalesce(FusionDenormalized.head_name, FusionDenormalized.body_name),
+                func.coalesce(FusionDenormalized.head_pokedex_id, FusionDenormalized.body_pokedex_id),
+                self.__select_average_score(vote_score_column, vote_count_column),
             )
-            .join(scores, FusionDenormalized.id == scores.c.fusion_id)
-            .group_by(pokemon_name, pokemon_pokedex_id)
-            .order_by(desc("scores"))
-            .limit(1)
+            .select_from(source)
+            .where(vote_count_column > 0)
+            .group_by(func.grouping_sets(tuple_(*head), tuple_(*body)))
+            .distinct(is_body)
+            .order_by(
+                is_body,
+                self.__select_bayesian_average_score(
+                    vote_score_column, vote_count_column, global_mean_score, smoothing_factor
+                ).desc(),
+            )
         )
         result = await self.session.execute(query)
-        information = result.one_or_none()
-        if not information:
-            return None
-        return PokemonAnalytics(
-            name=information[0],
-            filename=information[1],
-            average_score=int(information[2]),
+        favorites = {
+            bool(is_body): PokemonAnalytics(name=name, filename=pokedex_id, average_score=int(average_score))
+            for is_body, name, pokedex_id, average_score in result
+        }
+        return favorites.get(False), favorites.get(True)
+
+    async def __favorite_account_pokemons(
+        self, account_id: UUID, global_mean_score: Decimal
+    ) -> tuple[PokemonAnalytics | None, PokemonAnalytics | None]:
+        scores = self.__select_account_scores(account_id)
+        return await self.__favorite_pokemons(
+            source=join(FusionDenormalized, scores, FusionDenormalized.id == scores.c.fusion_id),
+            vote_score_column=scores.c.score,
+            vote_count_column=scores.c.count,
+            global_mean_score=global_mean_score,
+            smoothing_factor=20,
         )
 
-    async def __favorite_community_pokemon(self, is_head) -> PokemonAnalytics | None:
-        global_mean_score = await self.__calculate_average_score(
+    async def __favorite_community_pokemons(self) -> tuple[PokemonAnalytics | None, PokemonAnalytics | None]:
+        return await self.__favorite_pokemons(
+            source=FusionDenormalized.__table__,
             vote_score_column=FusionDenormalized.vote_score,
             vote_count_column=FusionDenormalized.vote_count,
+            global_mean_score=await self.__calculate_average_score(
+                vote_score_column=FusionDenormalized.vote_score,
+                vote_count_column=FusionDenormalized.vote_count,
+            ),
+            smoothing_factor=100,
         )
 
-        pokemon_name = FusionDenormalized.head_name if is_head else FusionDenormalized.body_name
-        pokemon_pokedex_id = FusionDenormalized.head_pokedex_id if is_head else FusionDenormalized.body_pokedex_id
-
-        query = (
-            select(
-                pokemon_name,
-                pokemon_pokedex_id,
-                self.__select_average_score(
-                    vote_score_column=FusionDenormalized.vote_score,
-                    vote_count_column=FusionDenormalized.vote_count,
-                ),
-                self.__select_bayesian_average_score(
-                    vote_score_column=FusionDenormalized.vote_score,
-                    vote_count_column=FusionDenormalized.vote_count,
-                    global_mean_score=global_mean_score,
-                    smoothing_factor=100,
-                ).label("scores"),
-            )
-            .group_by(pokemon_name, pokemon_pokedex_id)
-            .order_by(desc("scores"))
-            .filter(FusionDenormalized.vote_count > 0)
-            .limit(1)
-        )
-        result = await self.session.execute(query)
-        information = result.one_or_none()
-        if not information:
-            return None
-        return PokemonAnalytics(
-            name=information[0],
-            filename=information[1],
-            average_score=int(information[2]),
-        )
-
-    async def __favorite_account_creator(self, account_id) -> CreatorAnalytics | None:
-        scores = (
-            select(
-                Vote.fusion_id,
-                func.count().label("count"),
-                func.round(
-                    func.sum(
-                        case(
-                            (Vote.vote_type == "LIKED", VoteType.LIKED.to_score()),
-                            (Vote.vote_type == "FAVORITE", VoteType.FAVORITE.to_score()),
-                            else_=VoteType.DISLIKED.to_score(),
-                        )
-                    )
-                    / func.count()
-                ).label("score"),
-            )
-            .filter(Vote.account_id == account_id)
-            .group_by(Vote.fusion_id)
-        )
-        scores = scores.subquery()
-
-        global_mean_score = await self.__calculate_average_score(
-            vote_score_column=scores.c.score,
-            vote_count_column=scores.c.count,
-        )
+    async def __favorite_account_creator(self, account_id: UUID, global_mean_score: Decimal) -> CreatorAnalytics | None:
+        scores = self.__select_account_scores(account_id)
 
         query = (
             select(
@@ -305,140 +286,71 @@ class AnalyticsDependencyPostgres(AnalyticsDependency):
             return None
         return rank[0]
 
-    async def __reference_proposer_count(self) -> int:
-        query = select(func.count()).select_from(
-            select(distinct(ReferenceProposal.proposer_id))
-            .select_from(ReferenceProposal)
-            .where(ReferenceProposal.status == ReferenceProposalStatus.VALIDATED)
-            .subquery()
-        )
+    async def __reference_proposal_counts(self, account_id: UUID) -> Row:
+        is_validated = ReferenceProposal.status == ReferenceProposalStatus.VALIDATED
+        query = select(
+            func.count().label("total"),
+            func.count().filter(is_validated).label("validated"),
+        ).where(ReferenceProposal.proposer_id == account_id)
         result = await self.session.execute(query)
-        return result.scalar()
+        return result.one()
 
-    async def __validated_reference_proposal_count(self, account_id) -> int:
-        query = (
-            select(func.count())
-            .select_from(ReferenceProposal)
-            .where(
-                ReferenceProposal.proposer_id == account_id,
-                ReferenceProposal.status == ReferenceProposalStatus.VALIDATED,
-            )
-        )
-        result = await self.session.execute(query)
-        return result.scalar()
+    async def __get_community(self) -> CommunityAnalytics:
+        cached = await self.cache.get_model(COMMUNITY_KEY, CommunityAnalytics)
+        if cached is not None:
+            return cached
 
-    async def __reference_proposal_count(self, account_id) -> int:
-        query = select(func.count()).select_from(ReferenceProposal).where(ReferenceProposal.proposer_id == account_id)
-        result = await self.session.execute(query)
-        return result.scalar()
+        counts = await self.__community_counts()
+        vote_type_count = await self.__vote_type_count()
+        favorite_pokemon_head, favorite_pokemon_body = await self.__favorite_community_pokemons()
+        favorite_creator = await self.__favorite_community_creator()
+
+        community = CommunityAnalytics(
+            **counts._mapping,
+            vote_count=sum(vote_type_count.values()),
+            dislike_count=vote_type_count[VoteType.DISLIKED],
+            favorite_count=vote_type_count[VoteType.FAVORITE],
+            like_count=vote_type_count[VoteType.LIKED],
+            favorite_pokemon_head=favorite_pokemon_head,
+            favorite_pokemon_body=favorite_pokemon_body,
+            favorite_creator=favorite_creator,
+            reference_fusion_count=await self.statistics_dependency.get_total_reference(),
+        )
+
+        # NOTE: the favorites are only missing at the beginning, they must appear as soon as they exist.
+        if None not in (favorite_pokemon_head, favorite_pokemon_body, favorite_creator):
+            await self.cache.set_model(COMMUNITY_KEY, community, expires_in=10 * ONE_MINUTE)
+
+        return community
+
+    async def __get_user(self, account_id: UUID, account_count: int) -> UserAnalytics:
+        vote_type_count = await self.__vote_type_count(account_id)
+        vote_count = sum(vote_type_count.values())
+        total_score = sum(vote_type.to_score() * count for vote_type, count in vote_type_count.items())
+        global_mean_score = Decimal(total_score) / max(vote_count, 1)
+
+        favorite_pokemon_head, favorite_pokemon_body = await self.__favorite_account_pokemons(
+            account_id, global_mean_score
+        )
+        reference_proposal_counts = await self.__reference_proposal_counts(account_id)
+
+        return UserAnalytics(
+            rank=await self.__rank(account_id) or account_count,
+            created_at=await self.__created_at(account_id),
+            vote_count=vote_count,
+            dislike_count=vote_type_count[VoteType.DISLIKED],
+            favorite_count=vote_type_count[VoteType.FAVORITE],
+            like_count=vote_type_count[VoteType.LIKED],
+            favorite_pokemon_head=favorite_pokemon_head,
+            favorite_pokemon_body=favorite_pokemon_body,
+            favorite_creator=await self.__favorite_account_creator(account_id, global_mean_score),
+            validated_reference_proposal_count=reference_proposal_counts.validated,
+            reference_proposal_count=reference_proposal_counts.total,
+        )
 
     async def get(self, account_id: UUID) -> list[Analytics]:
-        ten_minutes = ONE_MINUTE * 10
-
-        user_count_query = self.cache.get_or_set_int(
-            key="user_count",
-            compute=lambda: self.__count(AccountRanking),
-            expires_in=ten_minutes,
-        )
-        fusion_count_query = self.cache.get_or_set_int(
-            key="fusion_count",
-            compute=lambda: self.__count(FusionDenormalized),
-            expires_in=ten_minutes,
-        )
-        creator_count_query = self.cache.get_or_set_int(
-            key="creator_count",
-            compute=lambda: self.__count(Creator),
-            expires_in=ten_minutes,
-        )
-        vote_type_count_query = self.cache.get_or_set_dict(
-            key="vote_type_count",
-            compute=self.__vote_type_count,
-            expires_in=ten_minutes,
-        )
-        favorite_pokemon_head_query = self.cache.get_or_set_model(
-            key="favorite_pokemon_head",
-            model=PokemonAnalytics,
-            compute=lambda: self.__favorite_community_pokemon(is_head=True),
-            expires_in=ten_minutes,
-        )
-        favorite_pokemon_body_query = self.cache.get_or_set_model(
-            key="favorite_pokemon_body",
-            model=PokemonAnalytics,
-            compute=lambda: self.__favorite_community_pokemon(is_head=False),
-            expires_in=ten_minutes,
-        )
-        favorite_creator_query = self.cache.get_or_set_model(
-            key="favorite_creator",
-            model=CreatorAnalytics,
-            compute=self.__favorite_community_creator,
-            expires_in=ten_minutes,
-        )
-
-        awaitables = (
-            user_count_query,
-            fusion_count_query,
-            creator_count_query,
-            vote_type_count_query,
-            favorite_pokemon_head_query,
-            favorite_pokemon_body_query,
-            favorite_creator_query,
-            self.__rank(account_id),
-            self.__created_at(account_id),
-            self.__vote_type_count(account_id),
-            self.__favorite_account_pokemon(is_head=True, account_id=account_id),
-            self.__favorite_account_pokemon(is_head=False, account_id=account_id),
-            self.__favorite_account_creator(account_id=account_id),
-            self.__count(ReferenceFamily),
-            self.__count(Reference),
-            self.statistics_dependency.get_total_reference(),
-            self.__reference_proposer_count(),
-            self.__validated_reference_proposal_count(account_id=account_id),
-            self.__reference_proposal_count(account_id=account_id),
-        )
-
-        results = [await awaitable for awaitable in awaitables]
-
-        dislike_count = results[3].get(str(VoteType.DISLIKED.value), 0)
-        favorite_count = results[3].get(str(VoteType.FAVORITE.value), 0)
-        like_count = results[3].get(str(VoteType.LIKED.value), 0)
-        vote_count = dislike_count + favorite_count + like_count
-
-        user_dislike_count = results[9].get(str(VoteType.DISLIKED.value), 0)
-        user_favorite_count = results[9].get(str(VoteType.FAVORITE.value), 0)
-        user_like_count = results[9].get(str(VoteType.LIKED.value), 0)
-        user_vote_count = user_dislike_count + user_favorite_count + user_like_count
-
-        return Analytics(
-            community=CommunityAnalytics(
-                account_count=results[0],
-                fusion_count=results[1],
-                creator_count=results[2],
-                vote_count=vote_count,
-                dislike_count=dislike_count,
-                favorite_count=favorite_count,
-                like_count=like_count,
-                favorite_pokemon_head=results[4],
-                favorite_pokemon_body=results[5],
-                favorite_creator=results[6],
-                reference_family_count=results[13],
-                reference_count=results[14],
-                reference_fusion_count=results[15],
-                reference_proposer_count=results[16],
-            ),
-            user=UserAnalytics(
-                rank=results[7] or results[0],
-                created_at=results[8],
-                vote_count=user_vote_count,
-                dislike_count=user_dislike_count,
-                favorite_count=user_favorite_count,
-                like_count=user_like_count,
-                favorite_pokemon_head=results[10],
-                favorite_pokemon_body=results[11],
-                favorite_creator=results[12],
-                validated_reference_proposal_count=results[17],
-                reference_proposal_count=results[18],
-            ),
-        )
+        community = await self.__get_community()
+        return Analytics(community=community, user=await self.__get_user(account_id, community.account_count))
 
 
 def use_analytics_dependency_postgres(

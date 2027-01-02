@@ -21,28 +21,44 @@ describe("Test cases for internationalization", () => {
     { browserLanguages: ["en-US", "fr"], expected: "en" },
   ])(
     "First visit should use $expected when the browser prefers $browserLanguages",
-    ({ browserLanguages, expected }) => {
+    async ({ browserLanguages, expected }) => {
       mockBrowserLanguages(browserLanguages);
 
-      initInternationalization();
+      await initInternationalization();
 
       expect(i18n.language).toBe(expected);
       expect(document.documentElement.lang).toBe(expected);
     },
   );
 
-  it("Chosen language should be used instead of the browser one", () => {
+  it("Chosen language should be used instead of the browser one", async () => {
     mockBrowserLanguages(["fr"]);
     localStorage.setItem("pokinderLang", "en");
 
-    initInternationalization();
+    await initInternationalization();
 
     expect(document.documentElement.lang).toBe("en");
   });
 
+  it("French texts should be ready once initialized", async () => {
+    mockBrowserLanguages(["fr"]);
+
+    await initInternationalization();
+
+    expect(i18n.t("Log In")).toBe("Se connecter");
+  });
+
+  it("Language that can't be loaded should be displayed in English", async () => {
+    localStorage.setItem("pokinderLang", "unknown");
+
+    await initInternationalization();
+
+    expect(i18n.t("Log In")).toBe("Log In");
+  });
+
   it("Page language should follow the chosen language", async () => {
     mockBrowserLanguages(["en"]);
-    initInternationalization();
+    await initInternationalization();
 
     await i18n.changeLanguage("fr");
 

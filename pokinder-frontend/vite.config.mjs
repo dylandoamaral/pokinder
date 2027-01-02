@@ -4,6 +4,12 @@ import { defineConfig, loadEnv, transformWithOxc } from "vite";
 import { compression } from "vite-plugin-compression2";
 
 const CONFIGURATION_DIRECTORY = fileURLToPath(new URL("../configuration", import.meta.url));
+// The libraries needed by every page, grouped in files that stay cached until they are updated.
+// NOTE: don't add a library used by some pages only, otherwise every page would load it.
+const SHARED_LIBRARIES = {
+  react: ["react", "react-dom", "react-router", "scheduler"],
+  vendor: ["axios", "i18next", "react-i18next", "react-query", "react-toastify"],
+};
 const EXPOSED_VARIABLES = ["VERSION", "BACKEND_HOST", "BACKEND_PORT", "MINIO_HOST", "MINIO_PORT"];
 
 // Expose only the variables needed by the frontend, since the configuration also holds secrets.
@@ -29,6 +35,13 @@ function transformJsxInJs({ development }) {
   };
 }
 
+function buildSharedLibrariesGroups() {
+  return Object.entries(SHARED_LIBRARIES).map(([name, libraries]) => ({
+    name,
+    test: new RegExp(`/node_modules/(${libraries.join("|")})/`),
+  }));
+}
+
 export default defineConfig(({ mode }) => {
   // The production build receives its variables from the Dockerfile and the tests define their own.
   if (mode === "development") exposeConfiguration();
@@ -47,6 +60,9 @@ export default defineConfig(({ mode }) => {
       outDir: "build",
       // nginx serves and caches hashed files under /static/.
       assetsDir: "static",
+      rolldownOptions: {
+        output: { codeSplitting: { groups: buildSharedLibrariesGroups() } },
+      },
     },
     test: {
       environment: "jsdom",
