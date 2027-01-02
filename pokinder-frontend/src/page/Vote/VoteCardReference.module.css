@@ -1,6 +1,5 @@
 .reference {
   height: 36px;
-  min-width: 36px;
   width: max-content;
   padding: 0 6px;
   box-sizing: border-box;
@@ -14,18 +13,36 @@
   font-weight: 550;
   text-decoration: none;
   white-space: pre;
+  overflow: hidden;
 
   display: flex;
   align-items: center;
-  justify-content: center;
 
   cursor: pointer;
 }
 
+.firstLetter {
+  min-width: 16px;
+  text-align: center;
+}
+
+.firstLetter span {
+  position: relative;
+}
+
+/* NOTE: Attached to the first letter, so it stays centered in the circle without a gap after it. */
+.firstLetter span::after {
+  content: attr(data-other-letters);
+  position: absolute;
+  left: 100%;
+}
+
+/* NOTE: Only gives its width to the badge, the visible text is attached to the first letter. */
 /* NOTE: Browsers without interpolate-size show the full name without animation. */
 .otherLetters {
   width: 0;
   overflow: hidden;
+  visibility: hidden;
 
   interpolate-size: allow-keywords;
   transition: width 0.2s ease;
