@@ -33,6 +33,9 @@ db-fill:
 
 db-reset: db-downgrade db-upgrade db-fill
 
+migration-run PACK:
+	@uv run python script/10.run_sprite_pack_migration.py "{{PACK}}"
+
 migration-generate VERSION_FROM VERSION_TO:
 	@uv run python script/8.generate_sprite_pack_migration.py {{VERSION_FROM}} {{VERSION_TO}}
 
