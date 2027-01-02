@@ -6,6 +6,7 @@ import { IoLanguageOutline } from "react-icons/io5";
 import { LiaGithub } from "react-icons/lia";
 
 import useIsMobile from "../../../hook/useIsMobile";
+import useIsShort from "../../../hook/useIsShort";
 import { useTheme } from "../../../hook/useTheme";
 
 import { themes } from "../../../data/themes";
@@ -23,8 +24,9 @@ function Footer() {
   const { t, i18n } = useTranslation();
   const { theme, setTheme } = useTheme();
   const [isMobile] = useIsMobile();
+  const isShort = useIsShort();
 
-  if (isMobile) return <></>;
+  if (isMobile || isShort) return <></>;
 
   function changeLanguage(lang) {
     const iso = findLanguageIso(lang);

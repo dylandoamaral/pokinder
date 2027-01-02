@@ -3,15 +3,16 @@ import { useEffect, useState } from "react";
 import useIsMobile from "../../hook/useIsMobile";
 
 import styles from "./LoadingVoteCard.module.css";
+import getBackgroundHeight from "./getBackgroundHeight";
+import useVoteCardRatio from "./useVoteCardRatio";
 
 function LoadingVoteCard({ hasFocus = false, hidden = false }) {
-  const MOBILE_RATIO = 0.75;
-
   const [isMobile] = useIsMobile();
+  const ratio = useVoteCardRatio();
 
   const defaultOpacity = hasFocus ? 1 : hidden ? 0 : 0.3;
-  // The mobile moving part is images taking 432px.
-  const defaultHeight = isMobile ? 617 - 432 + 432 * MOBILE_RATIO : 617;
+  // The compact moving part is images taking 432px.
+  const defaultHeight = 617 - 432 + 432 * ratio;
 
   const defaultBackgroundWidthDesktop = hasFocus ? 380 : 290;
   const defaultBackgroundWidthMobile = defaultBackgroundWidthDesktop - 40;
@@ -19,19 +20,9 @@ function LoadingVoteCard({ hasFocus = false, hidden = false }) {
     ? defaultBackgroundWidthMobile
     : defaultBackgroundWidthDesktop;
 
-  const defaultBackgroundHeightDesktop = hasFocus ? 490 : 370;
-  const defaultBackgroundHeightMobile = defaultBackgroundHeightDesktop * MOBILE_RATIO;
-  const defaultBackgroundHeight = isMobile
-    ? defaultBackgroundHeightMobile
-    : defaultBackgroundHeightDesktop;
-
-  const defaultFusionSizeDesktop = hasFocus ? 288 : 216;
-  const defaultFusionSizeMobile = defaultFusionSizeDesktop * MOBILE_RATIO;
-  const defaultFusionSize = isMobile ? defaultFusionSizeMobile : defaultFusionSizeDesktop;
-
-  const defaultPokemonSizeDesktop = hasFocus ? 144 : 72;
-  const defaultPokemonSizeMobile = defaultPokemonSizeDesktop * MOBILE_RATIO;
-  const defaultPokemonSize = isMobile ? defaultPokemonSizeMobile : defaultPokemonSizeDesktop;
+  const defaultBackgroundHeight = getBackgroundHeight(hasFocus ? 490 : 370, ratio, isMobile);
+  const defaultFusionSize = (hasFocus ? 288 : 216) * ratio;
+  const defaultPokemonSize = (hasFocus ? 144 : 72) * ratio;
 
   const [opacity, setOpacity] = useState(defaultOpacity);
   const [backgroundWidth, setBackgroundWidth] = useState(defaultBackgroundWidth);

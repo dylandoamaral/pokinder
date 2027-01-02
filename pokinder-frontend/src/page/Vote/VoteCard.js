@@ -15,18 +15,19 @@ import Type from "../../component/atom/Type/Type";
 
 import styles from "./VoteCard.module.css";
 import VoteCardReference from "./VoteCardReference";
+import getBackgroundHeight from "./getBackgroundHeight";
+import useVoteCardRatio from "./useVoteCardRatio";
 
 function VoteCard({ fusion, transition, onReferenceButtonClick, hasFocus = false }) {
   const { t } = useTranslation();
   const { isUser } = useAuthentication();
 
-  const MOBILE_RATIO = 0.75;
-
   const [isMobile] = useIsMobile();
+  const ratio = useVoteCardRatio();
 
   const defaultOpacity = hasFocus ? 1 : 0.3;
-  // NOTE: The mobile moving part is images taking 432px.
-  const defaultHeight = isMobile ? 617 - 432 + 432 * MOBILE_RATIO : 617;
+  // NOTE: The compact moving part is images taking 432px.
+  const defaultHeight = 617 - 432 + 432 * ratio;
 
   const defaultBackgroundWidthDesktop = hasFocus ? 380 : 290;
   const defaultBackgroundWidthMobile = defaultBackgroundWidthDesktop - 40;
@@ -34,21 +35,12 @@ function VoteCard({ fusion, transition, onReferenceButtonClick, hasFocus = false
     ? defaultBackgroundWidthMobile
     : defaultBackgroundWidthDesktop;
 
-  const defaultBackgroundHeightDesktop = hasFocus ? 490 : 370;
-  const defaultBackgroundHeightMobile = defaultBackgroundHeightDesktop * MOBILE_RATIO;
-  const defaultBackgroundHeight = isMobile
-    ? defaultBackgroundHeightMobile
-    : defaultBackgroundHeightDesktop;
+  const defaultBackgroundHeight = getBackgroundHeight(hasFocus ? 490 : 370, ratio, isMobile);
+  const defaultFusionSize = (hasFocus ? 288 : 216) * ratio;
+  const defaultPokemonSize = (hasFocus ? 144 : 72) * ratio;
 
-  const defaultFusionSizeDesktop = hasFocus ? 288 : 216;
-  const defaultFusionSizeMobile = defaultFusionSizeDesktop * MOBILE_RATIO;
-  const defaultFusionSize = isMobile ? defaultFusionSizeMobile : defaultFusionSizeDesktop;
-
-  const defaultPokemonSizeDesktop = hasFocus ? 144 : 72;
-  const defaultPokemonSizeMobile = defaultPokemonSizeDesktop * MOBILE_RATIO;
-  const defaultPokemonSize = isMobile ? defaultPokemonSizeMobile : defaultPokemonSizeDesktop;
-
-  const defaultReferenceTopPosition = isMobile ? 150 : 144;
+  // NOTE: Follow the top of the background, which is 127px below the top of the full card.
+  const defaultReferenceTopPosition = isMobile ? 150 : 127 * ratio + 17;
   const defaultReferenceLeftPosition = isMobile
     ? defaultBackgroundWidthMobile - 24
     : defaultBackgroundWidthDesktop - 16;
