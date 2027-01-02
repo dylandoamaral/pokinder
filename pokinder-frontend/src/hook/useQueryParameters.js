@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 
 export default function useQueryParameters() {
@@ -28,5 +29,11 @@ export default function useQueryParameters() {
     setSearchParamsDefault(sanitizeParameters(newParameters));
   }
 
-  return [sanitizeParameters(objectifyParameters(searchParamsDefault)), setParameters];
+  // NOTE: keep the same object until the url changes, so it can be used as a dependency.
+  const parameters = useMemo(
+    () => sanitizeParameters(objectifyParameters(searchParamsDefault)),
+    [searchParamsDefault],
+  );
+
+  return [parameters, setParameters];
 }
