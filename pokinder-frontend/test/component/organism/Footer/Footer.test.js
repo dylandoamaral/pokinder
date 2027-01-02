@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 import { resizeScreen } from "../../../utils/screen";
 
@@ -25,5 +25,20 @@ describe("Test cases for Footer", () => {
     );
 
     expect(screen.queryByText("Github") !== null).toBe(expected);
+  });
+
+  it("Theme should be chosen with buttons", () => {
+    resizeScreen(1920, 950);
+    render(
+      <ThemeProvider>
+        <Footer />
+      </ThemeProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Theme" }));
+    fireEvent.click(screen.getByRole("button", { name: "superball" }));
+
+    expect(screen.getByRole("button", { name: "superball", pressed: true })).toBeTruthy();
+    expect(document.documentElement.getAttribute("theme")).toBe("superball");
   });
 });

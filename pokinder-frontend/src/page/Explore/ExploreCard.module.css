@@ -46,6 +46,19 @@
   }
 }
 
+.flipButton {
+  position: absolute;
+  inset: 0;
+
+  padding: 0;
+  border: none;
+  border-radius: inherit;
+  background: none;
+  cursor: inherit;
+  /* NOTE: the overflow of the list hides an outline drawn outside of a card. */
+  outline-offset: -4px;
+}
+
 .front,
 .back {
   width: calc(var(--card-width) - var(--card-padding-width) * 2 - var(--card-border-width) * 2);

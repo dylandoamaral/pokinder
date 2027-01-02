@@ -99,7 +99,9 @@ export const ExploreCard = memo(function ExploreCard({
           }}
           onClick={toggleFlipped}
         >
-          <div className={styles.front}>
+          {/* NOTE: its clicks are handled by the container, as the ones on the rest of the card. */}
+          <button className={styles.flipButton} aria-label={fusionName} aria-expanded={flipped} />
+          <div className={styles.front} inert={flipped}>
             <div className={styles.illustration}>
               <Sprite
                 filename={fusionId}
@@ -116,7 +118,7 @@ export const ExploreCard = memo(function ExploreCard({
             {children}
           </div>
 
-          <div className={styles.back}>
+          <div className={styles.back} inert={!flipped}>
             <div className={styles.buttons}>
               <Button
                 title={t("More information")}

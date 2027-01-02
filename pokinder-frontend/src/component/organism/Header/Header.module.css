@@ -39,6 +39,15 @@
   display: inline-block;
 }
 
+.menuButton {
+  display: flex;
+  padding: 0;
+  border: none;
+  border-radius: 100%;
+  background: none;
+  cursor: pointer;
+}
+
 .guest {
   display: flex;
   align-items: center;

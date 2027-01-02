@@ -1,6 +1,5 @@
-import { AnimatePresence } from "motion/react";
 import * as motion from "motion/react-m";
-import { forwardRef, useState } from "react";
+import { forwardRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   MdOutlineAdminPanelSettings,
@@ -31,12 +30,10 @@ const Menu = forwardRef(function Menu({ onClose }, ref) {
   const { isUser, isAdmin, username, disconnect } = useAuthentication();
   const navigate = useNavigate();
 
-  const [isOpen, setIsOpen] = useState(false);
-
   const [showLanguageMenu, toggleShowLanguageMenu] = useToggle(false);
   const [showThemeMenu, toggleShowThemeMenu] = useToggle(false);
 
-  function MenuHeader() {
+  function renderHeader() {
     return (
       <div className={styles.header}>
         <Avatar />
@@ -48,7 +45,7 @@ const Menu = forwardRef(function Menu({ onClose }, ref) {
     );
   }
 
-  function MenuItemLanguage() {
+  function renderLanguageItem() {
     return (
       <MenuItem
         name={t("Language")}
@@ -59,7 +56,7 @@ const Menu = forwardRef(function Menu({ onClose }, ref) {
     );
   }
 
-  function MenuItemTheme() {
+  function renderThemeItem() {
     return (
       <MenuItem
         name={t("Theme")}
@@ -70,36 +67,24 @@ const Menu = forwardRef(function Menu({ onClose }, ref) {
     );
   }
 
-  function MenuContainer({ children }) {
-    const variants = {
-      hidden: { height: 0 },
-      visible: { height: "auto" },
-    };
-
+  function renderContainer(items) {
     return (
       <motion.div
         className={styles.container}
-        key="menu"
         ref={ref}
-        variants={variants}
-        initial={isOpen ? "visible" : "hidden"}
-        animate="visible"
+        initial={{ height: 0 }}
+        animate={{ height: "auto" }}
         transition={{ duration: 0.2, ease: "easeIn" }}
-        onAnimationComplete={() => setIsOpen(true)}
         data-blocks-shortcuts
       >
-        <MenuHeader />
-        <Separator transparent />
-        {children}
-        {/* NOTE: Animation on exit don't work for an obscure reason. */}
-        <AnimatePresence>
-          {showLanguageMenu && (
-            <MenuSubMenuLanguage key="submenu-language" onClose={toggleShowLanguageMenu} />
-          )}
-        </AnimatePresence>
-        <AnimatePresence>
-          {showThemeMenu && <MenuSubMenuTheme key="submenu-theme" onClose={toggleShowThemeMenu} />}
-        </AnimatePresence>
+        {/* NOTE: a submenu covers the items, so they must not be reachable with the keyboard. */}
+        <div className={styles.items} inert={showLanguageMenu || showThemeMenu}>
+          {renderHeader()}
+          <Separator transparent />
+          {items}
+        </div>
+        {showLanguageMenu && <MenuSubMenuLanguage onClose={toggleShowLanguageMenu} />}
+        {showThemeMenu && <MenuSubMenuTheme onClose={toggleShowThemeMenu} />}
       </motion.div>
     );
   }
@@ -122,26 +107,26 @@ const Menu = forwardRef(function Menu({ onClose }, ref) {
   }
 
   function renderGuestMenu() {
-    return (
-      <MenuContainer>
+    return renderContainer(
+      <>
         {renderNavigationItems()}
-        <MenuItemLanguage />
-        <MenuItemTheme />
+        {renderLanguageItem()}
+        {renderThemeItem()}
         <Separator transparent />
         <MenuItem name={t("Log In")} icon={<MdOutlineLogin />} to="/login" />
-      </MenuContainer>
+      </>,
     );
   }
 
   function renderUserMenu() {
-    return (
-      <MenuContainer>
+    return renderContainer(
+      <>
         {renderNavigationItems()}
         <MenuItem name={t("Settings")} icon={<MdOutlineSettings />} to="/settings" />
         <MenuItem name={t("Proposals")} icon={<MdOutlineHowToVote />} to="/proposals" />
         <Separator transparent />
-        <MenuItemLanguage />
-        <MenuItemTheme />
+        {renderLanguageItem()}
+        {renderThemeItem()}
         <Separator transparent />
         <MenuItem
           name={t("Log Out")}
@@ -152,7 +137,7 @@ const Menu = forwardRef(function Menu({ onClose }, ref) {
             navigate("/");
           }}
         />
-      </MenuContainer>
+      </>,
     );
   }
 

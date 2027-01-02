@@ -34,12 +34,14 @@ function renderUpvotedCard(postVote) {
   return requests;
 }
 
-// NOTE: the vote buttons come first, in this order, and only the current choice has an icon.
 function getVoteButtons() {
-  const [downvote, favorite, upvote] = screen.getAllByRole("button");
-  return { downvote, favorite, upvote };
+  return {
+    downvote: screen.getByRole("button", { name: "Downvote" }),
+    upvote: screen.getByRole("button", { name: "Upvote" }),
+  };
 }
 
+// NOTE: only the current choice has an icon.
 function isSelected(button) {
   return button.querySelector("svg") !== null;
 }

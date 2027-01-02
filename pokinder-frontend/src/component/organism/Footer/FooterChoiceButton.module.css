@@ -8,6 +8,10 @@
 }
 
 .item {
+  border: none;
+  background: none;
+  font-family: inherit;
+  text-align: left;
   cursor: pointer;
   padding: 5px;
   color: var(--font-foreground-color);

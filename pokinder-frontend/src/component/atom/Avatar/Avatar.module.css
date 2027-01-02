@@ -5,8 +5,6 @@
 
   background-color: var(--avatar-background-color);
   color: var(--avatar-color);
-
-  cursor: pointer;
 }
 
 @media (max-width: 560px) {

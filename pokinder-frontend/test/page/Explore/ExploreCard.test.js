@@ -57,4 +57,18 @@ describe("Test cases for ExploreCard component", () => {
     expect(link.target).toBe("_blank");
     expect(link.rel).toContain("noopener");
   });
+
+  it("Only the visible side of the card should be reachable", () => {
+    renderExploreCard();
+    const card = screen.getByRole("button", { name: "Pikasaur" });
+    const link = screen.getByRole("link", { name: "More information" });
+    expect(card.getAttribute("aria-expanded")).toBe("false");
+    expect(link.closest("[inert]")).not.toBeNull();
+
+    fireEvent.click(card);
+
+    expect(card.getAttribute("aria-expanded")).toBe("true");
+    expect(link.closest("[inert]")).toBeNull();
+    expect(screen.getByText("Pikasaur").closest("[inert]")).not.toBeNull();
+  });
 });

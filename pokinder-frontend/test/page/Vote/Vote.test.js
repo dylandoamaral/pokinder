@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "react-query";
 import { MemoryRouter } from "react-router-dom";
 
 import { failWithNetworkError, mockBackend } from "../../utils/backend";
+import { buildToken } from "../../utils/token";
 
 import Vote from "../../../src/page/Vote/Vote";
 
@@ -49,6 +50,7 @@ async function renderVote({
     "GET /fusion/draw": draw,
     "GET /account/check": () => ({}),
     "POST /vote": postVote,
+    "GET /reference_family": () => ({ data: [] }),
   });
 
   const view = render(
@@ -123,6 +125,21 @@ describe("Test cases for Vote page", () => {
     expect(screen.getByRole("link", { name: "Pikachu and Bulbasaur fusion" }).href).toContain(
       "/2.1/",
     );
+  });
+
+  it("User should be able to open the reference proposal form", async () => {
+    localStorage.setItem("pokinderToken", buildToken({ account_id: "1", username: "Red" }));
+    await renderVote();
+
+    fireEvent.click(screen.getByRole("button", { name: "Propose reference" }));
+
+    expect(await screen.findByText("Family")).not.toBeNull();
+  });
+
+  it("Guest should not be able to propose a reference", async () => {
+    await renderVote();
+
+    expect(screen.getByRole("button", { name: "Propose reference" }).disabled).toBe(true);
   });
 
   // NOTE: the vote is sent at the end of the swipe animation, which doesn't play in this case.

@@ -96,19 +96,24 @@ function VoteCard({ fusion, transition, onReferenceButtonClick, hasFocus = false
     if (!isUser) {
       return (
         <Tooltip text={t("Connect to propose a reference")}>
-          <div className={`${styles.referenceButton} ${styles.referenceButtonLocked}`}>
+          <button
+            className={`${styles.referenceButton} ${styles.referenceButtonLocked}`}
+            aria-label={t("Propose reference")}
+            disabled
+          >
             <FaPlus className={styles.referenceButtonIcon} />
-          </div>
+          </button>
         </Tooltip>
       );
     } else {
       return (
-        <div
+        <button
           className={`${styles.referenceButton} ${styles.referenceButtonUnlocked}`}
           onClick={() => onReferenceButtonClick()}
+          aria-label={t("Propose reference")}
         >
           <FaPlus className={styles.referenceButtonIcon} />
-        </div>
+        </button>
       );
     }
   }

@@ -25,9 +25,9 @@ function MenuItem({ name, icon, to, onClick, show = true, hasChevron = false }) 
   }
 
   return (
-    <div className={styles.container} onClick={onClick}>
+    <button className={styles.container} onClick={onClick}>
       {content}
-    </div>
+    </button>
   );
 }
 
