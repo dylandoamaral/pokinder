@@ -13,6 +13,7 @@ from uuid import uuid4  # noqa: E402
 
 from httpx import ASGITransport, AsyncClient  # noqa: E402
 from litestar.stores.memory import MemoryStore  # noqa: E402
+from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import (  # noqa: E402
     AsyncConnection,
     AsyncSession,
@@ -66,6 +67,21 @@ def session_maker(connection: AsyncConnection) -> async_sessionmaker[AsyncSessio
 async def session(session_maker: async_sessionmaker[AsyncSession]) -> AsyncIterator[AsyncSession]:
     async with session_maker() as session:
         yield session
+
+
+@pytest.fixture()
+async def committed_session_maker(
+    postgres_connection_string: str,
+) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
+    """Each session has its own connection and really commits, to test simultaneous requests."""
+    engine = create_async_engine(postgres_connection_string, poolclass=NullPool)
+
+    yield async_sessionmaker(engine, expire_on_commit=False)
+
+    async with engine.begin() as connection:
+        await connection.execute(text("TRUNCATE fusion, pokemon CASCADE"))
+
+    await engine.dispose()
 
 
 @pytest.fixture()
