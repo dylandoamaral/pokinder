@@ -21,7 +21,7 @@ from src.component.reference_proposal.reference_proposal_table import (
 from src.component.vote import Vote, VoteType
 from src.utils.sqlalchemy import BaseTable
 
-DEFAULT_PASSWORD = "password"  # noqa: S105
+DEFAULT_PASSWORD = "Password-1"  # noqa: S105
 
 
 class Factory:

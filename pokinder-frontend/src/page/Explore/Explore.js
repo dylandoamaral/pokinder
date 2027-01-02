@@ -1,14 +1,16 @@
 import { Suspense, lazy } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation } from "react-router-dom";
 
 import useQueryParameters from "../../hook/useQueryParameters";
 
+import Heading from "../../component/atom/Heading/Heading";
 import Page from "../../component/organism/Page/Page";
 
 import styles from "./Explore.module.css";
 import ExploreMenu from "./ExploreMenu";
+import { getIndexing } from "./indexing";
 import { MODE_HISTORY, MODE_POKEDEX, MODE_RANKING, MODE_REFERENCE } from "./modes";
+import { getSummary } from "./summary";
 
 const ExploreHistoryCards = lazy(() => import("./History/ExploreHistoryCards"));
 const ExplorePokedexCards = lazy(() => import("./Pokedex/ExplorePokedexCards"));
@@ -17,14 +19,9 @@ const ExploreReferenceCards = lazy(() => import("./Reference/ExploreReferenceCar
 
 export default function Explore() {
   const { t } = useTranslation();
-  const location = useLocation();
 
   const [parameters, setParameters] = useQueryParameters();
   const currentMode = parameters.mode || MODE_RANKING;
-  const canonical =
-    currentMode === MODE_RANKING || currentMode === MODE_REFERENCE
-      ? `https://pokinder.com${location.pathname}${location.search}`
-      : undefined;
 
   function setCurrentMode(mode) {
     setParameters({ ...parameters, mode: mode });
@@ -69,6 +66,7 @@ export default function Explore() {
 
   const defaultFilters = getDefaultFilters();
   const filters = getFilters(defaultFilters);
+  const { canonical, noindex } = getIndexing(currentMode, filters, defaultFilters);
 
   function renderCards() {
     switch (currentMode) {
@@ -85,14 +83,17 @@ export default function Explore() {
     }
   }
 
+  const { title, description } = getSummary(t, currentMode, filters, defaultFilters);
+
   return (
     <Page
-      name={t("Explore")}
-      description="Browse Pokémon Infinite Fusion sprites, rankings, Pokédex entries, and community favorites."
+      name={title}
+      description={description}
       canonical={canonical}
-      noindex={false}
+      noindex={noindex}
       overflow={"scroll"}
     >
+      <Heading visuallyHidden>{t("Explore")}</Heading>
       <div className={styles.container}>
         <ExploreMenu
           currentMode={currentMode}

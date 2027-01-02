@@ -8,7 +8,7 @@ from src.utils.sqlalchemy import BaseTable, UUIDPrimaryKey, build_created_at_col
 
 
 class Creator(BaseTable, UUIDPrimaryKey):
-    __tablename__ = "creator"  #  type: ignore[assignment]
+    __tablename__ = "creator"  # type: ignore[assignment]
 
     __table_args__ = (UniqueConstraint("name", name="creator_name_should_be_unique"),)
 

@@ -74,7 +74,7 @@ function Header() {
         <div className={styles.left}>
           <Link to="/" className={styles.logo}>
             <Logo />
-            <h1 className={styles.title}>Pokinder</h1>
+            <span className={styles.title}>Pokinder</span>
           </Link>
         </div>
         <div className={`${styles.center} pc_only`}>

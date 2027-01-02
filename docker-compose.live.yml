@@ -27,7 +27,7 @@ services:
 
   postgres-prometheus:
     container_name: pokinder-postgres-prometheus
-    image: quay.io/prometheuscommunity/postgres-exporter:v0.18.1
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1
     restart: unless-stopped
     environment:
       DATA_SOURCE_NAME: "postgresql://postgres:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:5432/${POSTGRES_DB}?sslmode=disable"
@@ -59,11 +59,17 @@ services:
     volumes:
       - "/mnt/minio:/data/minio"
     command: 'minio server /data/minio --console-address ":8900"'
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
     mem_limit: 1g
 
   redis:
     container_name: pokinder-redis
-    image: redis:7.4.1
+    image: redis:8.12.2
     restart: unless-stopped
     ports:
       - '6379:6379'
@@ -78,11 +84,9 @@ services:
     networks:
       - pokinder-network
     healthcheck:
-      test: 
-        - "CMD"
-        - "redis-cli"
-        - "ping"
-      interval: 30s
+      # NOTE: redis-cli succeeds even when Redis answers with an error, hence the check of the answer.
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$${REDIS_PASSWORD}" redis-cli ping | grep -q PONG']
+      interval: 10s
       timeout: 10s
       retries: 5
       start_period: 10s
@@ -90,7 +94,7 @@ services:
 
   grafana:
     container_name: pokinder-grafana
-    image: grafana/grafana:12.3
+    image: grafana/grafana:13.4
     restart: unless-stopped
     ports:
       - "3001:3000"
@@ -100,11 +104,11 @@ services:
       - pokinder-grafana:/var/lib/grafana
     networks:
       - pokinder-network
-    mem_limit: 384m
+    mem_limit: 512m
 
   prometheus:
     container_name: pokinder-prometheus
-    image: prom/prometheus:v3.7.1
+    image: prom/prometheus:v3.17.0
     restart: unless-stopped
     ports:
       - "9090:9090"
@@ -153,6 +157,16 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # NOTE: the API rejects the requests using another host, such as localhost.
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://backend:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      # NOTE: the migrations run before the API starts.
+      start_period: 60s
     mem_limit: 2g
 
   frontend:
@@ -171,6 +185,12 @@ services:
     image: pokinder-frontend:${VERSION}
     networks:
       - pokinder-network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
     mem_limit: 128m
 
 volumes:

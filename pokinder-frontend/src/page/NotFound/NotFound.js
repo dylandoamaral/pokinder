@@ -1,9 +1,11 @@
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
+import Heading from "../../component/atom/Heading/Heading";
 import Oak from "../../component/atom/Oak/Oak";
 import Page from "../../component/organism/Page/Page";
 
+import { MODE_HISTORY } from "../Explore/modes";
 import styles from "./NotFound.module.css";
 
 function NotFound() {
@@ -15,6 +17,7 @@ function NotFound() {
       description="The requested Pokinder page could not be found."
       noindex
     >
+      <Heading visuallyHidden>{t("Page not found")}</Heading>
       <Oak>
         <p>
           <Trans t={t} i18nKey="Not found message one">
@@ -31,7 +34,7 @@ function NotFound() {
             </Link>
             ? There, you can contribute to completing your Pokédex by voting for and learning about
             various Pokémon species. Additionally,{" "}
-            <Link className={styles.link} to="/history">
+            <Link className={styles.link} to={`/explore?mode=${MODE_HISTORY}`}>
               reviewing your Pokédex history
             </Link>{" "}
             might unveil past encounters and discoveries, aiding you on your ongoing quest to become

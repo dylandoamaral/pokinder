@@ -6,7 +6,7 @@ import { FaPlus } from "react-icons/fa";
 import { useAuthentication } from "../../hook/useAuthentication";
 import useIsMobile from "../../hook/useIsMobile";
 
-import { getName, getTypes } from "../../utils/pokemon";
+import { getFusionDescription, getName, getTypes } from "../../utils/pokemon";
 import { getDaenaLink } from "../../utils/website";
 
 import Sprite from "../../component/atom/Sprite/Sprite";
@@ -209,7 +209,7 @@ function VoteCard({ fusion, transition, onReferenceButtonClick, hasFocus = false
               type="fusion"
               filename={fusion.id}
               href={getDaenaSpriteLink(fusion)}
-              alt={`Fusion sprite from ${fusion.body_name} and ${fusion.head_name}`}
+              alt={getFusionDescription(t, fusion.head_name, fusion.body_name, fusion.creators)}
               eager={true}
               fetchPriority={fetchPriority}
             />

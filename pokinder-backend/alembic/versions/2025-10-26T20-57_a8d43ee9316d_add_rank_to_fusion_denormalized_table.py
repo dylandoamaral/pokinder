@@ -43,8 +43,7 @@ def upgrade() -> None:
 
     op.create_index("index_fusion_denormalized_vote_rank", "fusion_denormalized", ["vote_rank"], unique=False)
 
-    op.execute(
-        """
+    op.execute("""
         CREATE OR REPLACE FUNCTION refresh_fusion_denormalized()
         RETURNS void AS $$
         BEGIN
@@ -146,8 +145,7 @@ def upgrade() -> None:
                 body.pokedex_id;
         END;
         $$ LANGUAGE plpgsql;
-        """
-    )
+        """)
 
     op.execute("SELECT refresh_fusion_denormalized()")
     op.execute("SELECT cron.schedule('refresh_fusion_hourly','0 * * * *',$$SELECT refresh_fusion_denormalized();$$);")
@@ -175,8 +173,7 @@ def downgrade() -> None:
 
     op.create_index("index_fusion_denormalized_vote_count", "fusion_denormalized", ["vote_count"], unique=False)
 
-    op.execute(
-        """
+    op.execute("""
         CREATE OR REPLACE FUNCTION refresh_fusion_denormalized()
         RETURNS void AS $$
         BEGIN
@@ -263,11 +260,9 @@ def downgrade() -> None:
                 body.pokedex_id;
         END;
         $$ LANGUAGE plpgsql;
-        """
-    )
+        """)
 
-    op.execute(
-        """
+    op.execute("""
         CREATE OR REPLACE FUNCTION update_fusion_denormalized_on_fusion_change()
         RETURNS TRIGGER AS $$
         BEGIN
@@ -275,17 +270,14 @@ def downgrade() -> None:
             RETURN NEW;
         END;
         $$ LANGUAGE plpgsql;
-    """
-    )
+    """)
 
-    op.execute(
-        """
+    op.execute("""
         CREATE TRIGGER trigger_update_fusion_denormalized_on_fusion_change
         AFTER UPDATE OF path, vote_count, vote_score, is_removed ON fusion
         FOR EACH ROW
         EXECUTE FUNCTION update_fusion_denormalized_on_fusion_change();
-        """
-    )
+        """)
 
     op.execute("SELECT refresh_fusion_denormalized()")
     op.execute("SELECT cron.schedule('refresh_fusion_hourly','0 * * * *',$$SELECT refresh_fusion_denormalized();$$);")

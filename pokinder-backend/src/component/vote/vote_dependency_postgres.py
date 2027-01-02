@@ -14,7 +14,7 @@ class VoteDependencyPostgres(VoteDependency):
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def upsert(self, account_id: UUID, vote_add: VoteAdd) -> None:
+    async def upsert(self, account_id: UUID, vote_add: VoteAdd) -> bool:
         result = await self.session.scalars(
             select(Vote).where(Vote.account_id == account_id, Vote.fusion_id == vote_add.fusion_id)
         )
@@ -56,6 +56,8 @@ class VoteDependencyPostgres(VoteDependency):
 
         await self.session.flush()
         await self.session.commit()
+
+        return maybe_old_vote is None
 
 
 def use_vote_dependency_postgres(db_session: AsyncSession) -> VoteDependency:

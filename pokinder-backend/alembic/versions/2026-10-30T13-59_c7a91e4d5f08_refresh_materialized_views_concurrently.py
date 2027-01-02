@@ -20,15 +20,13 @@ depends_on: Union[str, Sequence[str], None] = None
 def _reschedule(jobname: str, schedule: str, view: str, concurrently: bool) -> None:
     options = "CONCURRENTLY " if concurrently else ""
     op.execute(f"DELETE FROM cron.job WHERE jobname = '{jobname}';")
-    op.execute(
-        f"""
+    op.execute(f"""
         SELECT cron.schedule(
             '{jobname}',
             '{schedule}',
             $$REFRESH MATERIALIZED VIEW {options}{view};$$
         );
-        """
-    )
+        """)
 
 
 def upgrade() -> None:

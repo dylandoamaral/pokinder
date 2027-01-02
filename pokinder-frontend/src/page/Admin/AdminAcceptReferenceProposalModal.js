@@ -92,11 +92,7 @@ function AdminAcceptReferenceProposalModal({
     if (form.reference === undefined) return <></>;
     if (form.reference.__isNew__ !== true) return <></>;
 
-    return (
-      <Panel title={t("Source")}>
-        <Input onChange={setSource} />
-      </Panel>
-    );
+    return <Input title={t("Source")} onChange={setSource} />;
   }
 
   function renderExistingReferences() {
@@ -138,7 +134,9 @@ function AdminAcceptReferenceProposalModal({
 
   return (
     <Modal className={styles.container} isVisible={isVisible} onClose={close}>
-      <Heading align="left">{t("Reference validation title")}</Heading>
+      <Heading align="left" level={2}>
+        {t("Reference validation title")}
+      </Heading>
       <Panel title={t("Fusion")}>
         <Sprite
           className={styles.sprite}

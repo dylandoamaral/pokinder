@@ -4,18 +4,17 @@ import {
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useInfiniteQuery } from "react-query";
 import { Navigate } from "react-router-dom";
 
 import { useAuthentication } from "../../hook/useAuthentication";
-
-import { listReferenceProposals } from "../../api/pokinder";
+import useReferenceProposals from "../../hook/useReferenceProposals";
 
 import { getDaenaLink } from "../../utils/website";
 
 import Button, { VARIANT_FILLED_FOREGROUND } from "../../component/atom/Button/Button";
+import Heading from "../../component/atom/Heading/Heading";
 import Loader from "../../component/atom/Loader/Loader";
 import Sprite from "../../component/atom/Sprite/Sprite";
 import Page from "../../component/organism/Page/Page";
@@ -91,7 +90,7 @@ function Proposals() {
 
                 const body =
                   `Important information about the contested proposals (please don't delete the following information from the email):\n` +
-                  ` - proposer id: ${proposal.proposer.id}\n` +
+                  ` - proposer id: ${accountId}\n` +
                   ` - proposal id: ${proposal.id}\n` +
                   ` - proposal status: ${STATUS_LABELS[proposal.status]}\n` +
                   refusedReasonLine +
@@ -108,40 +107,19 @@ function Proposals() {
         ),
       }),
     ];
-  }, [t]);
+  }, [t, accountId]);
 
-  const { data, fetchNextPage, isLoading, isFetching, isFetchingNextPage, hasNextPage } =
-    useInfiniteQuery({
-      queryKey: ["reference_proposals"],
-      queryFn: ({ pageParam }) => {
-        const offset = pageParam || 0;
-        return listReferenceProposals(REFERENCE_PROPOSAL_LIMIT, offset, accountId, undefined, true);
-      },
-      getNextPageParam: (lastPage) => {
-        if (lastPage.records.length < REFERENCE_PROPOSAL_LIMIT) return false;
-        return lastPage.previousOffset + REFERENCE_PROPOSAL_LIMIT;
-      },
-      staleTime: 10 * 60 * 1000,
-      cacheTime: 0,
-    });
-  const [proposals, setProposals] = useState(() => []);
-  useEffect(() => {
-    setProposals(data?.pages.map((page) => page.records).flat() || []);
-  }, [data]);
+  const { proposals, isFetching, onScrollFinish } = useReferenceProposals({
+    limit: REFERENCE_PROPOSAL_LIMIT,
+    proposerId: accountId,
+    isDesc: true,
+  });
 
   const table = useReactTable({
     columns: columns,
     data: proposals,
     getCoreRowModel: getCoreRowModel(),
   });
-
-  function onScrollFinish() {
-    if (isLoading || isFetching || isFetchingNextPage || !hasNextPage) {
-      return;
-    }
-
-    fetchNextPage();
-  }
 
   return (
     <Page
@@ -152,6 +130,7 @@ function Proposals() {
       onScrollFinish={onScrollFinish}
     >
       {!isUser && <Navigate to=".." relative="path"></Navigate>}
+      <Heading visuallyHidden>{t("Proposals")}</Heading>
       <div className={styles.container}>
         <div className={styles.tableContainer}>
           <table className={styles.table}>
@@ -181,7 +160,7 @@ function Proposals() {
             </tbody>
           </table>
         </div>
-        <Loader loading={isFetching || isFetchingNextPage} />
+        <Loader loading={isFetching} />
       </div>
     </Page>
   );

@@ -29,11 +29,11 @@ export async function check() {
 }
 
 export async function refresh(refreshToken) {
-  const params = new URLSearchParams();
+  const body = {
+    refresh_token: refreshToken,
+  };
 
-  params.set("refresh_token", refreshToken);
-
-  const response = await http.post("/account/refresh?" + params.toString());
+  const response = await http.post("/account/refresh/", body);
 
   return response.data;
 }
@@ -55,7 +55,7 @@ export async function changePassword(token, password) {
   await http.post("/account/change_password/", body);
 }
 
-export async function listCreators() {
+export async function listCreatorNames() {
   const response = await http.get("/creator");
 
   return response.data;
@@ -69,42 +69,6 @@ export async function drawFusions(limit) {
   const response = await http.get("/fusion/draw?" + params.toString());
 
   return response.data;
-}
-
-export async function getHistory(filters, limit, offset) {
-  const params = new URLSearchParams();
-
-  if (filters.downvoteEnabled) params.append("vote_types", 1);
-  if (filters.favoriteEnabled) params.append("vote_types", 2);
-  if (filters.upvoteEnabled) params.append("vote_types", 0);
-
-  params.set("head_name_or_category", filters.headNameOrCategory);
-  params.set("body_name_or_category", filters.bodyNameOrCategory);
-  params.set("reference_family_name", filters.referenceFamilyName);
-  params.set("reference_name", filters.referenceName);
-  params.set("creator_name", filters.creatorName);
-  params.set("limit", limit);
-  params.set("offset", offset);
-
-  const response = await http.get("/vote?" + params.toString());
-
-  return { records: response.data, previousOffset: offset };
-}
-
-export async function getRanking(filters, limit, offset) {
-  const params = new URLSearchParams();
-
-  params.set("head_name_or_category", filters.headNameOrCategory);
-  params.set("body_name_or_category", filters.bodyNameOrCategory);
-  params.set("reference_family_name", filters.referenceFamilyName);
-  params.set("reference_name", filters.referenceName);
-  params.set("creator_name", filters.creatorName);
-  params.set("limit", limit);
-  params.set("offset", offset);
-
-  const response = await http.get("/fusion/ranking?" + params.toString());
-
-  return { records: response.data, previousOffset: offset };
 }
 
 export async function getExploreHistoryCount(filters) {

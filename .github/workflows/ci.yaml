@@ -52,7 +52,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           # NOTE: same version as pokinder-frontend/Dockerfile.
-          node-version: "20.9.0"
+          node-version: "24.24.0"
           cache: yarn
           cache-dependency-path: pokinder-frontend/yarn.lock
       - name: Install dependencies
