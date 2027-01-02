@@ -45,6 +45,8 @@ export default function Explore() {
         };
 
         return { ...sharedDefaultFilters, ...specificDefaultFilters };
+      case MODE_POKEDEX:
+        return { ...sharedDefaultFilters, unlockStatus: "All" };
       default:
         return sharedDefaultFilters;
     }

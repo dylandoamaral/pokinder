@@ -82,9 +82,12 @@ async def test_ranking_filters(
 async def test_pokedex_filters(
     session: AsyncSession, account_id: UUID, filters: dict[str, str], expected_paths: set[str]
 ) -> None:
-    pokedex = await ExploreDependencyPostgres(session).list_pokedex(account_id, limit=10, **filters)
+    dependency = ExploreDependencyPostgres(session)
+
+    pokedex = await dependency.list_pokedex(account_id, limit=10, **filters)
 
     assert {fusion.fusion_information.fusion_path for fusion in pokedex} == expected_paths
+    assert await dependency.count_pokedex(account_id, **filters) == len(expected_paths)
 
 
 @filter_cases
@@ -150,6 +153,34 @@ async def test_pokedex_hides_fusions_not_voted_by_the_account(session: AsyncSess
     assert voted.fusion_information.fusion_path == voted_fusion.path
     assert (not_voted.fusion_id, not_voted.has_voted) == (fusion_voted_by_someone_else.id, False)
     assert not_voted.fusion_information is None
+
+
+async def test_pokedex_is_filtered_by_unlocked_fusions(session: AsyncSession, factory: Factory) -> None:
+    account_id = uuid4()
+    pikachu = await factory.create_pokemon("Pikachu")
+    unlocked_fusion = await factory.create_fusion(pikachu)
+    locked_fusion = await factory.create_fusion(pikachu)
+    unlocked_mewtwo = await factory.create_fusion(await factory.create_pokemon("Mewtwo"))
+    for voter_id, fusion in (
+        (account_id, unlocked_fusion),
+        (account_id, unlocked_mewtwo),
+        (uuid4(), unlocked_fusion),
+        (uuid4(), locked_fusion),
+    ):
+        await factory.create_vote(voter_id, fusion)
+    await factory.refresh_fusions()
+    dependency = ExploreDependencyPostgres(session)
+    filters = {"head_name_or_category": "Pikachu"}
+
+    for is_unlocked, expected_ids in (
+        (True, {unlocked_fusion.id}),
+        (False, {locked_fusion.id}),
+        (None, {unlocked_fusion.id, locked_fusion.id}),
+    ):
+        pokedex = await dependency.list_pokedex(account_id, limit=10, is_unlocked=is_unlocked, **filters)
+
+        assert {fusion.fusion_id for fusion in pokedex} == expected_ids
+        assert await dependency.count_pokedex(account_id, is_unlocked, **filters) == len(expected_ids)
 
 
 async def test_pokedex_is_sorted_by_pokemon_and_lists_each_fusion_once(session: AsyncSession, factory: Factory) -> None:

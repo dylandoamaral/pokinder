@@ -11,7 +11,6 @@ import { AuthenticationProvider } from "../../../../src/context/authentication";
 import { initInternationalization } from "../../../../src/context/internationalization";
 import { ThemeProvider } from "../../../../src/context/theme";
 
-const FILTERS = {};
 const USER_TOKEN = buildToken({ account_id: "user-id", username: "Red" });
 
 function buildPokedexFusion(information) {
@@ -39,9 +38,10 @@ function buildPokedexFusion(information) {
   };
 }
 
-function renderPokedex(fusion) {
-  mockBackend({
+function renderPokedex(fusion, filters = {}) {
+  const requests = mockBackend({
     "GET /explore/fusion/count": () => ({ data: 1 }),
+    "GET /explore/pokedex/count": () => ({ data: 1 }),
     "GET /explore/pokedex": () => ({ data: [fusion] }),
     "GET /reference_family": () => ({ data: [] }),
   });
@@ -50,11 +50,13 @@ function renderPokedex(fusion) {
     <ThemeProvider>
       <AuthenticationProvider>
         <QueryClientProvider client={new QueryClient()}>
-          <ExplorePokedexCards filters={FILTERS} />
+          <ExplorePokedexCards filters={filters} />
         </QueryClientProvider>
       </AuthenticationProvider>
     </ThemeProvider>,
   );
+
+  return requests;
 }
 
 beforeAll(() => initInternationalization());
@@ -83,4 +85,21 @@ describe("Test cases for ExplorePokedexCards", () => {
 
     expect(await screen.findByText("Zelda - Link")).toBeTruthy();
   });
+
+  it.each([
+    { unlockStatus: "All", countRoute: "GET /explore/fusion/count", isUnlocked: undefined },
+    { unlockStatus: "Unlocked", countRoute: "GET /explore/pokedex/count", isUnlocked: "true" },
+    { unlockStatus: "Locked", countRoute: "GET /explore/pokedex/count", isUnlocked: "false" },
+  ])(
+    "$unlockStatus status should be applied to the cards and their count",
+    async ({ unlockStatus, countRoute, isUnlocked }) => {
+      const requests = renderPokedex(buildPokedexFusion(), { unlockStatus });
+
+      await screen.findByText("25.1a");
+
+      const cardRequests = requests.filter(({ route }) => route.includes("/explore/"));
+      expect(cardRequests.map(({ route }) => route)).toEqual([countRoute, "GET /explore/pokedex"]);
+      cardRequests.forEach(({ parameters }) => expect(parameters.is_unlocked).toBe(isUnlocked));
+    },
+  );
 });

@@ -1,4 +1,4 @@
-import { getExploreFusionCount, getExplorePokedex } from "../../../api/pokinder";
+import { getExplorePokedex, getExplorePokedexCount } from "../../../api/pokinder";
 
 import { getName, getTypes } from "../../../utils/pokemon";
 
@@ -64,7 +64,7 @@ export default function ExplorePokedexCards({ filters }) {
   }
 
   async function loadItemsCount(filters) {
-    return await getExploreFusionCount(filters);
+    return await getExplorePokedexCount(filters);
   }
 
   return (

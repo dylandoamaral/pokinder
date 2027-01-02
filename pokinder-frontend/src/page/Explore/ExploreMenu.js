@@ -64,6 +64,9 @@ export default function ExploreMenu({
     creatorName: {
       key: "Creator",
     },
+    unlockStatus: {
+      key: "Status",
+    },
     downvoteEnabled: {
       key: "Vote type",
       value: "Downvote",

@@ -23,8 +23,19 @@ export const groupOptions = [
   },
 ];
 
-export const findOptionByValue = (value) => {
-  for (const group of groupOptions) {
+export const unlockStatusOptions = [
+  {
+    label: "Status",
+    options: [
+      { value: "All", label: "All" },
+      { value: "Unlocked", label: "Unlocked" },
+      { value: "Locked", label: "Locked" },
+    ],
+  },
+];
+
+export const findOptionByValue = (value, groups = groupOptions) => {
+  for (const group of groups) {
     const foundOption = group.options.find((option) => option.value === value);
     if (foundOption) {
       return foundOption;
