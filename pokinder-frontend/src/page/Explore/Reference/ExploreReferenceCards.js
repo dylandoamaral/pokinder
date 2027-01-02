@@ -8,7 +8,11 @@ import { v4 as uuidv4 } from "uuid";
 import { useAfterEffect } from "../../../hook/useAfterEffect";
 import useIsMobile from "../../../hook/useIsMobile";
 
-import { getExploreReference, getExploreReferenceCount } from "../../../api/pokinder";
+import {
+  MAXIMUM_LIMIT,
+  getExploreReference,
+  getExploreReferenceCount,
+} from "../../../api/pokinder";
 
 import { getName } from "../../../utils/pokemon";
 
@@ -25,6 +29,10 @@ import {
 import ExploreCardLoading from "../ExploreCardLoading";
 import ExploreReferenceCard from "./ExploreReferenceCard";
 import styles from "./ExploreReferenceCards.module.css";
+import { buildRows } from "./rows";
+
+const TITLE_HEIGHT = 80;
+const LOADED_CARDS = 45;
 
 function List({ width, height, items, state, counts, filters }) {
   const [isMobile] = useIsMobile();
@@ -32,8 +40,9 @@ function List({ width, height, items, state, counts, filters }) {
   const infiniteLoaderRef = useRef(null);
   const queries = useRef({});
 
-  const itemCount = counts.length;
-  const cardsPerRow = calculateCardsPerRow(width, 0, isMobile);
+  // NOTE: a screen narrower than a card still displays one card per row.
+  const cardsPerRow = Math.max(1, calculateCardsPerRow(width, 0, isMobile));
+  const rows = useMemo(() => buildRows(counts, cardsPerRow), [counts, cardsPerRow]);
 
   const requestsPerSecond = 4;
 
@@ -48,18 +57,6 @@ function List({ width, height, items, state, counts, filters }) {
 
   async function loadItems(filters, limit, offset) {
     return await getExploreReference(filters, limit, offset);
-  }
-
-  function getStartIndex(counts, rowIndex) {
-    if (rowIndex === 0) return 0;
-
-    let startIndex = 0;
-
-    for (let i = rowIndex - 1; i >= 0; i--) {
-      startIndex += counts[i]["count"];
-    }
-
-    return startIndex;
   }
 
   function renderAllCard(index, data) {
@@ -99,39 +96,39 @@ function List({ width, height, items, state, counts, filters }) {
     );
   }
 
-  function renderRow(rowIndex, style, cardsPerRow) {
-    const itemCount = counts[rowIndex];
-    const itemsAmount = itemCount["count"];
-    const startIndex = getStartIndex(counts, rowIndex);
+  function renderRow(rowIndex, style) {
+    const { title, startIndex, amount } = rows[rowIndex];
 
-    const cardIndexes = Array.from({ length: itemsAmount }, (_, i) => i + startIndex);
+    if (title !== undefined) {
+      return (
+        <div className={styles.title} style={style}>
+          <Heading align="left" level={2}>
+            {title}
+          </Heading>
+        </div>
+      );
+    }
+
+    const cardIndexes = Array.from({ length: amount }, (_, i) => i + startIndex);
     // NOTE: used for the last row to align cards.
     const phantomIndexes = Array.from(
-      { length: cardsPerRow - (itemsAmount % cardsPerRow) },
-      (_, i) => i + startIndex + itemsAmount,
+      { length: cardsPerRow - amount },
+      (_, i) => i + startIndex + amount,
     );
 
     return (
-      <div className={styles.row} style={{ ...style, "--card-gap": `${cardGap}px` }}>
-        <Heading align="left" level={2}>
-          {itemCount["reference_family_name"]}
-        </Heading>
-        <div className={styles.cards}>
-          {cardIndexes.map((index) => renderAllCard(index, items[index]))}
-          {phantomIndexes.map((index) => (
-            <div key={index} style={{ width: `${CARD_WIDTH}px` }} />
-          ))}
-        </div>
+      <div className={styles.cards} style={{ ...style, "--card-gap": `${cardGap}px` }}>
+        {cardIndexes.map((index) => renderAllCard(index, items[index]))}
+        {phantomIndexes.map((index) => (
+          <div key={index} style={{ width: `${CARD_WIDTH}px` }} />
+        ))}
       </div>
     );
   }
 
-  function getItemSize(index) {
-    const itemsAmount = counts[index]["count"];
-    const rowAmount = Math.ceil(itemsAmount / cardsPerRow);
-    const titleSize = 80;
-
-    return CARD_HEIGHT * rowAmount + cardGap * (rowAmount - 1) + titleSize;
+  function getItemSize(rowIndex) {
+    // NOTE: the gap is already below the cards of the previous family.
+    return rows[rowIndex].title === undefined ? CARD_HEIGHT + cardGap : TITLE_HEIGHT - cardGap;
   }
 
   // NOTE: The goal is to delay query when we reach more than {requestsPerSecond} per secondes.
@@ -153,22 +150,28 @@ function List({ width, height, items, state, counts, filters }) {
     return farAwayQuery["startDate"] + 1000;
   }
 
-  async function loadMoreItems(startIndex, stopIndex) {
+  async function loadMoreItems(startRowIndex, stopRowIndex) {
+    const stopRow = rows[stopRowIndex];
+    const firstCard = rows[startRowIndex].startIndex;
+    const lastCard = stopRow.startIndex + stopRow.amount;
+    const requests = [];
+
+    for (let offset = firstCard; offset < lastCard; offset += MAXIMUM_LIMIT) {
+      requests.push(loadCards(offset, Math.min(MAXIMUM_LIMIT, lastCard - offset)));
+    }
+
+    await Promise.all(requests);
+  }
+
+  async function loadCards(offset, limit) {
     const now = Date.now();
     const queryId = uuidv4();
     const queryData = { startDate: calculateQueryStartDate(now), status: "IN_PROGRESS" };
 
     queries.current[queryId] = queryData;
 
-    const offset = startIndex;
-    const limit = stopIndex - startIndex + 1;
-
-    const firstCardFetched = getStartIndex(counts, startIndex);
-    const lastCardFetched = getStartIndex(counts, stopIndex) + counts[stopIndex]["count"];
-    const amountCardFetched = lastCardFetched - firstCardFetched;
-
-    for (let index = 0; index < amountCardFetched; index++) {
-      items[index + firstCardFetched] = "WAITING";
+    for (let index = 0; index < limit; index++) {
+      items[index + offset] = "WAITING";
     }
 
     await new Promise((resolve) => setTimeout(resolve, queryData["startDate"] - now));
@@ -176,17 +179,17 @@ function List({ width, height, items, state, counts, filters }) {
     try {
       const data = await loadItems(filters, limit, offset);
 
-      for (let index = 0; index < amountCardFetched; index++) {
-        if (data[index]) items[index + firstCardFetched] = data[index];
-        else items[index + firstCardFetched] = "UNAVAILABLE";
+      for (let index = 0; index < limit; index++) {
+        if (data[index]) items[index + offset] = data[index];
+        else items[index + offset] = "UNAVAILABLE";
       }
 
       queries.current[queryId]["status"] = { status: "DONE" };
     } catch (error) {
       console.error("Error while loading cards:", error);
 
-      for (let index = 0; index < amountCardFetched; index++) {
-        delete items[index + firstCardFetched];
+      for (let index = 0; index < limit; index++) {
+        delete items[index + offset];
       }
 
       // NOTE: the loader ignores a range already requested, forget it to try again on the next scroll.
@@ -194,10 +197,9 @@ function List({ width, height, items, state, counts, filters }) {
     }
   }
 
-  function isItemLoaded(index) {
-    const startIndex = getStartIndex(counts, index);
-
-    return !!items[startIndex];
+  // NOTE: a title follows the state of its first card, otherwise each family would have its own request.
+  function isItemLoaded(rowIndex) {
+    return !!items[rows[rowIndex].startIndex];
   }
 
   return (
@@ -205,22 +207,23 @@ function List({ width, height, items, state, counts, filters }) {
       key={refreshId}
       ref={infiniteLoaderRef}
       isItemLoaded={isItemLoaded}
-      itemCount={itemCount}
+      itemCount={rows.length}
       loadMoreItems={loadMoreItems}
-      minimumBatchSize={5}
-      threshold={5}
+      minimumBatchSize={Math.ceil(LOADED_CARDS / cardsPerRow)}
+      threshold={Math.ceil(LOADED_CARDS / cardsPerRow)}
     >
       {({ onItemsRendered, ref }) => (
         <VariableSizeList
           height={height}
           className={styles.loader}
-          itemCount={itemCount}
+          itemCount={rows.length}
+          estimatedItemSize={CARD_HEIGHT + cardGap}
           itemSize={getItemSize}
           onItemsRendered={onItemsRendered}
           ref={ref}
           width={width}
         >
-          {({ index, style }) => renderRow(index, style, cardsPerRow)}
+          {({ index, style }) => renderRow(index, style)}
         </VariableSizeList>
       )}
     </InfiniteLoader>

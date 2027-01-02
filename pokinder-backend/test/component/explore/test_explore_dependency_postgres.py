@@ -107,8 +107,10 @@ async def test_reference_filters(
     dependency = ExploreDependencyPostgres(session)
 
     references = await dependency.list_references(limit=10, **filters)
+    cards = await dependency.list_reference_cards(limit=10, **filters)
     counts = await dependency.count_references(**filters)
 
+    assert cards == references
     assert {reference.fusion_path for reference in references} == expected_paths
     assert sum(count.count for count in counts) == len(references)
 
@@ -248,6 +250,7 @@ async def test_references_are_sorted_by_family_then_name_then_pokemon(session: A
 
     references = await dependency.list_references(limit=10)
     pages = [await dependency.list_references(limit=1, offset=offset) for offset in range(3)]
+    card_pages = [await dependency.list_reference_cards(limit=3, offset=offset) for offset in (0, 3, 6)]
     counts = await dependency.count_references()
 
     assert [(reference.reference_name, reference.fusion_path) for reference in references] == [
@@ -259,4 +262,5 @@ async def test_references_are_sorted_by_family_then_name_then_pokemon(session: A
         ("Sonic", "2.1"),
     ]
     assert pages == [references[:4], references[4:], []]
+    assert card_pages == [references[:3], references[3:], []]
     assert [(count.reference_family_name, count.count) for count in counts] == [("Nintendo", 4), ("Sega", 2)]

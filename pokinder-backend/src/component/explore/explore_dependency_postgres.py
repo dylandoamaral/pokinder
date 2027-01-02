@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import Select, and_, distinct, func, or_, select
+from sqlalchemy import CTE, ColumnElement, Select, and_, distinct, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.component.account.account_table import Account
@@ -352,18 +352,15 @@ class ExploreDependencyPostgres(ExploreDependency):
         results = await self.session.execute(query)
         return [ExploreReferenceCount(result[0], result[1]) for result in results]
 
-    async def list_references(
+    def __select_reference_links(
         self,
-        limit: int,
-        offset: int = 0,
-        head_name_or_category: str | None = None,
-        body_name_or_category: str | None = None,
-        reference_family_name: str | None = None,
-        reference_name: str | None = None,
-        creator_name: str | None = None,
-    ) -> list[ExploreReference]:
-        # NOTE: select the families of the page from the links only, to read and sort just the cards of this page.
-        links = (
+        head_name_or_category: str | None,
+        body_name_or_category: str | None,
+        reference_family_name: str | None,
+        reference_name: str | None,
+        creator_name: str | None,
+    ) -> Select:
+        query = (
             select(
                 FusionReference.c.fusion_id,
                 FusionReference.c.reference_id,
@@ -376,18 +373,20 @@ class ExploreDependencyPostgres(ExploreDependency):
             .join(Reference.family)
         )
 
-        links = self.__filter_fusion(links, head_name_or_category, body_name_or_category, creator_name)
-        links = self.__filter_reference(links, reference_family_name, reference_name)
-        links = links.cte()
+        query = self.__filter_fusion(query, head_name_or_category, body_name_or_category, creator_name)
+        return self.__filter_reference(query, reference_family_name, reference_name)
 
-        reference_family_names = (
-            select(links.c.reference_family_name)
-            .group_by(links.c.reference_family_name)
-            .order_by(links.c.reference_family_name)
-            .offset(offset)
-            .limit(limit)
+    def __order_references(self, query: Select, reference_family_name: ColumnElement[str]) -> Select:
+        return query.order_by(
+            reference_family_name,
+            Reference.name,
+            FusionDenormalized.head_pokedex_id,
+            FusionDenormalized.body_pokedex_id,
+            FusionDenormalized.path,
+            FusionDenormalized.id,
         )
 
+    def __select_references(self, links: CTE) -> Select:
         query = (
             select(
                 FusionDenormalized.id,
@@ -407,17 +406,11 @@ class ExploreDependencyPostgres(ExploreDependency):
             .join(Reference, links.c.reference_id == Reference.id)
             .join(ReferenceProposal, ReferenceProposal.id == links.c.reference_proposal_id)
             .join(Account, Account.id == ReferenceProposal.proposer_id)
-            .filter(links.c.reference_family_name.in_(reference_family_names))
-            .order_by(
-                links.c.reference_family_name,
-                Reference.name,
-                FusionDenormalized.head_pokedex_id,
-                FusionDenormalized.body_pokedex_id,
-                FusionDenormalized.path,
-                FusionDenormalized.id,
-            )
         )
 
+        return self.__order_references(query, links.c.reference_family_name)
+
+    async def __fetch_references(self, query: Select) -> list[ExploreReference]:
         result = await self.session.execute(query)
         instances = result.all()
 
@@ -441,6 +434,59 @@ class ExploreDependencyPostgres(ExploreDependency):
             )
 
         return objects
+
+    async def list_references(
+        self,
+        limit: int,
+        offset: int = 0,
+        head_name_or_category: str | None = None,
+        body_name_or_category: str | None = None,
+        reference_family_name: str | None = None,
+        reference_name: str | None = None,
+        creator_name: str | None = None,
+    ) -> list[ExploreReference]:
+        # NOTE: select the families of the page from the links only, to read and sort just the cards of this page.
+        links = self.__select_reference_links(
+            head_name_or_category,
+            body_name_or_category,
+            reference_family_name,
+            reference_name,
+            creator_name,
+        ).cte()
+
+        reference_family_names = (
+            select(links.c.reference_family_name)
+            .group_by(links.c.reference_family_name)
+            .order_by(links.c.reference_family_name)
+            .offset(offset)
+            .limit(limit)
+        )
+
+        query = self.__select_references(links).filter(links.c.reference_family_name.in_(reference_family_names))
+
+        return await self.__fetch_references(query)
+
+    async def list_reference_cards(
+        self,
+        limit: int,
+        offset: int = 0,
+        head_name_or_category: str | None = None,
+        body_name_or_category: str | None = None,
+        reference_family_name: str | None = None,
+        reference_name: str | None = None,
+        creator_name: str | None = None,
+    ) -> list[ExploreReference]:
+        # NOTE: select the page from the links only, to avoid sorting all the columns of all the cards.
+        links = self.__select_reference_links(
+            head_name_or_category,
+            body_name_or_category,
+            reference_family_name,
+            reference_name,
+            creator_name,
+        )
+        links = self.__order_references(links, ReferenceFamily.name).offset(offset).limit(limit).cte()
+
+        return await self.__fetch_references(self.__select_references(links))
 
 
 def use_explore_dependency_postgres(db_session: AsyncSession) -> ExploreDependency:

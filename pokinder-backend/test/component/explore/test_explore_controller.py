@@ -27,7 +27,7 @@ async def test_history_is_filtered_by_vote_type_and_name(client: AsyncClient, fa
     assert count.json() == 1
 
 
-@pytest.mark.parametrize("path", ["/explore/reference", "/explore/reference/count"])
+@pytest.mark.parametrize("path", ["/explore/reference", "/explore/reference/card", "/explore/reference/count"])
 async def test_references_are_cached_for_everyone_by_filter(client: AsyncClient, factory: Factory, path: str) -> None:
     account = await factory.create_account()
     nintendo = await factory.create_reference_family("Nintendo")

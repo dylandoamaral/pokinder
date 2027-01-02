@@ -183,7 +183,7 @@ export async function getExploreReference(filters, limit, offset) {
   params.set("limit", limit);
   params.set("offset", offset);
 
-  const response = await http.get("/explore/reference?" + params.toString());
+  const response = await http.get("/explore/reference/card?" + params.toString());
 
   return response.data;
 }

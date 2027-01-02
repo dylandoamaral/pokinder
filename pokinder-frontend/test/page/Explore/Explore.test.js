@@ -47,7 +47,7 @@ describe("Test cases for Explore", () => {
         "GET /explore/reference/count": () => ({
           data: [{ reference_family_name: "Nintendo", count: 1 }],
         }),
-        "GET /explore/reference": () => ({
+        "GET /explore/reference/card": () => ({
           data: [
             {
               ...FUSION,
