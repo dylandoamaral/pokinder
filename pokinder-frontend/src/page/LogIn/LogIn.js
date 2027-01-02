@@ -8,6 +8,7 @@ import { useAuthentication } from "../../hook/useAuthentication";
 import { login } from "../../api/pokinder";
 
 import Button, { VARIANT_FILLED_BACKGROUND } from "../../component/atom/Button/Button";
+import Form from "../../component/atom/Form/Form";
 import Heading from "../../component/atom/Heading/Heading";
 import Input from "../../component/atom/Input/Input";
 import { InputType } from "../../component/atom/Input/Input";
@@ -32,7 +33,7 @@ function LogIn() {
 
   const isFormValid = form.usernameOrEmail !== undefined && form.password !== undefined;
 
-  const { mutate: submit } = useMutation(async () => {
+  const { mutate: submit, isLoading } = useMutation(async () => {
     const tokens = await login(form.usernameOrEmail, form.password);
     setTokens({ token: tokens.token, refreshToken: tokens.refresh });
   });
@@ -45,11 +46,12 @@ function LogIn() {
     >
       {isUser && <Navigate to=".." relative="path"></Navigate>}
       <div className={styles.container}>
-        <div className={styles.form}>
+        <Form className={styles.form} onSubmit={submit}>
           <Heading>{t("Welcome back !")}</Heading>
           <div className={styles.inputs}>
             <Input
               title={t("Username") + " / " + t("Email")}
+              autoComplete="username"
               onChange={setUsernameOrEmail}
               foreground={false}
               forceSpacer
@@ -57,6 +59,7 @@ function LogIn() {
             <Input
               title={t("Password")}
               type={InputType.Password}
+              autoComplete="current-password"
               onChange={setPassword}
               foreground={false}
             />
@@ -68,8 +71,8 @@ function LogIn() {
           <Button
             title={t("Log In")}
             variant={VARIANT_FILLED_BACKGROUND}
-            disabled={!isFormValid}
-            onClick={submit}
+            disabled={!isFormValid || isLoading}
+            type="submit"
           />
           <span className={styles.footer}>
             {t("New here ?")}{" "}
@@ -78,7 +81,7 @@ function LogIn() {
               {t("Sign Up")}
             </Link>
           </span>
-        </div>
+        </Form>
       </div>
     </Page>
   );

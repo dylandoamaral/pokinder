@@ -9,6 +9,8 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./index.css";
 
+import { shouldRetryQuery } from "./api/retry";
+
 import UnexpectedError from "./page/UnexpectedError/UnexpectedError";
 
 import Layout from "./component/organism/Layout/Layout";
@@ -34,7 +36,9 @@ const root = ReactDOM.createRoot(document.getElementById("root"));
 
 initInternationalization();
 
-export const queryClient = new QueryClient();
+export const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: shouldRetryQuery } },
+});
 
 const router = createBrowserRouter([
   {

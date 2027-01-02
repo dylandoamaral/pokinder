@@ -26,7 +26,10 @@ class VoteController(Controller):
         notification_dependency: NotificationDependency,
         data: VoteAdd,
     ) -> Response[None]:
-        await vote_dependency.upsert(request.user.id, data)
+        is_new_vote = await vote_dependency.upsert(request.user.id, data)
+
+        if not is_new_vote:
+            return Response(None)
 
         background = None
         total_vote = await statistics_dependency.add_total_vote()

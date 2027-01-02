@@ -20,4 +20,8 @@ export const types = collect(
   import.meta.glob("./type/*.png", { eager: true, query: "?url", import: "default" }),
 );
 
+export const flags = collect(
+  import.meta.glob("./flag/*.svg", { eager: true, query: "?url", import: "default" }),
+);
+
 export { oak };

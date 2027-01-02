@@ -5,6 +5,7 @@ Revises: 181f5be08068
 Create Date: 2023-12-10 19:08:59.044546
 
 """
+
 from typing import Sequence, Union
 
 import litestar

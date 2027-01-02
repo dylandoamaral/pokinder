@@ -13,6 +13,10 @@ updates:
     groups:
       backend:
         update-types: [minor, patch]
+      # NOTE: their versions depend on each other, a major one can't be updated alone.
+      pytest:
+        patterns: [pytest, pytest-asyncio]
+        update-types: [major]
 
   - package-ecosystem: npm
     directory: /pokinder-frontend

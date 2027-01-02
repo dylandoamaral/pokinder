@@ -52,6 +52,7 @@
   font-size: var(--font-size-L);
   line-height: var(--line-height-XS);
   font-weight: bold;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 700px) {

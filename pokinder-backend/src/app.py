@@ -15,6 +15,7 @@ from litestar.contrib.sqlalchemy.plugins import (
 )
 from litestar.contrib.sqlalchemy.plugins.init.config import EngineConfig
 from litestar.di import Provide
+from litestar.exceptions import ValidationException
 from litestar.logging import LoggingConfig
 from litestar.middleware._internal.exceptions import ExceptionHandlerMiddleware
 from litestar.middleware.base import DefineMiddleware
@@ -22,7 +23,6 @@ from litestar.middleware.logging import LoggingMiddlewareConfig
 from litestar.middleware.rate_limit import RateLimitConfig
 from litestar.openapi import OpenAPIConfig
 from litestar.plugins.prometheus import PrometheusConfig, PrometheusController
-from litestar.stores.redis import RedisStore
 
 from src.component.account import AccountController, use_account_dependency_postgres
 from src.component.analytics import (
@@ -62,6 +62,7 @@ from src.utils.env import (
     retrieve_version,
 )
 from src.utils.exceptions import repository_exception_to_http_response
+from src.utils.store import CounterStore
 
 # Per worker; workers x (pool_size + max_overflow) must stay below PostgreSQL max_connections (150 in production).
 sqlalchemy_config = SQLAlchemyAsyncConfig(
@@ -70,7 +71,7 @@ sqlalchemy_config = SQLAlchemyAsyncConfig(
 )
 sqlalchemy_plugin = SQLAlchemyInitPlugin(config=sqlalchemy_config)
 
-redis_store = RedisStore.with_client(url=retrieve_redis_endpoint(), port=6379, db=0)
+redis_store = CounterStore.with_client(url=retrieve_redis_endpoint(), port=6379, db=0)
 cache_store = redis_store.with_namespace("cache")
 statistics_store = redis_store.with_namespace("statistics")
 
@@ -91,6 +92,8 @@ logging_config = LoggingConfig(
     root={"level": "INFO", "handlers": ["queue_listener"]},
     formatters={"standard": {"format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s"}},
     log_exceptions="always",
+    # NOTE: the stack trace of a validation error contains the rejected values, which can be passwords.
+    disable_stack_trace={ValidationException},
 )
 
 prometheus_config = PrometheusConfig(

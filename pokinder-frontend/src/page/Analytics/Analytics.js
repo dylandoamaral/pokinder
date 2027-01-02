@@ -57,14 +57,11 @@ function Analytics() {
   }
 
   return (
-    <Page
-      name={t("Analytics")}
-      description="Gain insights into user and community dynamics."
-      overflow={"scroll"}
-    >
+    <Page name={t("Analytics")} description={t("Analytics description")} overflow={"scroll"}>
+      <Heading visuallyHidden>{t("Analytics")}</Heading>
       <div className={styles.sections}>
         <div className={styles.section}>
-          <Heading>{t("Community statistics")}</Heading>
+          <Heading level={2}>{t("Community statistics")}</Heading>
           <div className={styles.grids}>
             <div className={getGridStyle(3)}>
               <InformationPanel
@@ -148,7 +145,7 @@ function Analytics() {
           </div>
         </div>
         <div className={styles.section}>
-          <Heading>{t("User statistics")}</Heading>
+          <Heading level={2}>{t("User statistics")}</Heading>
           <div className={styles.grids}>
             <div className={getGridStyle(4)}>
               <InformationPanel

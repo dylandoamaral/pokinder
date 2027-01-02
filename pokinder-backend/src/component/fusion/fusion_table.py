@@ -20,7 +20,7 @@ from src.utils.sqlalchemy import (
 
 
 class Fusion(BaseTable, UUIDPrimaryKey):
-    __tablename__ = "fusion"  #  type: ignore[assignment]
+    __tablename__ = "fusion"  # type: ignore[assignment]
 
     __table_args__ = (
         Index("index_fusion_path", "path"),

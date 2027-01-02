@@ -9,7 +9,7 @@ from src.utils.sqlalchemy import BaseTable, UUIDPrimaryKey, build_created_at_col
 
 
 class Pokemon(BaseTable, UUIDPrimaryKey):
-    __tablename__ = "pokemon"  #  type: ignore[assignment]
+    __tablename__ = "pokemon"  # type: ignore[assignment]
 
     __table_args__ = (
         UniqueConstraint("pokedex_id", name="pokemon_pokedex_id_should_be_unique"),

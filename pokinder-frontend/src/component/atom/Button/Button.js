@@ -9,6 +9,7 @@ export const VARIANT_TEXT = "text";
 function Button({
   onClick,
   title,
+  type = "button",
   variant = VARIANT_FILLED_FOREGROUND,
   disabled = false,
   noPadding = false,
@@ -27,6 +28,7 @@ function Button({
 
   return (
     <button
+      type={type}
       className={`${styles.container} ${noPaddingClassName} ${fullWidthClassName}`}
       onClick={handleClick}
       disabled={disabled}

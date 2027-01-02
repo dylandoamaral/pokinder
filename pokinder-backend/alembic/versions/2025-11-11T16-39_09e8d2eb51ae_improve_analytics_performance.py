@@ -21,8 +21,7 @@ def upgrade() -> None:
     op.create_index("index_vote_account_id", "vote", ["account_id"], unique=False)
     op.create_index("index_vote_vote_type", "vote", ["vote_type"], unique=False)
 
-    op.execute(
-        """
+    op.execute("""
         CREATE MATERIALIZED VIEW account_ranking AS
         SELECT 
             ranking.account_id as id,
@@ -35,17 +34,14 @@ def upgrade() -> None:
             GROUP BY vote.account_id
             ORDER BY RANK
         ) AS ranking
-        """
-    )
-    op.execute(
-        """
+        """)
+    op.execute("""
         SELECT cron.schedule(
             'refresh_account_ranking_hourly',
             '30 * * * *',
             $$REFRESH MATERIALIZED VIEW account_ranking;$$
         );
-        """
-    )
+        """)
     op.create_index("index_account_ranking_rank", "account_ranking", ["rank"], unique=False)
 
 

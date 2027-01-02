@@ -9,6 +9,7 @@ import useToggle from "../../hook/useToggle";
 
 import { addVote, check, drawFusions } from "../../api/pokinder";
 
+import Heading from "../../component/atom/Heading/Heading";
 import VoteButton from "../../component/atom/VoteButton/VoteButton";
 import ActionMessage from "../../component/molecule/ActionMessage/ActionMessage";
 import Page from "../../component/organism/Page/Page";
@@ -262,6 +263,7 @@ function Vote() {
       description="Vote on Pokémon Infinite Fusion sprites and help shape community rankings."
       noindex={false}
     >
+      <Heading visuallyHidden>{t("Pokémon Fusion Voting")}</Heading>
       {renderContent()}
     </Page>
   );

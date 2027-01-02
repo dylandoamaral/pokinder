@@ -28,6 +28,9 @@ class ReferenceProposalDependency(Protocol):
     ) -> ReferenceProposal:
         pass
 
+    async def check_proposal_pending(self, proposal_id: UUID) -> None:
+        pass
+
     async def refuse(
         self,
         judge_id: UUID,

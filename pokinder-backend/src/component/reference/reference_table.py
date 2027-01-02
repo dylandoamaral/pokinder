@@ -15,7 +15,7 @@ from src.utils.sqlalchemy import (
 
 
 class Reference(BaseTable, UUIDPrimaryKey):
-    __tablename__ = "reference"  #  type: ignore[assignment]
+    __tablename__ = "reference"  # type: ignore[assignment]
 
     __table_args__ = (
         UniqueConstraint("name", "family_id", name="reference_name_family_id_should_be_unique"),
