@@ -1,3 +1,14 @@
+/**
+ * Simplify a text to search in it, without case, accents and punctuation.
+ */
+export function normalize(text) {
+  return text
+    .normalize("NFD")
+    .replace(/[^\p{L}\p{N}\s]/gu, "")
+    .toLowerCase()
+    .trim();
+}
+
 export function levenshtein(word1, word2) {
   word1 = word1.toLowerCase();
   word2 = word2.toLowerCase();

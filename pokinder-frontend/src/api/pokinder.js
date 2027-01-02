@@ -236,10 +236,10 @@ export async function listReferenceFamilies() {
   return response.data.sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/**
+ * List the references of a family, or of all the families without filter.
+ */
 export async function listReferences(referenceFamilyId, referenceFamilyName) {
-  if (referenceFamilyId === undefined && referenceFamilyName === undefined)
-    return Promise.resolve([]);
-
   const params = new URLSearchParams();
 
   if (referenceFamilyId !== undefined) params.set("reference_family_id", referenceFamilyId);
