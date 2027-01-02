@@ -27,16 +27,16 @@ class ReferenceFamilyDependencyPostgres(ReferenceFamilyDependency):
 
         return await self.cache.get_or_set("all", load)
 
-    async def insert(self, data: ReferenceFamilyInsert) -> ReferenceFamily:
+    async def insert(self, data: ReferenceFamilyInsert, auto_commit: bool = True) -> ReferenceFamily:
         await self.session.execute(
             insert(ReferenceFamily).values(
                 name=data.reference_family_name,
             )
         )
 
-        await self.session.flush()
-        await self.session.commit()
-        await self.cache.invalidate()
+        if auto_commit:
+            await self.session.commit()
+            await self.invalidate_cache()
 
         query = select(ReferenceFamily).where(
             ReferenceFamily.name == data.reference_family_name,
@@ -44,6 +44,9 @@ class ReferenceFamilyDependencyPostgres(ReferenceFamilyDependency):
 
         result = await self.session.scalars(query)
         return result.one()
+
+    async def invalidate_cache(self) -> None:
+        await self.cache.invalidate()
 
 
 def use_reference_family_dependency_postgres(db_session: AsyncSession, request: Request) -> ReferenceFamilyDependency:
