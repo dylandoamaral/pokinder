@@ -248,11 +248,39 @@ class ExploreDependencyPostgres(ExploreDependency):
 
         return objects
 
+    def __filter_unlocked(self, query: Select, account_id: UUID, is_unlocked: bool | None) -> Select:
+        """A fusion is unlocked when the account voted for it."""
+        query = query.outerjoin(Vote, and_(FusionDenormalized.id == Vote.fusion_id, Vote.account_id == account_id))
+
+        if is_unlocked is None:
+            return query
+
+        return query.filter(Vote.fusion_id.is_not(None) if is_unlocked else Vote.fusion_id.is_(None))
+
+    async def count_pokedex(
+        self,
+        account_id: UUID,
+        is_unlocked: bool | None = None,
+        head_name_or_category: str | None = None,
+        body_name_or_category: str | None = None,
+        reference_family_name: str | None = None,
+        reference_name: str | None = None,
+        creator_name: str | None = None,
+    ) -> int:
+        query = select(func.count()).select_from(FusionDenormalized)
+
+        query = self.__filter_unlocked(query, account_id, is_unlocked)
+        query = self.__filter_fusion(query, head_name_or_category, body_name_or_category, creator_name)
+        query = self.__filter_fusion_by_reference(query, reference_family_name, reference_name)
+
+        return await self.session.scalar(query)
+
     async def list_pokedex(
         self,
         account_id: UUID,
         limit: int,
         offset: int = 0,
+        is_unlocked: bool | None = None,
         head_name_or_category: str | None = None,
         body_name_or_category: str | None = None,
         reference_family_name: str | None = None,
@@ -279,7 +307,7 @@ class ExploreDependencyPostgres(ExploreDependency):
                 FusionDenormalized.references,
                 Vote.fusion_id.is_not(None),
             )
-            .outerjoin(Vote, and_(FusionDenormalized.id == Vote.fusion_id, Vote.account_id == account_id))
+            .select_from(FusionDenormalized)
             .order_by(
                 FusionDenormalized.head_pokedex_id,
                 FusionDenormalized.body_pokedex_id,
@@ -288,6 +316,7 @@ class ExploreDependencyPostgres(ExploreDependency):
             )
         )
 
+        query = self.__filter_unlocked(query, account_id, is_unlocked)
         query = self.__filter_fusion(query, head_name_or_category, body_name_or_category, creator_name)
         query = self.__filter_fusion_by_reference(query, reference_family_name, reference_name)
 

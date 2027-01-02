@@ -111,14 +111,40 @@ class ExploreController(Controller):
             creator_name,
         )
 
-    # Note: used by pokinder website for pokedex mode in explore panel
-    @get(path="/pokedex", cache=120)
+    # Note: used by pokinder website for pokedex mode in explore panel when filtered by unlocked fusions. It isn't cached
+    # because a vote must unlock the fusion immediately.
+    @get(path="/pokedex/count", cache=False)
+    async def count_pokedex(
+        self,
+        request: Request,
+        explore_dependency: ExploreDependency,
+        is_unlocked: bool | None = None,
+        head_name_or_category: str | None = None,
+        body_name_or_category: str | None = None,
+        reference_family_name: str | None = None,
+        reference_name: str | None = None,
+        creator_name: str | None = None,
+    ) -> int:
+        return await explore_dependency.count_pokedex(
+            request.user.id,
+            is_unlocked,
+            head_name_or_category,
+            body_name_or_category,
+            reference_family_name,
+            reference_name,
+            creator_name,
+        )
+
+    # Note: used by pokinder website for pokedex mode in explore panel. It isn't cached because a vote must unlock the fusion
+    # immediately.
+    @get(path="/pokedex", cache=False)
     async def list_pokedex(
         self,
         request: Request,
         explore_dependency: ExploreDependency,
         limit: Limit,
         offset: Offset = 0,
+        is_unlocked: bool | None = None,
         head_name_or_category: str | None = None,
         body_name_or_category: str | None = None,
         reference_family_name: str | None = None,
@@ -129,6 +155,7 @@ class ExploreController(Controller):
             request.user.id,
             limit,
             offset,
+            is_unlocked,
             head_name_or_category,
             body_name_or_category,
             reference_family_name,

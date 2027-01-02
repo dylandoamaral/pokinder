@@ -29,4 +29,24 @@ describe("Test cases for ExploreMenuFiltersModal", () => {
 
     expect(setFilters).toHaveBeenCalledWith({ creatorName: "Sugimori" });
   });
+
+  it("Unlock status should be selectable", () => {
+    const setFilters = vi.fn();
+    const filters = { unlockStatus: "All" };
+    render(
+      <ExploreMenuFiltersModal
+        defaultFilters={filters}
+        filters={filters}
+        setFilters={setFilters}
+        isVisible
+        onClose={() => {}}
+      />,
+    );
+
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });
+    fireEvent.click(screen.getByText("Locked"));
+    fireEvent.click(screen.getByRole("button", { name: "Apply filters" }));
+
+    expect(setFilters).toHaveBeenCalledWith({ unlockStatus: "Locked" });
+  });
 });

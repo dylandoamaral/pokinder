@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { listCreatorNames, listReferenceFamilies, listReferences } from "../../api/pokinder";
 
-import { findOptionByValue, groupOptions } from "../../data/options";
+import { findOptionByValue, groupOptions, unlockStatusOptions } from "../../data/options";
 
 import Button, {
   VARIANT_FILLED_FOREGROUND,
@@ -33,6 +33,7 @@ function ExploreMenuFiltersModal({ defaultFilters, filters, setFilters, isVisibl
     updateFilters({ bodyNameOrCategory: pokemonBodies.value });
   const setReference = (reference) => updateFilters({ referenceName: reference.value });
   const setCreator = (creator) => updateFilters({ creatorName: creator.value });
+  const setUnlockStatus = (status) => updateFilters({ unlockStatus: status.value });
   const toggleDownvoteEnabled = () => {
     updateFilters({ downvoteEnabled: !updatedFilters.downvoteEnabled });
   };
@@ -157,6 +158,24 @@ function ExploreMenuFiltersModal({ defaultFilters, filters, setFilters, isVisibl
     );
   }
 
+  function renderUnlockStatus() {
+    if (!updatedFilters.hasOwnProperty("unlockStatus")) {
+      return null;
+    }
+
+    return (
+      <div className={styles.pokemons}>
+        <Panel title={t("Status")}>
+          <Select
+            options={unlockStatusOptions}
+            onChange={setUnlockStatus}
+            defaultValue={findOptionByValue(updatedFilters.unlockStatus, unlockStatusOptions)}
+          />
+        </Panel>
+      </div>
+    );
+  }
+
   function renderVoteTypes() {
     if (!updatedFilters.hasOwnProperty("downvoteEnabled")) {
       return null;
@@ -195,6 +214,7 @@ function ExploreMenuFiltersModal({ defaultFilters, filters, setFilters, isVisibl
       {renderPokemonParts()}
       {renderReference()}
       {renderCreator()}
+      {renderUnlockStatus()}
       {renderVoteTypes()}
       <div className={styles.buttons}>
         <Button

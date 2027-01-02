@@ -126,8 +126,33 @@ export async function getExploreFusionCount(filters) {
   return response.data;
 }
 
+// NOTE: undefined when the unlocked and the locked fusions are both wanted.
+function isUnlocked({ unlockStatus }) {
+  return { Unlocked: true, Locked: false }[unlockStatus];
+}
+
+export async function getExplorePokedexCount(filters) {
+  // NOTE: without this filter the count is the same for everyone, so it is already cached.
+  if (isUnlocked(filters) === undefined) return getExploreFusionCount(filters);
+
+  const params = new URLSearchParams();
+
+  params.set("is_unlocked", isUnlocked(filters));
+  params.set("head_name_or_category", filters.headNameOrCategory);
+  params.set("body_name_or_category", filters.bodyNameOrCategory);
+  params.set("reference_family_name", filters.referenceFamilyName);
+  params.set("reference_name", filters.referenceName);
+  params.set("creator_name", filters.creatorName);
+
+  const response = await http.get("/explore/pokedex/count?" + params.toString());
+
+  return response.data;
+}
+
 export async function getExplorePokedex(filters, limit, offset) {
   const params = new URLSearchParams();
+
+  if (isUnlocked(filters) !== undefined) params.set("is_unlocked", isUnlocked(filters));
 
   params.set("head_name_or_category", filters.headNameOrCategory);
   params.set("body_name_or_category", filters.bodyNameOrCategory);
