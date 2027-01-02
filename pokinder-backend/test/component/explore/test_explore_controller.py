@@ -62,7 +62,7 @@ async def test_pokedex_count_is_never_shared_between_accounts(
             await factory.create_vote(account_id, fusion)
     await factory.refresh_fusions()
 
-    # NOTE: the last request reads the cache.
+    # NOTE: the last request would read the cache of the first one.
     for headers, unlocked_amount in (
         (build_user_headers(account), 3),
         (build_user_headers(other_account), 2),
@@ -73,6 +73,24 @@ async def test_pokedex_count_is_never_shared_between_accounts(
         response = await client.get("/explore/pokedex/count", params={"is_unlocked": is_unlocked}, headers=headers)
 
         assert response.json() == (unlocked_amount if is_unlocked else 4 - unlocked_amount)
+
+
+async def test_pokedex_is_updated_right_after_a_vote(client: AsyncClient, factory: Factory) -> None:
+    fusion = await factory.create_fusion()
+    await factory.refresh_fusions()
+    headers = build_guest_headers(uuid4())
+
+    async def read_pokedex() -> tuple[int, list[bool]]:
+        count = await client.get("/explore/pokedex/count", params={"is_unlocked": True}, headers=headers)
+        entries = await client.get("/explore/pokedex", params={"limit": 10}, headers=headers)
+        return count.json(), [entry["has_voted"] for entry in entries.json()]
+
+    assert await read_pokedex() == (0, [False])
+
+    data = {"fusion_id": str(fusion.id), "vote_type": VoteType.LIKED.value}
+    await client.post("/vote", json=data, headers=headers)
+
+    assert await read_pokedex() == (1, [True])
 
 
 async def test_pokedex_is_filtered_by_unlocked_fusions(client: AsyncClient, factory: Factory) -> None:

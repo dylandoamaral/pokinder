@@ -111,9 +111,9 @@ class ExploreController(Controller):
             creator_name,
         )
 
-    # Note: used by pokinder website for pokedex mode in explore panel when filtered by unlocked fusions. It depends on the
-    # account, so it must keep the key builder of the application, which contains the API key.
-    @get(path="/pokedex/count", cache=120)
+    # Note: used by pokinder website for pokedex mode in explore panel when filtered by unlocked fusions. It isn't cached
+    # because a vote must unlock the fusion immediately.
+    @get(path="/pokedex/count", cache=False)
     async def count_pokedex(
         self,
         request: Request,
@@ -135,8 +135,9 @@ class ExploreController(Controller):
             creator_name,
         )
 
-    # Note: used by pokinder website for pokedex mode in explore panel
-    @get(path="/pokedex", cache=120)
+    # Note: used by pokinder website for pokedex mode in explore panel. It isn't cached because a vote must unlock the fusion
+    # immediately.
+    @get(path="/pokedex", cache=False)
     async def list_pokedex(
         self,
         request: Request,
