@@ -8,6 +8,8 @@ import { v4 as uuidv4 } from "uuid";
 import { useAfterEffect } from "../../hook/useAfterEffect";
 import useIsMobile from "../../hook/useIsMobile";
 
+import { MAXIMUM_LIMIT } from "../../api/pokinder";
+
 import Loader from "../../component/atom/Loader/Loader";
 
 import {
@@ -131,6 +133,18 @@ function List({ width, height, items, state, count, filters, loadItems, renderCa
   }
 
   async function loadMoreItems(startIndex, stopIndex) {
+    const maximumRows = Math.floor(MAXIMUM_LIMIT / cardsPerRow);
+
+    // NOTE: large screens display more cards than what a single request can return.
+    if (stopIndex - startIndex + 1 > maximumRows) {
+      const nextStartIndex = startIndex + maximumRows;
+
+      return Promise.all([
+        loadMoreItems(startIndex, nextStartIndex - 1),
+        loadMoreItems(nextStartIndex, stopIndex),
+      ]);
+    }
+
     const now = Date.now();
     const queryId = uuidv4();
     const queryData = { startDate: calculateQueryStartDate(now), status: "IN_PROGRESS" };

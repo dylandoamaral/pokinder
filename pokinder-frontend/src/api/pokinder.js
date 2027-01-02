@@ -1,5 +1,8 @@
 import http from "./http";
 
+// NOTE: a request asking for more items is rejected by the backend.
+export const MAXIMUM_LIMIT = 200;
+
 export async function signup(accountId, username, email, password) {
   const body = {
     account_id: accountId,
