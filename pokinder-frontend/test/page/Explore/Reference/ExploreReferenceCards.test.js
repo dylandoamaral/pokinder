@@ -98,12 +98,14 @@ describe("Test cases for ExploreReferenceCards", () => {
       "GET /explore/reference/card": buildReferences,
     });
 
-    const { container } = renderReferences();
+    renderReferences();
 
     expect(await screen.findByText("Reference 0")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Nintendo" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Sega" })).toBeTruthy();
-    expect(container.querySelectorAll("img[alt]").length).toBeLessThan(300);
+    const amountMounted = screen.getAllByText(/^Reference \d+$/).length;
+    expect(amountMounted).toBeGreaterThan(50);
+    expect(amountMounted).toBeLessThan(300);
     requests
       .filter(({ route }) => route === "GET /explore/reference/card")
       .reduce((expectedOffset, { parameters }) => {
