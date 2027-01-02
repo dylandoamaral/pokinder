@@ -231,13 +231,12 @@ function List({ width, height, items, state, counts, filters }) {
 }
 
 export default function ExploreReferenceCards({ filters }) {
-  let items = {};
-
   async function loadItemsCount() {
     return await getExploreReferenceCount(filters);
   }
 
   const [state, setState] = useState({ id: uuidv4() });
+  const items = useMemo(() => ({}), [state.id]);
   const { data: counts, isRefetching } = useQuery(
     ["card", state.id],
     async () => loadItemsCount(filters),
