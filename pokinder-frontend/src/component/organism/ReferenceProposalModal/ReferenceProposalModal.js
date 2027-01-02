@@ -104,7 +104,12 @@ function ReferenceProposalModal({
   const proposeButtonDisabled = isActionDisabled();
 
   return (
-    <Modal className={styles.container} isVisible={isVisible} onClose={onClose}>
+    <Modal
+      title={t("Reference proposal title")}
+      className={styles.container}
+      isVisible={isVisible}
+      onClose={onClose}
+    >
       <div>
         <Heading align="left" level={2}>
           {t("Reference proposal title")}

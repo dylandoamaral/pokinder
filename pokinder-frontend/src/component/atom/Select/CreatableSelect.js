@@ -1,10 +1,13 @@
 import { useTranslation } from "react-i18next";
 import Creatable from "react-select/creatable";
 
+import useSelectPortal from "../../../hook/useSelectPortal";
+
 import styles from "./Select.module.css";
 
 function CreatableSelect({ options, onChange, defaultValue }) {
   const { t } = useTranslation();
+  const portal = useSelectPortal();
 
   function getTranslatedOptions() {
     return options.map((option) => ({
@@ -24,12 +27,7 @@ function CreatableSelect({ options, onChange, defaultValue }) {
       options={translatedOptions}
       onChange={onChange}
       defaultValue={translatedDefaultValue}
-      // NOTE: allow the select to overflow from modal.
-      menuPortalTarget={document.body}
-      styles={{
-        menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-      }}
-      // END
+      {...portal}
       classNamePrefix="select"
       isClearable
     />

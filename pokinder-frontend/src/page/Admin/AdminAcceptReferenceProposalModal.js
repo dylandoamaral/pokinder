@@ -133,7 +133,12 @@ function AdminAcceptReferenceProposalModal({
   if (referenceProposal === undefined) return <></>;
 
   return (
-    <Modal className={styles.container} isVisible={isVisible} onClose={close}>
+    <Modal
+      title={t("Reference validation title")}
+      className={styles.container}
+      isVisible={isVisible}
+      onClose={close}
+    >
       <Heading align="left" level={2}>
         {t("Reference validation title")}
       </Heading>

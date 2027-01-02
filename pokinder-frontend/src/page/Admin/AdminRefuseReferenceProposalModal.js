@@ -68,7 +68,12 @@ function AdminRefuseReferenceProposalModal({
   if (referenceProposal === undefined) return <></>;
 
   return (
-    <Modal className={styles.container} isVisible={isVisible} onClose={onClose}>
+    <Modal
+      title={t("Reference cancellation title")}
+      className={styles.container}
+      isVisible={isVisible}
+      onClose={onClose}
+    >
       <Heading align="left" level={2}>
         {t("Reference cancellation title")}
       </Heading>

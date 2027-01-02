@@ -181,7 +181,12 @@ function ExploreMenuFiltersModal({ defaultFilters, filters, setFilters, isVisibl
   }
 
   return (
-    <Modal isVisible={isVisible} onClose={onClose} className={styles.container}>
+    <Modal
+      title={t("Add filter")}
+      isVisible={isVisible}
+      onClose={onClose}
+      className={styles.container}
+    >
       {renderPokemonParts()}
       {renderReference()}
       {renderCreator()}

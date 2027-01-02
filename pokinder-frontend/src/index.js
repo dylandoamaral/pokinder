@@ -4,7 +4,6 @@ import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "react-query";
 import { ReactQueryDevtools } from "react-query/devtools";
 import { RouterProvider, createBrowserRouter } from "react-router-dom";
-import { ToastContainer } from "react-toastify";
 
 import "react-toastify/dist/ReactToastify.css";
 import "./index.css";
@@ -13,6 +12,7 @@ import { shouldRetryQuery } from "./api/retry";
 
 import UnexpectedError from "./page/UnexpectedError/UnexpectedError";
 
+import Toasts from "./component/atom/Toasts/Toasts";
 import Layout from "./component/organism/Layout/Layout";
 
 import { AuthenticationProvider } from "./context/authentication";
@@ -73,18 +73,7 @@ root.render(
           <MotionConfig reducedMotion="user">
             <RouterProvider router={router}></RouterProvider>
           </MotionConfig>
-          <ToastContainer
-            position="bottom-right"
-            autoClose={1500}
-            hideProgressBar={true}
-            newestOnTop={false}
-            closeOnClick
-            rtl={false}
-            pauseOnFocusLoss
-            draggable
-            pauseOnHover
-            theme="light"
-          />
+          <Toasts />
           {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
         </QueryClientProvider>
       </AxiosErrorHandler>
