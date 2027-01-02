@@ -1,15 +1,7 @@
-import { useEffect, useState } from "react";
+import useMediaQuery from "./useMediaQuery";
 
 export default function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 560 || window.innerHeight < 850);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 560 || window.innerHeight < 850);
-    };
-
-    window.addEventListener("resize", handleResize);
-  });
+  const isMobile = useMediaQuery("(max-width: 560px)");
 
   return [isMobile];
 }

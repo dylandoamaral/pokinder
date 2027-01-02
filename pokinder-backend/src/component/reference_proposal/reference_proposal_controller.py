@@ -15,6 +15,7 @@ from src.shared.dependency.notification_dependency import NotificationDependency
 from src.shared.dependency.statistics_dependency import StatisticsDependency
 from src.utils.discord import render_milestone_total_with_image
 from src.utils.env import retrieve_milestone_reference, retrieve_minio_endpoint
+from src.utils.pagination import Limit, Offset
 
 from .reference_proposal_dependency import ReferenceProposalDependency
 from .reference_proposal_dto import DTO, ReturnDTO, ReturnDTOList
@@ -37,8 +38,8 @@ class ReferenceProposalController(Controller):
     async def list_reference_pruposals(
         self,
         reference_proposal_dependency: ReferenceProposalDependency,
-        limit: int,
-        offset: int = 0,
+        limit: Limit,
+        offset: Offset = 0,
         proposer_id: UUID | None = None,
         statuses: list[ReferenceProposalStatus] | None = None,
         is_desc: bool = False,

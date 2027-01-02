@@ -1,10 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useMutation } from "react-query";
 
-import { useAfterEffect } from "../../../hook/useAfterEffect";
-
-import { addVote } from "../../../api/pokinder";
+import { useAddVote } from "../../../hook/useAddVote";
 
 import { formatRelativeTime } from "../../../utils/date";
 
@@ -28,18 +25,18 @@ export default function ExploreHistoryCard({
 
   const [currentVoteType, setCurrentVoteType] = useState(fusionVoteType);
 
-  const { mutate } = useMutation(async () => {
-    addVote(fusionId, currentVoteType);
-  });
-
-  useAfterEffect(() => {
-    mutate();
-  }, [currentVoteType, mutate]);
+  const { mutate, isLoading } = useAddVote();
 
   function storeVote(e, newVoteType) {
     e.stopPropagation();
-    if (currentVoteType === newVoteType) return;
+    // NOTE: Wait for the previous choice to be stored, otherwise its retry could replace the new one.
+    if (isLoading || currentVoteType === newVoteType) return;
+
     setCurrentVoteType(newVoteType);
+    mutate(
+      { fusionId, voteType: newVoteType },
+      { onError: () => setCurrentVoteType(currentVoteType) },
+    );
   }
 
   return (
