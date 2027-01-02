@@ -1,4 +1,5 @@
-import { motion } from "motion/react";
+import { LazyMotion, domAnimation } from "motion/react";
+import * as motion from "motion/react-m";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "react-query";
@@ -272,7 +273,10 @@ function Vote() {
       noindex={false}
     >
       <Heading visuallyHidden>{t("Pokémon Fusion Voting")}</Heading>
-      {renderContent()}
+      {/* NOTE: The votes are sent at the end of an animation, so don't wait for the ones loaded by the application. */}
+      <LazyMotion features={domAnimation} strict>
+        {renderContent()}
+      </LazyMotion>
     </Page>
   );
 }
