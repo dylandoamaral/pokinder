@@ -1,4 +1,5 @@
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as motion from "motion/react-m";
 import { forwardRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
