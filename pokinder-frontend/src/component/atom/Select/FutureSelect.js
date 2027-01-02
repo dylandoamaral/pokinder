@@ -7,6 +7,7 @@ import useSelectPortal from "../../../hook/useSelectPortal";
 import styles from "./Select.module.css";
 
 function FutureSelect({
+  label,
   onChange,
   futureValues,
   valueToOption,
@@ -47,6 +48,7 @@ function FutureSelect({
       defaultOptions={true}
       defaultValue={defaultValue}
       classNamePrefix="select"
+      aria-label={label}
       {...portal}
       key={JSON.stringify(updateKey)}
     />

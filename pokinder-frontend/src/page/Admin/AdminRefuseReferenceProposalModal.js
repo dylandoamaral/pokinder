@@ -96,6 +96,7 @@ function AdminRefuseReferenceProposalModal({
       {renderExistingReferences()}
       <Panel title={t("Reason")}>
         <CreatableSelect
+          label={t("Reason")}
           options={REASON_DEFAULT_LABELS.map((label) => ({ label: label, value: label }))}
           onChange={(option) => setReason(option.label)}
         />

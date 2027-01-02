@@ -136,12 +136,12 @@
   --table-tr-hover-background-color: var(--neutral-medium);
 
   --badge-pending-background-color: #fceabb;
-  --badge-pending-text-color: #d4a520;
-  --badge-pending-border-color: #d4a520;
+  --badge-pending-text-color: #664d03;
+  --badge-pending-border-color: #664d03;
 
   --badge-refused-background-color: #f8d7da;
-  --badge-refused-text-color: #c82333;
-  --badge-refused-border-color: #c82333;
+  --badge-refused-text-color: #721c24;
+  --badge-refused-border-color: #721c24;
 
   --badge-validated-background-color: #d4edda;
   --badge-validated-text-color: #155724;
@@ -160,7 +160,7 @@
   --favorite-color: #eda756;
   --upvote-color: #5285ea;
 
-  --primary-medium-background: #0178c8;
+  --primary-medium-background: #0262a6;
   --primary-medium: #0178c8;
   --primary-high: #0262a6;
 
@@ -246,12 +246,12 @@
   --table-tr-hover-background-color: var(--neutral-medium);
 
   --badge-pending-background-color: #fceabb;
-  --badge-pending-text-color: #d4a520;
-  --badge-pending-border-color: #d4a520;
+  --badge-pending-text-color: #664d03;
+  --badge-pending-border-color: #664d03;
 
   --badge-refused-background-color: #f8d7da;
-  --badge-refused-text-color: #c82333;
-  --badge-refused-border-color: #c82333;
+  --badge-refused-text-color: #721c24;
+  --badge-refused-border-color: #721c24;
 
   --badge-validated-background-color: #d4edda;
   --badge-validated-text-color: #155724;

@@ -5,7 +5,7 @@ import useSelectPortal from "../../../hook/useSelectPortal";
 
 import styles from "./Select.module.css";
 
-function CreatableSelect({ options, onChange, defaultValue }) {
+function CreatableSelect({ label, options, onChange, defaultValue }) {
   const { t } = useTranslation();
   const portal = useSelectPortal();
 
@@ -27,6 +27,7 @@ function CreatableSelect({ options, onChange, defaultValue }) {
       options={translatedOptions}
       onChange={onChange}
       defaultValue={translatedDefaultValue}
+      aria-label={label}
       {...portal}
       classNamePrefix="select"
       isClearable
