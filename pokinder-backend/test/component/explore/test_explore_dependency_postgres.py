@@ -227,3 +227,36 @@ async def test_references_are_paginated_by_family(session: AsyncSession, factory
 
     assert {reference.reference_name for reference in first_page} == {"Mario", "Zelda"}
     assert {reference.reference_name for reference in second_page} == {"Sonic"}
+
+
+async def test_references_are_sorted_by_family_then_name_then_pokemon(session: AsyncSession, factory: Factory) -> None:
+    account = await factory.create_account()
+    bulbasaur = await factory.create_pokemon("Bulbasaur")
+    ivysaur = await factory.create_pokemon("Ivysaur")
+    first_fusion = await factory.create_fusion(bulbasaur, ivysaur)
+    second_fusion = await factory.create_fusion(ivysaur, bulbasaur)
+    sega = await factory.create_reference_family("Sega")
+    nintendo = await factory.create_reference_family("Nintendo")
+    sonic = await factory.create_reference(sega, "Sonic")
+    zelda = await factory.create_reference(nintendo, "Zelda")
+    mario = await factory.create_reference(nintendo, "Mario")
+    for reference in (sonic, zelda, mario):
+        for fusion in (second_fusion, first_fusion):
+            await factory.link_reference(fusion, reference, account)
+    await factory.refresh_fusions()
+    dependency = ExploreDependencyPostgres(session)
+
+    references = await dependency.list_references(limit=10)
+    pages = [await dependency.list_references(limit=1, offset=offset) for offset in range(3)]
+    counts = await dependency.count_references()
+
+    assert [(reference.reference_name, reference.fusion_path) for reference in references] == [
+        ("Mario", "1.2"),
+        ("Mario", "2.1"),
+        ("Zelda", "1.2"),
+        ("Zelda", "2.1"),
+        ("Sonic", "1.2"),
+        ("Sonic", "2.1"),
+    ]
+    assert pages == [references[:4], references[4:], []]
+    assert [(count.reference_family_name, count.count) for count in counts] == [("Nintendo", 4), ("Sega", 2)]
