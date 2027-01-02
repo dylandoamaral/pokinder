@@ -3,7 +3,7 @@ from enum import Enum
 from uuid import UUID
 
 from litestar.contrib.sqlalchemy.repository import SQLAlchemyAsyncRepository
-from sqlalchemy import ForeignKey, String
+from sqlalchemy import ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.utils.sqlalchemy import (
@@ -24,6 +24,12 @@ class ReferenceProposalStatus(Enum):
 
 class ReferenceProposal(BaseTable, UUIDPrimaryKey):
     __tablename__ = "reference_proposal"  # type: ignore[assignment]
+
+    __table_args__ = (
+        # NOTE: Used for reference_proposal_dependency_postgres.list.
+        Index("index_reference_proposal_status_created_at", "status", "created_at"),
+        Index("index_reference_proposal_proposer_id_created_at", "proposer_id", "created_at"),
+    )
 
     reference_name: Mapped[str] = mapped_column(String(255), nullable=False)
     reference_family_name: Mapped[str] = mapped_column(String(255), nullable=False)
