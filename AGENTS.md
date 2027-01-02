@@ -61,6 +61,7 @@ yarn build
 Never run these without an explicit request:
 
 - `just migration-commit`: stages everything, commits and pushes the current branch
+- `just migration-run`: applies a sprite pack in local then on the server, commits and pushes
 - `just migration-apply`, `just db-reset` and `pokinder-backend/script/*.py`: can modify the database and MinIO targeted by `configuration/.env`
 - `script/release.sh`: tags and pushes `main`, which publishes a GitHub release
 - `script/deploy.sh` and `script/restart.sh`: act on the live stack
