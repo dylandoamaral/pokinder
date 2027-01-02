@@ -156,6 +156,29 @@ class ExploreController(Controller):
         )
 
     # Note: used by pokinder website for reference mode in explore panel
+    @get(path="/reference/card", cache=600, cache_key_builder=default_cache_key_builder)
+    async def list_reference_cards(
+        self,
+        explore_dependency: ExploreDependency,
+        limit: Limit,
+        offset: Offset = 0,
+        head_name_or_category: str | None = None,
+        body_name_or_category: str | None = None,
+        reference_family_name: str | None = None,
+        reference_name: str | None = None,
+        creator_name: str | None = None,
+    ) -> list[ExploreReference]:
+        return await explore_dependency.list_reference_cards(
+            limit,
+            offset,
+            head_name_or_category,
+            body_name_or_category,
+            reference_family_name,
+            reference_name,
+            creator_name,
+        )
+
+    # Note: paginated by family, only used by the pages opened before the release of /reference/card
     @get(path="/reference", cache=600, cache_key_builder=default_cache_key_builder)
     async def list_references(
         self,
