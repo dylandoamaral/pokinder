@@ -1,6 +1,7 @@
-import { motion } from "motion/react";
+import * as motion from "motion/react-m";
 import { useTranslation } from "react-i18next";
 import { FaPlus, FaTimes } from "react-icons/fa";
+import { Link, createSearchParams } from "react-router-dom";
 
 import useToggle from "../../hook/useToggle";
 
@@ -14,7 +15,6 @@ export default function ExploreMenu({
   parameters,
   setParameters,
   currentMode,
-  setCurrentMode,
 }) {
   const { t } = useTranslation();
   const [showModal, toggleModal] = useToggle();
@@ -84,18 +84,22 @@ export default function ExploreMenu({
   const filtersData = generateFiltersData();
 
   function renderMode(name, mode) {
+    const isCurrent = mode === currentMode;
+
     return (
-      <button
+      <Link
         className={styles.mode}
-        data-checked={mode === currentMode}
-        onClick={() => {
-          if (mode !== currentMode) {
-            setCurrentMode(mode);
-          }
+        to={{ search: createSearchParams({ ...parameters, mode }).toString() }}
+        aria-current={isCurrent ? "page" : undefined}
+        onClick={(e) => {
+          const isModified = e.ctrlKey || e.metaKey || e.shiftKey || e.altKey;
+
+          // NOTE: don't load the same cards again, but let the browser open a new tab or window.
+          if (isCurrent && !isModified) e.preventDefault();
         }}
       >
         {t(name)}
-      </button>
+      </Link>
     );
   }
 

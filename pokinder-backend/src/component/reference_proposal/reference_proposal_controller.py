@@ -73,20 +73,16 @@ class ReferenceProposalController(Controller):
     ) -> None:
         return await reference_proposal_dependency.refuse(request.user.id, data)
 
-    async def __accept(
+    async def __count_reference(
         self,
-        account_id: UUID,
-        reference_proposal_accept: ReferenceProposalAccept,
-        reference_proposal_dependency: ReferenceProposalDependency,
+        fusion_id: UUID,
         statistics_dependency: StatisticsDependency,
         notification_dependency: NotificationDependency,
     ) -> Response[None]:
-        await reference_proposal_dependency.accept(account_id, reference_proposal_accept)
-
         background = None
         total_reference = await statistics_dependency.add_total_reference()
         if total_reference % retrieve_milestone_reference() == 0:
-            fusion_url = f"{retrieve_minio_endpoint()}/fusions/{reference_proposal_accept.fusion_id}.webp"
+            fusion_url = f"{retrieve_minio_endpoint()}/fusions/{fusion_id}.webp"
             background = BackgroundTask(
                 notification_dependency.send_notification,
                 render_milestone_total_with_image(
@@ -109,13 +105,9 @@ class ReferenceProposalController(Controller):
     ) -> Response[None]:
         await reference_proposal_dependency.check_proposal_pending(data.reference_proposal_id)
 
-        return await self.__accept(
-            request.user.id,
-            data,
-            reference_proposal_dependency,
-            statistics_dependency,
-            notification_dependency,
-        )
+        await reference_proposal_dependency.accept(request.user.id, data)
+
+        return await self.__count_reference(data.fusion_id, statistics_dependency, notification_dependency)
 
     @post(path="/accept_reference", dto=None, guards=[admin_only], include_in_schema=False)
     async def accept_reference(
@@ -135,7 +127,7 @@ class ReferenceProposalController(Controller):
             reference_source=data.reference_source,
         )
 
-        reference = await reference_dependency.insert(reference_insert)
+        reference = await reference_dependency.insert(reference_insert, auto_commit=False)
 
         reference_proposal_accept = ReferenceProposalAccept(
             reference_proposal_id=data.reference_proposal_id,
@@ -143,13 +135,11 @@ class ReferenceProposalController(Controller):
             fusion_id=data.fusion_id,
         )
 
-        return await self.__accept(
-            request.user.id,
-            reference_proposal_accept,
-            reference_proposal_dependency,
-            statistics_dependency,
-            notification_dependency,
-        )
+        # NOTE: commits everything at once, a failure leaves nothing behind.
+        await reference_proposal_dependency.accept(request.user.id, reference_proposal_accept)
+        await reference_dependency.invalidate_cache()
+
+        return await self.__count_reference(data.fusion_id, statistics_dependency, notification_dependency)
 
     @post(path="/accept_reference_family", dto=None, guards=[admin_only], include_in_schema=False)
     async def accept_reference_family(
@@ -166,7 +156,7 @@ class ReferenceProposalController(Controller):
 
         reference_family_insert = ReferenceFamilyInsert(reference_family_name=data.reference_family_name)
 
-        reference_family = await reference_family_dependency.insert(reference_family_insert)
+        reference_family = await reference_family_dependency.insert(reference_family_insert, auto_commit=False)
 
         reference_insert = ReferenceInsert(
             reference_family_id=reference_family.id,
@@ -174,7 +164,7 @@ class ReferenceProposalController(Controller):
             reference_source=data.reference_source,
         )
 
-        reference = await reference_dependency.insert(reference_insert)
+        reference = await reference_dependency.insert(reference_insert, auto_commit=False)
 
         reference_proposal_accept = ReferenceProposalAccept(
             reference_proposal_id=data.reference_proposal_id,
@@ -182,10 +172,9 @@ class ReferenceProposalController(Controller):
             fusion_id=data.fusion_id,
         )
 
-        return await self.__accept(
-            request.user.id,
-            reference_proposal_accept,
-            reference_proposal_dependency,
-            statistics_dependency,
-            notification_dependency,
-        )
+        # NOTE: commits everything at once, a failure leaves nothing behind.
+        await reference_proposal_dependency.accept(request.user.id, reference_proposal_accept)
+        await reference_family_dependency.invalidate_cache()
+        await reference_dependency.invalidate_cache()
+
+        return await self.__count_reference(data.fusion_id, statistics_dependency, notification_dependency)

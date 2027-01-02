@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "react-query";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { VariableSizeList } from "react-window";
@@ -228,13 +228,12 @@ function List({ width, height, items, state, counts, filters }) {
 }
 
 export default function ExploreReferenceCards({ filters }) {
-  let items = {};
-
   async function loadItemsCount() {
     return await getExploreReferenceCount(filters);
   }
 
   const [state, setState] = useState({ id: uuidv4() });
+  const items = useMemo(() => ({}), [state.id]);
   const { data: counts, isRefetching } = useQuery(
     ["card", state.id],
     async () => loadItemsCount(filters),

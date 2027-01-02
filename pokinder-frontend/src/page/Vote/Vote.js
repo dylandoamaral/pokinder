@@ -1,4 +1,5 @@
-import { motion } from "motion/react";
+import { LazyMotion, domAnimation } from "motion/react";
+import * as motion from "motion/react-m";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "react-query";
@@ -19,7 +20,14 @@ import ReferenceProposalModal from "../../component/organism/ReferenceProposalMo
 import LoadingVoteCard from "./LoadingVoteCard";
 import styles from "./Vote.module.css";
 import VoteCard from "./VoteCard";
-import { CACHED_FUSIONS, FOCUSED_INDEX, fillCarousel, isCarouselValid, isFusion } from "./carousel";
+import {
+  CACHED_FUSIONS,
+  FOCUSED_INDEX,
+  fillCarousel,
+  isCarouselValid,
+  isFusion,
+  removeKnownFusions,
+} from "./carousel";
 
 function Vote() {
   // The number of fusions fetched from the API.
@@ -100,9 +108,11 @@ function Vote() {
   }
 
   async function drawNewFusions() {
+    // NOTE: Listed before the call, as the fusions voted meanwhile leave the carousel.
+    const knownFusions = [...latestCarouselFusions.current, ...fusions.current];
     // Call the Pokinder API to fecth more fusions.
     const data = await drawFusions(AMOUNT_FETCH_NEW_FUSIONS);
-    const newFusions = data || [];
+    const newFusions = removeKnownFusions(data || [], knownFusions);
 
     if (newFusions.length > 0) {
       fillAndPersistCarouselFusions(latestCarouselFusions.current, [
@@ -263,7 +273,10 @@ function Vote() {
       noindex={false}
     >
       <Heading visuallyHidden>{t("Pokémon Fusion Voting")}</Heading>
-      {renderContent()}
+      {/* NOTE: The votes are sent at the end of an animation, so don't wait for the ones loaded by the application. */}
+      <LazyMotion features={domAnimation} strict>
+        {renderContent()}
+      </LazyMotion>
     </Page>
   );
 }

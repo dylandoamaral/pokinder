@@ -25,16 +25,16 @@ REDUNDANT_INDEXES = {
     "index_account_id": ("account", ["id"]),
     "index_reference_name": ("reference", ["name"]),
     "index_reference_family_name": ("reference_family", ["name"]),
+    # NOTE: not covered by another index but never used, no query filters the view on its path.
+    "index_fusion_denormalized_path": ("fusion_denormalized", ["path"]),
 }
 
 NEW_VOTE_INDEXES = {
     "index_vote_account_id_created_at": ["account_id", "created_at"],
-    "index_vote_fusion_id": ["fusion_id"],
 }
 NEW_INDEXES = {
     "index_reference_proposal_status_created_at": ("reference_proposal", ["status", "created_at"]),
     "index_reference_proposal_proposer_id_created_at": ("reference_proposal", ["proposer_id", "created_at"]),
-    "index_account_reset_password_token": ("account_reset_password", ["token"]),
     "index_fusion_denormalized_head_name": ("fusion_denormalized", ["head_name"]),
     "index_fusion_denormalized_body_name": ("fusion_denormalized", ["body_name"]),
 }

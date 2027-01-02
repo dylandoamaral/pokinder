@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "react-query";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { FixedSizeList } from "react-window";
@@ -215,8 +215,8 @@ function List({ width, height, items, state, count, filters, loadItems, renderCa
 }
 
 export default function ExploreCardsGrid({ filters, loadItems, loadItemsCount, renderCard }) {
-  let items = {};
   const [state, setState] = useState({ id: uuidv4() });
+  const items = useMemo(() => ({}), [state.id]);
 
   const { data: count, isRefetching } = useQuery(
     ["card", state.id],
