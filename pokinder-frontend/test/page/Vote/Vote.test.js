@@ -77,6 +77,14 @@ function answerInOrder(...responses) {
   return () => (responses.length > 1 ? responses.shift() : responses[0]);
 }
 
+function undoLastVote() {
+  fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+}
+
+function redoLastVote() {
+  fireEvent.keyDown(window, { key: "y", ctrlKey: true });
+}
+
 // NOTE: votes are ignored during a short delay after the previous one.
 async function waitBetweenVotes() {
   await new Promise((resolve) => setTimeout(resolve, 300));
@@ -131,27 +139,16 @@ describe("Test cases for Vote page", () => {
     await waitForFocusedFusion("2.1");
   });
 
-  it.each([
-    {
-      name: "button",
-      reducedMotion: "never",
-      undo: () => fireEvent.click(screen.getByLabelText("Change last vote")),
-    },
-    {
-      name: "shortcut",
-      reducedMotion: "always",
-      undo: () => fireEvent.keyDown(window, { key: "ArrowDown" }),
-    },
-  ])(
-    "Last fusion should come back with the $name to change its vote, then continue with the next one",
-    async ({ reducedMotion, undo }) => {
+  it.each([{ reducedMotion: "never" }, { reducedMotion: "always" }])(
+    "Last fusion should come back to change its vote when reduced motion is $reducedMotion",
+    async ({ reducedMotion }) => {
       const { getVotes } = await renderVote({ reducedMotion });
       await waitBetweenVotes();
       fireEvent.click(screen.getByLabelText("Upvote"));
       await waitFor(() => expect(getVotes()).toHaveLength(1));
       await waitBetweenVotes();
 
-      undo();
+      undoLastVote();
       await waitForFocusedFusion("1.1");
       await waitBetweenVotes();
       expect(getVotes()).toHaveLength(1);
@@ -170,15 +167,78 @@ describe("Test cases for Vote page", () => {
     },
   );
 
-  it("Changing the last vote should be disabled until there is one", async () => {
+  it("Changing the last vote should be ignored until there is one", async () => {
     const { getVotes } = await renderVote();
-    expect(screen.getByLabelText("Change last vote").disabled).toBe(true);
 
     await waitBetweenVotes();
+    undoLastVote();
+    await waitBetweenVotes();
+    await waitForFocusedFusion("1.1");
     fireEvent.click(screen.getByLabelText("Upvote"));
     await waitFor(() => expect(getVotes()).toHaveLength(1));
 
-    expect(screen.getByLabelText("Change last vote").disabled).toBe(false);
+    expect(getVotes()).toEqual([{ fusion_id: "fusion-1", vote_type: UPVOTE }]);
+  });
+
+  it("Changing the last vote should not block the page without fusion left", async () => {
+    const { getVotes } = await renderVote({
+      draw: answerInOrder({ data: [buildFusion(1)] }, { data: [] }, { data: [buildFusion(2)] }),
+    });
+    await waitBetweenVotes();
+    fireEvent.click(screen.getByLabelText("Upvote"));
+    await screen.findByText(/all caught up/);
+    await waitBetweenVotes();
+
+    undoLastVote();
+    fireEvent.click(screen.getByText("Try again"));
+    await screen.findByText("#2.1");
+    await waitBetweenVotes();
+    fireEvent.click(screen.getByLabelText("Upvote"));
+
+    await waitFor(() => expect(getVotes()).toHaveLength(2));
+  });
+
+  it("Fusions brought back should be passed again without changing their votes", async () => {
+    const { getVotes } = await renderVote();
+    for (const amount of [1, 2]) {
+      await waitBetweenVotes();
+      fireEvent.click(screen.getByLabelText("Upvote"));
+      await waitFor(() => expect(getVotes()).toHaveLength(amount));
+    }
+    for (const path of ["2.1", "1.1"]) {
+      await waitBetweenVotes();
+      undoLastVote();
+      await waitForFocusedFusion(path);
+    }
+
+    for (const path of ["2.1", "3.1"]) {
+      await waitBetweenVotes();
+      redoLastVote();
+      await waitForFocusedFusion(path);
+    }
+
+    await waitBetweenVotes();
+    expect(getVotes()).toHaveLength(2);
+  });
+
+  it("Fusion without a vote should not be passed", async () => {
+    const { getVotes } = await renderVote();
+    await waitBetweenVotes();
+    fireEvent.click(screen.getByLabelText("Upvote"));
+    await waitFor(() => expect(getVotes()).toHaveLength(1));
+    await waitBetweenVotes();
+    undoLastVote();
+    await waitForFocusedFusion("1.1");
+    await waitBetweenVotes();
+    fireEvent.click(screen.getByLabelText("Downvote"));
+    await waitFor(() => expect(getVotes()).toHaveLength(2));
+
+    await waitBetweenVotes();
+    redoLastVote();
+    await waitBetweenVotes();
+
+    await waitForFocusedFusion("2.1");
+    expect(getVotes()).toHaveLength(2);
   });
 
   it("New vote of a fusion should wait for the previous one to be stored", async () => {
@@ -190,7 +250,7 @@ describe("Test cases for Vote page", () => {
     fireEvent.click(screen.getByLabelText("Upvote"));
     await waitFor(() => expect(getVotes()).toHaveLength(1));
     await waitBetweenVotes();
-    fireEvent.click(screen.getByLabelText("Change last vote"));
+    undoLastVote();
     await waitForFocusedFusion("1.1");
     await waitBetweenVotes();
     fireEvent.click(screen.getByLabelText("Downvote"));
@@ -210,7 +270,7 @@ describe("Test cases for Vote page", () => {
     fireEvent.click(screen.getByLabelText("Upvote"));
     await waitFor(() => expect(getVotes()).toHaveLength(1));
     await waitBetweenVotes();
-    fireEvent.click(screen.getByLabelText("Change last vote"));
+    undoLastVote();
     await waitForFocusedFusion("1.1");
     await waitBetweenVotes();
     fireEvent.click(screen.getByLabelText("Upvote"));

@@ -7,6 +7,7 @@ import { useQuery } from "react-query";
 import { useAddVote } from "../../hook/useAddVote";
 import { useAfterEffect } from "../../hook/useAfterEffect";
 import { useAuthentication } from "../../hook/useAuthentication";
+import useShortcut from "../../hook/useShortcut";
 import useToggle from "../../hook/useToggle";
 
 import { check, drawFusions } from "../../api/pokinder";
@@ -51,8 +52,11 @@ function Vote() {
 
   const [showReferenceProposalModal, toggleReferenceProposalModal] = useToggle();
 
-  const [lastSwipeTime, setLastSwipeTime] = useState(new Date().getTime());
-  const [voteType, setVoteType] = useState(0);
+  const [lastSwipeTime, setLastSwipeTime] = useState(performance.now());
+  // The vote to store at the end of the swipe, null to keep the existing one.
+  const [voteType, setVoteType] = useState(null);
+  // The amount of voted fusions, starting from the focused one, that can be passed without a new vote.
+  const [undoneVotes, setUndoneVotes] = useState(0);
   const [absoluteIndex, setAbsoluteIndex] = useState(FOCUSED_INDEX);
   const [relativeIndex, setRelativeIndex] = useState(0);
 
@@ -133,8 +137,8 @@ function Vote() {
       .catch(() => {});
   }
 
-  // Apply vote when animation is complete.
-  function onVote() {
+  // Pass the fusion when animation is complete, and apply its vote if there is a new one.
+  function onForward() {
     const previousFusion = latestCarouselFusions.current[FOCUSED_INDEX];
 
     if (fusions.current.length < TRIGGER_FETCH_NEW_FUSIONS && !isFetching) {
@@ -143,24 +147,27 @@ function Vote() {
 
     fillAndPersistCarouselFusions(latestCarouselFusions.current.slice(1), fusions.current);
     setRelativeIndex(relativeIndex + 1);
+    setUndoneVotes(Math.max(undoneVotes - 1, 0));
 
-    storeVote(previousFusion.id, voteType);
+    if (voteType !== null) storeVote(previousFusion.id, voteType);
   }
 
   // Bring the last voted fusion back when animation is complete, its vote is kept until the next one.
   function onUndo() {
     fillAndPersistCarouselFusions([{}, ...latestCarouselFusions.current], fusions.current);
     setRelativeIndex(relativeIndex - 1);
+    setUndoneVotes(undoneVotes + 1);
   }
 
   function onSwipeComplete() {
-    if (focusedIndex > FOCUSED_INDEX) onVote();
+    if (focusedIndex > FOCUSED_INDEX) onForward();
     if (focusedIndex < FOCUSED_INDEX) onUndo();
   }
 
   // Move the cards, unless they are already moving.
   function swipe(offset) {
-    const now = new Date().getTime();
+    // NOTE: Unlike the date, it never goes back when the clock of the device is synchronized.
+    const now = performance.now();
     const isMoving = focusedIndex !== FOCUSED_INDEX;
     if (isMoving || now - lastSwipeTime <= MILLISECONDS_BETWEEN_SWIPES) return false;
 
@@ -177,10 +184,20 @@ function Vote() {
     return true;
   }
 
-  // Swipe back to the last voted fusion.
+  // Swipe back to the last voted fusion, the cards must be displayed as the animation applies the change.
   function undo() {
-    return canUndo && swipe(-1);
+    const canUndo = [FOCUSED_INDEX - 1, FOCUSED_INDEX].every((i) => isFusion(carouselFusions[i]));
+
+    if (canUndo) swipe(-1);
   }
+
+  // Swipe again the fusion brought back, without changing its vote.
+  function redo() {
+    if (undoneVotes > 0 && swipe(1)) setVoteType(null);
+  }
+
+  useShortcut("z", undo, { withControl: true });
+  useShortcut("y", redo, { withControl: true });
 
   const {
     refetch: refetchFusions,
@@ -206,7 +223,6 @@ function Vote() {
 
   const focusedIndex = absoluteIndex - relativeIndex;
   const focusedFusion = carouselFusions[focusedIndex];
-  const canUndo = isFusion(carouselFusions[FOCUSED_INDEX - 1]);
 
   function renderContent() {
     // NOTE: Don't use the focused fusion, the last vote is stored when its animation is complete.
@@ -225,7 +241,6 @@ function Vote() {
             ))}
           </div>
           <div className={styles.buttons}>
-            <VoteButton variant="undo" disabled />
             <VoteButton variant="downvote" disabled />
             <VoteButton variant="favorite" disabled />
             <VoteButton variant="upvote" disabled />
@@ -271,11 +286,6 @@ function Vote() {
             </motion.div>
           </div>
           <div className={styles.buttons}>
-            <VoteButton
-              variant="undo"
-              onClick={undo}
-              disabled={showReferenceProposalModal || !canUndo}
-            />
             <VoteButton
               variant="downvote"
               onClick={() => vote(1)}
