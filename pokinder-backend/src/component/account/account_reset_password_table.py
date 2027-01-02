@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import Enum
 from uuid import UUID
 
-from sqlalchemy import ForeignKey
+from sqlalchemy import ForeignKey, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.utils.sqlalchemy import (
@@ -23,6 +23,8 @@ class AccountResetPasswordStatus(Enum):
 
 class AccountResetPassword(BaseTable, UUIDPrimaryKey):
     __tablename__ = "account_reset_password"  # type: ignore[assignment]
+
+    __table_args__ = (Index("index_account_reset_password_token", "token"),)
 
     account_id: Mapped[UUID] = mapped_column(ForeignKey("account.id"), nullable=False, info=write_only)
     token: Mapped[bytes] = mapped_column(nullable=False, info=private)
