@@ -15,8 +15,8 @@ describe("Test cases for Heading", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Propose reference" })).toBeTruthy();
   });
 
-  it("Hidden heading should stay available for screen readers", () => {
-    render(<Heading hidden>Explore</Heading>);
+  it("Visually hidden heading should stay available for screen readers", () => {
+    render(<Heading visuallyHidden>Explore</Heading>);
 
     expect(screen.getByRole("heading", { level: 1, name: "Explore" })).toBeTruthy();
   });

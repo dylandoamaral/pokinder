@@ -118,7 +118,7 @@ function Admin() {
         overflow={"scroll"}
         onScrollFinish={onScrollFinish}
       >
-        <Heading hidden>{t("Admin")}</Heading>
+        <Heading visuallyHidden>{t("Admin")}</Heading>
         <div className={styles.container}>
           <div className={styles.tableContainer}>
             <table className={styles.table}>

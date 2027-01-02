@@ -130,7 +130,7 @@ function Proposals() {
       onScrollFinish={onScrollFinish}
     >
       {!isUser && <Navigate to=".." relative="path"></Navigate>}
-      <Heading hidden>{t("Proposals")}</Heading>
+      <Heading visuallyHidden>{t("Proposals")}</Heading>
       <div className={styles.container}>
         <div className={styles.tableContainer}>
           <table className={styles.table}>

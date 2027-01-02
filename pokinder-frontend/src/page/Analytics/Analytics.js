@@ -62,7 +62,7 @@ function Analytics() {
       description="Gain insights into user and community dynamics."
       overflow={"scroll"}
     >
-      <Heading hidden>{t("Analytics")}</Heading>
+      <Heading visuallyHidden>{t("Analytics")}</Heading>
       <div className={styles.sections}>
         <div className={styles.section}>
           <Heading level={2}>{t("Community statistics")}</Heading>

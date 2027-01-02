@@ -274,7 +274,7 @@ function Vote() {
       description="Vote on Pokémon Infinite Fusion sprites and help shape community rankings."
       noindex={false}
     >
-      <Heading hidden>{t("Pokémon Fusion Voting")}</Heading>
+      <Heading visuallyHidden>{t("Pokémon Fusion Voting")}</Heading>
       {renderContent()}
     </Page>
   );

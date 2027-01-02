@@ -17,7 +17,7 @@ function NotFound() {
       description="The requested Pokinder page could not be found."
       noindex
     >
-      <Heading hidden>{t("Page not found")}</Heading>
+      <Heading visuallyHidden>{t("Page not found")}</Heading>
       <Oak>
         <p>
           <Trans t={t} i18nKey="Not found message one">

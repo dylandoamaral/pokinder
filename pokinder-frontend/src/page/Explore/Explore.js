@@ -90,7 +90,7 @@ export default function Explore() {
       noindex={noindex}
       overflow={"scroll"}
     >
-      <Heading hidden>{t("Explore")}</Heading>
+      <Heading visuallyHidden>{t("Explore")}</Heading>
       <div className={styles.container}>
         <ExploreMenu
           currentMode={currentMode}
