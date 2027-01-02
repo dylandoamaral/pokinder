@@ -56,6 +56,8 @@ services:
       MINIO_ROOT_USER: ${MINIO_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
       MINIO_PROMETHEUS_AUTH_TYPE: public
+      # NOTE: the scanner reads every sprite continuously, slow it down to keep the disk available for the players.
+      MINIO_SCANNER_SPEED: slow
     volumes:
       - "/mnt/minio:/data/minio"
     command: 'minio server /data/minio --console-address ":8900"'
@@ -65,7 +67,8 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
-    mem_limit: 1g
+    # NOTE: with 1g, MinIO reads the disk continuously because its cache is evicted, and sprites take seconds to load.
+    mem_limit: 2g
 
   redis:
     container_name: pokinder-redis
