@@ -35,10 +35,18 @@
   content: attr(data-other-letters);
   position: absolute;
   left: 100%;
+
+  opacity: 0;
+  transition: opacity 0.2s ease;
 }
 
-/* NOTE: Only gives its width to the badge, the visible text is attached to the first letter. */
-/* NOTE: Browsers without interpolate-size show the full name without animation. */
+.reference:hover .firstLetter span::after,
+.reference:focus-visible .firstLetter span::after {
+  opacity: 1;
+}
+
+/* NOTE: Only gives its width to the badge, the visible text is attached to the first letter. Browsers without
+   interpolate-size widen the badge without animation. */
 .otherLetters {
   width: 0;
   overflow: hidden;
@@ -54,6 +62,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .firstLetter span::after,
   .otherLetters {
     transition: none;
   }
