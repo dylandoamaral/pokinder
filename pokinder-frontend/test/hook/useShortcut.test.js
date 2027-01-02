@@ -2,8 +2,8 @@ import { fireEvent, render } from "@testing-library/react";
 
 import useShortcut from "../../src/hook/useShortcut";
 
-function Shortcut({ handler, children }) {
-  useShortcut("ArrowLeft", handler);
+function Shortcut({ handler, children, shortcut = "ArrowLeft", options }) {
+  useShortcut(shortcut, handler, options);
   return children;
 }
 
@@ -32,6 +32,21 @@ describe("Test cases for useShortcut", () => {
     fireEvent.keyDown(document.body, { key: "ArrowLeft", ...event });
 
     expect(handler).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { name: "Control", event: { key: "z", ctrlKey: true }, calls: 1 },
+    { name: "Command", event: { key: "z", metaKey: true }, calls: 1 },
+    { name: "Control and caps lock", event: { key: "Z", ctrlKey: true }, calls: 1 },
+    { name: "no modifier", event: { key: "z" }, calls: 0 },
+    { name: "Control and Shift", event: { key: "Z", ctrlKey: true, shiftKey: true }, calls: 0 },
+  ])("Shortcut with control should be called $calls times with $name", ({ event, calls }) => {
+    const handler = vi.fn();
+    render(<Shortcut handler={handler} shortcut="z" options={{ withControl: true }} />);
+
+    fireEvent.keyDown(document.body, event);
+
+    expect(handler).toHaveBeenCalledTimes(calls);
   });
 
   it("Shortcut should be ignored while typing in a field", () => {
