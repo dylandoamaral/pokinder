@@ -1,22 +1,21 @@
-import useHover from "../../hook/useHover";
-
 import styles from "./VoteCardReference.module.css";
 
 function VoteCardReference({ reference }) {
-  const [isHover, events] = useHover();
+  const fullName = `${reference.family_name} - ${reference.name}`;
+  const otherLetters = fullName.slice(1);
 
   return (
     <a
-      style={{ textDecoration: "none" }}
       href={reference.source}
       target="_blank"
       rel="noopener noreferrer"
-      className={isHover ? styles.referenceHover : styles.reference}
-      {...events}
+      className={styles.reference}
+      aria-label={fullName}
     >
-      <span className={styles.referenceOtherLetters}>
-        {isHover ? `${reference.family_name} - ${reference.name}` : reference.family_name[0]}
+      <span className={styles.firstLetter}>
+        <span data-other-letters={otherLetters}>{fullName.slice(0, 1)}</span>
       </span>
+      <span className={styles.otherLetters}>{otherLetters}</span>
     </a>
   );
 }
