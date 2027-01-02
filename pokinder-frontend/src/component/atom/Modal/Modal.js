@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import * as motion from "motion/react-m";
 import { createPortal } from "react-dom";
 
 import styles from "./Modal.module.css";

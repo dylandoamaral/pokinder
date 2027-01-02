@@ -1,10 +1,12 @@
 .container {
   display: inline-block;
+  box-sizing: border-box;
 
   border-width: 3px;
   border-style: solid;
   border-radius: var(--border-radius-M);
 
+  font-family: inherit;
   font-size: var(--font-size-M);
   text-align: center;
   text-decoration: none;

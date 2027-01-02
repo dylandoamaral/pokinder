@@ -1,4 +1,5 @@
 from test.utils.authentication import build_guest_headers, build_user_headers
+from test.utils.environment import MILESTONE
 from test.utils.factory import Factory
 from uuid import UUID, uuid4
 
@@ -19,6 +20,7 @@ from src.component.reference_proposal.reference_proposal_table import (
 from src.shared.dependency.statistics_dependency_postgres_redis import (
     TOTAL_REFERENCE_KEY,
 )
+from src.utils.store import CounterStore
 
 
 async def list_fusion_references(session: AsyncSession) -> list[tuple[UUID, UUID, UUID]]:
@@ -233,3 +235,53 @@ async def test_a_judged_proposal_can_not_be_judged_again(
     # NOTE: nothing is created for a judgement that is rejected.
     assert (await session.scalars(select(Reference.name))).all() == ["Mario"]
     assert (await session.scalars(select(ReferenceFamily.name))).all() == ["Nintendo"]
+
+
+@pytest.mark.parametrize("action", ["accept_reference", "accept_reference_family"])
+async def test_a_failed_acceptance_leaves_nothing_behind_and_can_be_retried(
+    client: AsyncClient,
+    session: AsyncSession,
+    factory: Factory,
+    statistics_store: CounterStore,
+    notifications: list[dict],
+    action: str,
+) -> None:
+    headers = build_user_headers(await factory.create_account("Oak", role=AccountRole.ADMIN))
+    fusion = await factory.create_fusion()
+    proposal = await factory.create_reference_proposal(await factory.create_account("Red"), fusion)
+    family = await factory.create_reference_family("Nintendo")
+    families = {"accept_reference": ["Nintendo"], "accept_reference_family": ["Nintendo", "Sega"]}
+    await statistics_store.initialize_counter(TOTAL_REFERENCE_KEY, MILESTONE - 1)
+
+    async def accept(fusion_id: UUID) -> Response:
+        body = {
+            "reference_proposal_id": str(proposal.id),
+            "reference_family_id": str(family.id),
+            "reference_family_name": "Sega",
+            "reference_name": "Sonic",
+            "reference_source": "https://source.test",
+            "fusion_id": str(fusion_id),
+        }
+        return await client.post(f"/reference_proposal/{action}", json=body, headers=headers)
+
+    # NOTE: the link to the fusion is the last step, and fails for an unknown fusion.
+    assert (await accept(uuid4())).status_code == 500
+
+    await session.refresh(proposal)
+    assert proposal.status == ReferenceProposalStatus.PENDING
+    assert (await session.scalars(select(Reference))).all() == []
+    assert (await session.scalars(select(ReferenceFamily.name))).all() == ["Nintendo"]
+    assert await statistics_store.get_counter(TOTAL_REFERENCE_KEY) == MILESTONE - 1
+    assert notifications == []
+
+    assert (await accept(fusion.id)).status_code == 201
+
+    await session.refresh(proposal)
+    assert proposal.status == ReferenceProposalStatus.VALIDATED
+    reference = (await session.scalars(select(Reference))).one()
+    assert await list_fusion_references(session) == [(fusion.id, reference.id, proposal.id)]
+    assert (await session.scalars(select(ReferenceFamily.name).order_by(ReferenceFamily.name))).all() == families[
+        action
+    ]
+    assert await statistics_store.get_counter(TOTAL_REFERENCE_KEY) == MILESTONE
+    assert len(notifications) == 1

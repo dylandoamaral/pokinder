@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import useQueryParameters from "../../hook/useQueryParameters";
@@ -22,10 +22,6 @@ export default function Explore() {
 
   const [parameters, setParameters] = useQueryParameters();
   const currentMode = parameters.mode || MODE_RANKING;
-
-  function setCurrentMode(mode) {
-    setParameters({ ...parameters, mode: mode });
-  }
 
   function getDefaultFilters() {
     const sharedDefaultFilters = {
@@ -66,8 +62,9 @@ export default function Explore() {
     return filters;
   }
 
-  const defaultFilters = getDefaultFilters();
-  const filters = getFilters(defaultFilters);
+  // NOTE: the cards are loaded again when the filters change, keep the same object between renders.
+  const defaultFilters = useMemo(getDefaultFilters, [currentMode]);
+  const filters = useMemo(() => getFilters(defaultFilters), [parameters, defaultFilters]);
   const { canonical, noindex } = getIndexing(currentMode, filters, defaultFilters);
 
   function renderCards() {
@@ -99,7 +96,6 @@ export default function Explore() {
       <div className={styles.container}>
         <ExploreMenu
           currentMode={currentMode}
-          setCurrentMode={setCurrentMode}
           defaultFilters={defaultFilters}
           filters={filters}
           parameters={parameters}

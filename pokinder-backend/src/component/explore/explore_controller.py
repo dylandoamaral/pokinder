@@ -163,7 +163,7 @@ class ExploreController(Controller):
         )
 
     # Note: used by pokinder website for reference mode in explore panel
-    @get(path="/reference/count")
+    @get(path="/reference/count", cache=600, cache_key_builder=default_cache_key_builder)
     async def count_references(
         self,
         explore_dependency: ExploreDependency,
@@ -182,7 +182,7 @@ class ExploreController(Controller):
         )
 
     # Note: used by pokinder website for reference mode in explore panel
-    @get(path="/reference")
+    @get(path="/reference", cache=600, cache_key_builder=default_cache_key_builder)
     async def list_references(
         self,
         explore_dependency: ExploreDependency,

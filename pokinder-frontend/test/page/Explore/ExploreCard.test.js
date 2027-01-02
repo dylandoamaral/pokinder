@@ -11,13 +11,13 @@ import { initInternationalization } from "../../../src/context/internationalizat
 
 const LOCKED_TEXT = "Connect to propose a reference";
 
-function renderExploreCard() {
+function renderExploreCard(properties = {}) {
   mockBackend({ "GET /reference_family": () => ({ data: [] }) });
 
   render(
     <AuthenticationProvider>
       <QueryClientProvider client={new QueryClient()}>
-        <ExploreCard fusionId="fusion-1" fusionPath="1.1" fusionName="Pikasaur" />
+        <ExploreCard fusionId="fusion-1" fusionPath="1.1" fusionName="Pikasaur" {...properties} />
       </QueryClientProvider>
     </AuthenticationProvider>,
   );
@@ -44,5 +44,17 @@ describe("Test cases for ExploreCard component", () => {
     fireEvent.click(button);
 
     expect(await screen.findByText("Family")).not.toBeNull();
+  });
+
+  it.each([
+    { name: "current", path: "1.1", isRemoved: false },
+    { name: "removed", path: "1.1a", isRemoved: true },
+  ])("Information of a $name fusion should be an external link", ({ path, isRemoved }) => {
+    renderExploreCard({ fusionPath: path, fusionIsRemoved: isRemoved });
+    const link = screen.getByRole("link", { name: "More information" });
+
+    expect(link.href).toBe("https://www.fusiondex.org/sprite/pif/1.1/");
+    expect(link.target).toBe("_blank");
+    expect(link.rel).toContain("noopener");
   });
 });

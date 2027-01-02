@@ -366,33 +366,20 @@ class ExploreDependencyPostgres(ExploreDependency):
         creator_name: str | None = None,
     ) -> list[ExploreReferenceCount]:
         query = (
-            select(
-                FusionDenormalized.id.label("fusion_id"),
-                Reference.id.label("reference_id"),
-                ReferenceFamily.name.label("reference_family_name"),
-            )
-            .distinct(FusionDenormalized.id, Reference.id)
+            select(ReferenceFamily.name, func.count())
             .select_from(FusionReference)
             .join(FusionDenormalized, FusionReference.c.fusion_id == FusionDenormalized.id)
             .join(Reference, FusionReference.c.reference_id == Reference.id)
             .join(Reference.family)
-            .group_by(FusionDenormalized, Reference, ReferenceFamily)
+            .group_by(ReferenceFamily.name)
+            .order_by(ReferenceFamily.name)
         )
 
         query = self.__filter_fusion(query, head_name_or_category, body_name_or_category, creator_name)
         query = self.__filter_reference(query, reference_family_name, reference_name)
 
-        query = query.subquery()
-
-        count_query = (
-            select(query.c.reference_family_name, func.count(query.c.fusion_id))
-            .select_from(query)
-            .group_by(query.c.reference_family_name)
-            .order_by(query.c.reference_family_name)
-        )
-
-        results = await self.session.execute(count_query)
-        return [ExploreReferenceCount(result[0], int(result[1])) for result in results]
+        results = await self.session.execute(query)
+        return [ExploreReferenceCount(result[0], result[1]) for result in results]
 
     async def list_references(
         self,
@@ -404,7 +391,33 @@ class ExploreDependencyPostgres(ExploreDependency):
         reference_name: str | None = None,
         creator_name: str | None = None,
     ) -> list[ExploreReference]:
-        cte = (
+        # NOTE: select the families of the page from the links only, to read and sort just the cards of this page.
+        links = (
+            select(
+                FusionReference.c.fusion_id,
+                FusionReference.c.reference_id,
+                FusionReference.c.reference_proposal_id,
+                ReferenceFamily.name.label("reference_family_name"),
+            )
+            .select_from(FusionReference)
+            .join(FusionDenormalized, FusionReference.c.fusion_id == FusionDenormalized.id)
+            .join(Reference, FusionReference.c.reference_id == Reference.id)
+            .join(Reference.family)
+        )
+
+        links = self.__filter_fusion(links, head_name_or_category, body_name_or_category, creator_name)
+        links = self.__filter_reference(links, reference_family_name, reference_name)
+        links = links.cte()
+
+        reference_family_names = (
+            select(links.c.reference_family_name)
+            .group_by(links.c.reference_family_name)
+            .order_by(links.c.reference_family_name)
+            .offset(offset)
+            .limit(limit)
+        )
+
+        query = (
             select(
                 FusionDenormalized.id,
                 FusionDenormalized.path,
@@ -417,16 +430,15 @@ class ExploreDependencyPostgres(ExploreDependency):
                 Reference.name,
                 Reference.source,
                 Account.username,
-                ReferenceFamily.name.label("reference_family_name"),
             )
-            .select_from(FusionReference)
-            .join(FusionDenormalized, FusionReference.c.fusion_id == FusionDenormalized.id)
-            .join(Reference, FusionReference.c.reference_id == Reference.id)
-            .join(Reference.family)
-            .join(ReferenceProposal, ReferenceProposal.id == FusionReference.c.reference_proposal_id)
+            .select_from(links)
+            .join(FusionDenormalized, links.c.fusion_id == FusionDenormalized.id)
+            .join(Reference, links.c.reference_id == Reference.id)
+            .join(ReferenceProposal, ReferenceProposal.id == links.c.reference_proposal_id)
             .join(Account, Account.id == ReferenceProposal.proposer_id)
+            .filter(links.c.reference_family_name.in_(reference_family_names))
             .order_by(
-                ReferenceFamily.name,
+                links.c.reference_family_name,
                 Reference.name,
                 FusionDenormalized.head_pokedex_id,
                 FusionDenormalized.body_pokedex_id,
@@ -434,21 +446,6 @@ class ExploreDependencyPostgres(ExploreDependency):
                 FusionDenormalized.id,
             )
         )
-
-        cte = self.__filter_fusion(cte, head_name_or_category, body_name_or_category, creator_name)
-        cte = self.__filter_reference(cte, reference_family_name, reference_name)
-
-        cte = cte.cte()
-
-        subquery = (
-            select(cte.c.reference_family_name)
-            .group_by(cte.c.reference_family_name)
-            .order_by(cte.c.reference_family_name)
-            .offset(offset)
-            .limit(limit)
-        ).subquery()
-
-        query = select(cte).filter(cte.c.reference_family_name.in_(select(subquery)))
 
         result = await self.session.execute(query)
         instances = result.all()
