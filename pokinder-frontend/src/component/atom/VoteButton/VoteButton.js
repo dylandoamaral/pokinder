@@ -1,7 +1,8 @@
 import { motion, useAnimate } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { FaCheck, FaTimes } from "react-icons/fa";
+import { FaCheck, FaTimes, FaUndo } from "react-icons/fa";
 import {
+  FaRegSquareCaretDown,
   FaRegSquareCaretLeft,
   FaRegSquareCaretRight,
   FaRegSquareCaretUp,
@@ -19,6 +20,12 @@ function VoteButton({ variant, onClick, disabled = false }) {
   const [isMobile] = useIsMobile();
 
   const variants = {
+    undo: {
+      buttonIcon: <FaUndo className={styles.undo} />,
+      keyboardIcon: <FaRegSquareCaretDown />,
+      keyboardKey: "ArrowDown",
+      label: "Change last vote",
+    },
     downvote: {
       buttonIcon: <FaTimes className={styles.downvote} />,
       keyboardIcon: <FaRegSquareCaretLeft />,
@@ -87,7 +94,7 @@ function VoteButton({ variant, onClick, disabled = false }) {
         disabled={disabled}
         aria-label={t(configuration.label)}
       >
-        {disabled ? null : configuration.buttonIcon}
+        {configuration.buttonIcon}
       </motion.button>
       {renderIndication()}
     </div>
