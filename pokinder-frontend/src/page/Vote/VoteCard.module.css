@@ -117,6 +117,15 @@
   gap: var(--spacing-S);
 }
 
+/* NOTE: There is no room on the right of the card on mobile. Keep the width of a folded badge, so the unfolded
+   ones overflow to the left, over the card. */
+@media (max-width: 560px) {
+  .references {
+    width: 36px;
+    align-items: flex-end;
+  }
+}
+
 .referenceButton {
   box-sizing: content-box;
   width: 16px;

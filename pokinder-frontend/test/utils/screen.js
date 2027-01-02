@@ -1,8 +1,11 @@
 import { act } from "@testing-library/react";
 
 const listeners = new Set();
+let isTouch = false;
 
 function matches(query) {
+  if (query === "(hover: none)") return isTouch;
+
   const [, dimension, limit] = query.match(/max-(width|height): (\d+)px/) || [];
 
   if (dimension === undefined) return false;
@@ -10,7 +13,7 @@ function matches(query) {
 }
 
 /**
- * Replace `window.matchMedia`, which doesn't exist in jsdom. Only max-width and max-height match.
+ * Replace `window.matchMedia`, which doesn't exist in jsdom. Only max-width, max-height and hover match.
  */
 export function mockMatchMedia() {
   window.matchMedia = (query) => ({
@@ -24,6 +27,13 @@ export function resizeScreen(width, height) {
   act(() => {
     window.innerWidth = width;
     window.innerHeight = height;
+    listeners.forEach((listener) => listener());
+  });
+}
+
+export function setTouchScreen(newIsTouch) {
+  act(() => {
+    isTouch = newIsTouch;
     listeners.forEach((listener) => listener());
   });
 }

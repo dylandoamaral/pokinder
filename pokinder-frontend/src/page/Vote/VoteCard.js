@@ -86,12 +86,6 @@ function VoteCard({ fusion, transition, onReferenceButtonClick, hasFocus = false
     return <div style={{ width: cardWidth }} />;
   }
 
-  function renderReference(reference, key) {
-    if (isMobile) return <></>;
-
-    return <VoteCardReference key={key} reference={reference} />;
-  }
-
   function renderReferenceButton() {
     if (!isUser) {
       return (
@@ -144,7 +138,9 @@ function VoteCard({ fusion, transition, onReferenceButtonClick, hasFocus = false
         }}
         transition={transition}
       >
-        {references.map((reference, key) => renderReference(reference, key))}
+        {references.map((reference, key) => (
+          <VoteCardReference key={key} reference={reference} />
+        ))}
         {renderReferenceButton()}
       </motion.div>
     );

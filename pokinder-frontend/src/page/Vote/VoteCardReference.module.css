@@ -40,8 +40,7 @@
   transition: opacity 0.2s ease;
 }
 
-.reference:hover .firstLetter span::after,
-.reference:focus-visible .firstLetter span::after {
+.reference:is(.hoverable:hover, :focus-visible, .unfolded) .firstLetter span::after {
   opacity: 1;
 }
 
@@ -56,9 +55,29 @@
   transition: width 0.2s ease;
 }
 
-.reference:hover .otherLetters,
-.reference:focus-visible .otherLetters {
+.reference:is(.hoverable:hover, :focus-visible, .unfolded) .otherLetters {
   width: auto;
+}
+
+.linkIcon {
+  width: 12px;
+  height: 12px;
+  margin: 0 2px 0 6px;
+  flex-shrink: 0;
+}
+
+/* NOTE: Cut the names larger than the card, as there is no room around it on mobile. */
+@media (max-width: 560px) {
+  .reference {
+    max-width: 300px;
+  }
+
+  .firstLetter span::after {
+    /* The badge without its borders, its padding, the first letter and the link icon. */
+    max-width: 244px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
