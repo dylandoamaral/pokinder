@@ -75,12 +75,14 @@
 }
 
 .mode {
-  padding: 0;
-  border: none;
-  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
   height: 100%;
   width: 100px;
+  font-size: var(--font-size-S);
+  text-decoration: none;
   color: var(--font-foreground-color);
 }
 
@@ -92,17 +94,17 @@
   border-radius: 0 var(--border-radius-M) var(--border-radius-M) 0;
 }
 
-.mode[data-checked="true"] {
+.mode[aria-current] {
   background-color: var(--foreground-color);
   font-weight: bold;
 }
 
-.mode[data-checked="false"] {
+.mode:not([aria-current]) {
   background-color: color-mix(in sRGB, var(--foreground-color) 45%, var(--background-color) 55%);
   cursor: pointer;
 }
 
-.mode[data-checked="false"]:hover {
+.mode:not([aria-current]):hover {
   background-color: color-mix(in sRGB, var(--foreground-color) 80%, var(--background-color) 20%);
 }
 
