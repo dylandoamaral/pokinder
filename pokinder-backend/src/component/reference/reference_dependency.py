@@ -15,5 +15,8 @@ class ReferenceDependency(Protocol):
     ) -> list[ReferenceRecord]:
         pass
 
-    async def insert(self, data: ReferenceInsert) -> Reference:
+    async def insert(self, data: ReferenceInsert, auto_commit: bool = True) -> Reference:
+        """Without auto_commit, the caller commits the session then invalidates the cache."""
+
+    async def invalidate_cache(self) -> None:
         pass

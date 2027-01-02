@@ -1,4 +1,3 @@
-import { MotionConfig } from "motion/react";
 import React, { lazy } from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "react-query";
@@ -18,6 +17,7 @@ import Layout from "./component/organism/Layout/Layout";
 import { AuthenticationProvider } from "./context/authentication";
 import AxiosErrorHandler from "./context/axios";
 import { initInternationalization } from "./context/internationalization";
+import { MotionProvider } from "./context/motion";
 import { ThemeProvider } from "./context/theme";
 
 const Admin = lazy(() => import("./page/Admin/Admin"));
@@ -33,8 +33,6 @@ const Signup = lazy(() => import("./page/SignUp/SignUp"));
 const Vote = lazy(() => import("./page/Vote/Vote"));
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
-
-initInternationalization();
 
 export const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: shouldRetryQuery } },
@@ -65,18 +63,21 @@ const router = createBrowserRouter([
   },
 ]);
 
-root.render(
+const application = (
   <AuthenticationProvider>
     <ThemeProvider>
       <AxiosErrorHandler>
         <QueryClientProvider client={queryClient}>
-          <MotionConfig reducedMotion="user">
+          <MotionProvider>
             <RouterProvider router={router}></RouterProvider>
-          </MotionConfig>
+          </MotionProvider>
           <Toasts />
           {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
         </QueryClientProvider>
       </AxiosErrorHandler>
     </ThemeProvider>
-  </AuthenticationProvider>,
+  </AuthenticationProvider>
 );
+
+// NOTE: Wait for the translations, otherwise the keys would be displayed first.
+initInternationalization().then(() => root.render(application));

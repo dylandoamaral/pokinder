@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import * as motion from "motion/react-m";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 

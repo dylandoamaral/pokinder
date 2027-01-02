@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import MenuSubMenuLanguage from "../../../../src/component/organism/Menu/MenuSubMenuLanguage";
 
@@ -9,9 +9,9 @@ function getDisplayedFlags() {
   return screen.getAllByRole("img").map(({ alt, src }) => ({ alt, src }));
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   localStorage.setItem("pokinderLang", "en");
-  initInternationalization();
+  await initInternationalization();
 });
 
 describe("Test cases for MenuSubMenuLanguage", () => {
@@ -19,14 +19,14 @@ describe("Test cases for MenuSubMenuLanguage", () => {
     for (const { flag } of languages) expect(flags[flag]).toContain("svg");
   });
 
-  it("Flags should be described by their language and follow the current one", () => {
+  it("Flags should be described by their language and follow the current one", async () => {
     render(<MenuSubMenuLanguage onClose={() => {}} />);
     expect(getDisplayedFlags().map(({ alt }) => alt)).toEqual(["English", "English", "Français"]);
 
     fireEvent.click(screen.getByText("Français"));
 
+    await waitFor(() => expect(getDisplayedFlags()[0].alt).toBe("Français"));
     const [current, , french] = getDisplayedFlags();
-    expect(current.alt).toBe("Français");
     expect(current).toEqual(french);
   });
 });
